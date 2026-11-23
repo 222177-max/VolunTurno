@@ -7,7 +7,18 @@
     "dark": "Dark mode",
     "light": "Light mode",
     "currentTheme": "Change theme",
-    "close": "Close preferences"
+    "close": "Close preferences",
+    "accessibility": "Accessibility",
+    "contrastHelp": "Improves readability without moving page elements.",
+    "contrast": "Contrast",
+    "errorSound": "System sounds",
+    "errorSoundHelp": "Uses the original success, error and cancellation sounds.",
+    "colorPalette": "Color filter (palette)",
+    "paletteNormal": "Normal",
+    "paletteProtanopia": "Protanopia (reds)",
+    "paletteDeuteranopia": "Deuteranopia (greens)",
+    "paletteTritanopia": "Tritanopia (blues)",
+    "paletteHelp": "Alternative palettes, not medical simulations. Also check text labels."
   },
   "shell": {
     "organization": "Organization: Rescate Verde",
@@ -270,5 +281,14 @@
       "SAT",
       "SUN"
     ]
+  },
+  "validation": {
+    "errorRequired": "This field is required.",
+    "errorMinLength": "Enter at least {n} characters.",
+    "errorMaxLength": "Use no more than {n} characters.",
+    "errorNumber": "Enter a valid number.",
+    "errorNumberRange": "Enter a value between 1 and 500.",
+    "errorDate": "Choose a valid date.",
+    "errorTime": "Choose a valid time."
   }
 }

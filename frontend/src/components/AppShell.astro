@@ -14,6 +14,7 @@ const menu = [
   { nombre: 'Panel principal', ruta: '/dashboard', icono: '▦', id: 'dashboard' },
   { nombre: 'Calendario', ruta: '/calendario', icono: '▣', id: 'calendario' },
   { nombre: 'Crear turno', ruta: '/crear-turno', icono: '+', id: 'crear-turno' },
+  // Restaurados del proyecto original: módulos aún pendientes de implementar.
   { nombre: 'Personal', ruta: '#', icono: '♙', id: 'personal' },
   { nombre: 'Equipos', ruta: '#', icono: '◇', id: 'equipos' },
   { nombre: 'Asistencia', ruta: '#', icono: '✓', id: 'asistencia' },
@@ -28,7 +29,7 @@ const menu = [
 
     <!-- MENÚ LATERAL -->
     <aside
-      class="hidden w-56 shrink-0 flex-col rounded-xl
+      class="vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl
              bg-[#103D32] p-4 text-white md:flex"
       aria-label="Navegación principal" data-i18n-aria-label="shell.navLabel"
     >
@@ -45,9 +46,11 @@ const menu = [
           {menu.map((item) => (
             <li>
               <a
-                href={item.ruta}
+                href={item.ruta === '#' ? undefined : item.ruta}
                 aria-current={item.id === pagina ? 'page' : undefined}
                 aria-disabled={item.ruta === '#' ? 'true' : undefined}
+                tabindex={item.ruta === '#' ? -1 : undefined}
+                title={item.ruta === '#' ? 'Módulo pendiente' : undefined}
                 class:list={[
                   'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm',
                   'transition-colors focus-visible:outline-2',
@@ -55,7 +58,8 @@ const menu = [
                   item.id === pagina
                     ? 'bg-emerald-700 font-semibold text-white'
                     : 'text-emerald-50 hover:bg-white/10',
-                  item.ruta === '#' && 'cursor-not-allowed opacity-60'
+                  item.ruta === '#' && 'cursor-not-allowed opacity-60',
+                  'min-h-11'
                 ]}
               >
                 <span aria-hidden="true" class="w-5 text-center">

@@ -7,7 +7,18 @@
     "dark": "Modo oscuro",
     "light": "Modo claro",
     "currentTheme": "Cambiar tema",
-    "close": "Cerrar preferencias"
+    "close": "Cerrar preferencias",
+    "accessibility": "Accesibilidad",
+    "contrastHelp": "Mejora la lectura sin mover los elementos de la página.",
+    "contrast": "Contraste",
+    "errorSound": "Sonidos del sistema",
+    "errorSoundHelp": "Usa los sonidos originales de confirmación, error y cancelación.",
+    "colorPalette": "Filtro de color (paleta)",
+    "paletteNormal": "Normal",
+    "paletteProtanopia": "Protanopía (rojos)",
+    "paletteDeuteranopia": "Deuteranopía (verdes)",
+    "paletteTritanopia": "Tritanopía (azules)",
+    "paletteHelp": "Paletas alternativas, no simulaciones médicas. Comprueba los estados también por texto."
   },
   "shell": {
     "organization": "Organización: Rescate Verde",
@@ -270,5 +281,14 @@
       "SÁB",
       "DOM"
     ]
+  },
+  "validation": {
+    "errorRequired": "Este campo es obligatorio.",
+    "errorMinLength": "Escribe al menos {n} caracteres.",
+    "errorMaxLength": "Se permiten como máximo {n} caracteres.",
+    "errorNumber": "Ingresa un número válido.",
+    "errorNumberRange": "Ingresa un valor entre 1 y 500.",
+    "errorDate": "Selecciona una fecha válida.",
+    "errorTime": "Selecciona una hora válida."
   }
 }

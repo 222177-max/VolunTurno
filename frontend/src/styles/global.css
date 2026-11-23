@@ -46,13 +46,16 @@ html.dark:not(.vt-alto-contraste) .vt-auth input:not([type="checkbox"]) {
 }
 html.dark:not(.vt-alto-contraste) .vt-auth input::placeholder { color: #cbd5e1; }
 
-/* Estado de alto contraste exterior: evita depender del color, degrados o sombras. */
+/* Actividad 18 (corrección): modo contraste sin saltos en la geometría.
+   NUNCA se modifican tamaños de fuente, font-weight, padding, altura,
+   ancho, márgenes o grosor de borde al alternar la preferencia. */
 html.vt-alto-contraste { color-scheme: light; }
 html.vt-alto-contraste body,
 html.vt-alto-contraste body * {
   background-image: none !important;
   box-shadow: none !important;
   text-shadow: none !important;
+  transition: none !important;
 }
 html.vt-alto-contraste body :is(div, header, aside, nav, main, article, section, footer,
   form, dialog, ul, ol, li, dl, dt, dd, .vt-dia, .vt-dia-contenido) {
@@ -63,29 +66,23 @@ html.vt-alto-contraste body,
 html.vt-alto-contraste body :is(h1, h2, h3, h4, p, span, strong, small, label, dt, dd, time) {
   color: #111111 !important;
 }
-html.vt-alto-contraste body :is(h1, h2, h3, h4, label, .vt-turno-titulo) {
-  font-weight: 700 !important;
-}
 html.vt-alto-contraste body :is(button, a, input, textarea, select) {
-  min-height: 44px;
-  border: 2px solid #111111 !important;
+  /* Sólo cambia el color del borde; outline no altera el box model. */
+  border-color: #111111 !important;
+  outline: 1px solid #111111;
+  outline-offset: -1px;
   background-color: #ffffff !important;
   color: #111111 !important;
-  font-size: max(1rem, 1em) !important;
-  font-weight: 700 !important;
   opacity: 1;
 }
 html.vt-alto-contraste body :is(input, textarea, select)::placeholder {
   color: #444444 !important;
   opacity: 1;
 }
-html.vt-alto-contraste body :is(a, button):hover {
-  background-color: #e5e5e5 !important;
-}
-/* Acciones y opciones seleccionadas: blanco/negro; nunca solo diferencias de tono. */
+html.vt-alto-contraste body :is(a, button):hover { background-color: #e5e5e5 !important; }
 html.vt-alto-contraste body :is(.boton-primario, button[type="submit"], [aria-current="page"], .indicador.activo) {
   background-color: #111111 !important;
-  border: 2px solid #111111 !important;
+  border-color: #111111 !important;
   color: #ffffff !important;
 }
 html.vt-alto-contraste body :is(.boton-primario, button[type="submit"], [aria-current="page"], .indicador.activo) * {
@@ -95,14 +92,13 @@ html.vt-alto-contraste body :is(.boton-primario, button[type="submit"], [aria-cu
   background-color: #303030 !important;
 }
 html.vt-alto-contraste body :is(button, a, input, textarea, select, [tabindex="0"]):focus-visible {
-  outline: 4px solid #e69f00 !important;
-  outline-offset: 3px !important;
+  outline: 3px solid #e69f00 !important;
+  outline-offset: 2px !important;
 }
 html.vt-alto-contraste body :is(.vt-dia, .vt-dia-encabezado, .indicador, .fila-revision) {
-  border: 2px solid #111111 !important;
-}
-html.vt-alto-contraste body :is(.vt-turno-horario, #mensaje-calendario, [role="alert"], [role="status"]) {
-  font-weight: 700 !important;
+  border-color: #111111 !important;
+  outline: 1px solid #111111;
+  outline-offset: -1px;
 }
 html.vt-alto-contraste .vt-saltar,
 html.vt-alto-contraste .vt-saltar:focus-visible {
@@ -110,6 +106,74 @@ html.vt-alto-contraste .vt-saltar:focus-visible {
   color: #ffffff !important;
 }
 html.vt-alto-contraste dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
+
+/* Interruptores: tamaño invariable en todos los temas.
+   Estado anunciado por role=switch / aria-checked. */
+.vt-accesibilidad-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; padding: 8px 12px;
+  border: 1px solid #cbd5e1; border-radius: 8px;
+  background-color: transparent; color: inherit; text-align: left;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.dark .vt-accesibilidad-switch { border-color: #475569; }
+.vt-switch-track {
+  flex: none; display: block; width: 44px; height: 24px; padding: 2px;
+  border: 2px solid #64748b; border-radius: 9999px;
+  background-color: #e2e8f0; box-sizing: border-box;
+}
+.vt-switch-thumb {
+  display: block; width: 16px; height: 16px; border-radius: 50%;
+  background-color: #334155; transform: translateX(0);
+}
+.vt-accesibilidad-switch[aria-checked="true"] .vt-switch-track {
+  background-color: #047857; border-color: #065f46;
+}
+.vt-accesibilidad-switch[aria-checked="true"] .vt-switch-thumb {
+  transform: translateX(20px); background-color: #ffffff;
+}
+html.vt-alto-contraste body .vt-switch-track { background-color: #ffffff !important; border-color: #111111 !important; }
+html.vt-alto-contraste body .vt-switch-thumb { background-color: #111111 !important; }
+html.vt-alto-contraste body .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-track { background-color: #111111 !important; }
+html.vt-alto-contraste body .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-thumb { background-color: #ffffff !important; }
+
+/* Paletas alternativas de acento: un apoyo visual, NO una simulación clínica.
+   El contraste tiene prioridad si ambos se activan. Los textos e iconos
+   permanecen visibles aunque un usuario no distinga los colores. */
+html[data-vt-paleta="protanopia"] { --vt-acento: #1d4ed8; --vt-acento-oscuro: #1e40af; --vt-acento-claro: #eff6ff; }
+html[data-vt-paleta="deuteranopia"] { --vt-acento: #4338ca; --vt-acento-oscuro: #3730a3; --vt-acento-claro: #eef2ff; }
+html[data-vt-paleta="tritanopia"] { --vt-acento: #a21caf; --vt-acento-oscuro: #86198f; --vt-acento-claro: #fdf4ff; }
+html[data-vt-paleta] { --vt-acento-texto: var(--vt-acento-oscuro); }
+html.dark[data-vt-paleta="protanopia"] { --vt-acento-texto: #bfdbfe; }
+html.dark[data-vt-paleta="deuteranopia"] { --vt-acento-texto: #c7d2fe; }
+html.dark[data-vt-paleta="tritanopia"] { --vt-acento-texto: #f5d0fe; }
+html[data-vt-paleta]:not(.vt-alto-contraste) :is(
+  .vt-nav-lateral, .bg-emerald-600, .bg-emerald-700, .bg-emerald-800, .bg-emerald-900, .boton-primario,
+  .indicador.activo, .multimodal-boton, [aria-current="page"]
+) { background-color: var(--vt-acento-oscuro) !important; color: #ffffff !important; }
+html[data-vt-paleta]:not(.vt-alto-contraste) :is(
+  .text-emerald-300, .text-emerald-400, .text-emerald-600, .text-emerald-700, .text-emerald-800
+) { color: var(--vt-acento-texto) !important; }
+html[data-vt-paleta]:not(.vt-alto-contraste) :is(
+  .bg-emerald-50, .bg-emerald-100
+) { background-color: var(--vt-acento-claro) !important; }
+html[data-vt-paleta]:not(.vt-alto-contraste) :is(
+  .border-emerald-200, .border-emerald-300, .border-emerald-500
+) { border-color: var(--vt-acento-oscuro) !important; }
+html[data-vt-paleta]:not(.vt-alto-contraste) .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-track {
+  background-color: var(--vt-acento) !important;
+  border-color: var(--vt-acento-oscuro) !important;
+}
+
+/* Validación junto al campo: no se basa únicamente en el rojo. */
+.vt-error-campo { margin-top: 5px; font-size: 12px; line-height: 1.4; font-weight: 600; color: #9f1239; }
+.dark .vt-error-campo { color: #fecdd3; }
+.campo[aria-invalid="true"] { border-color: #be123c !important; outline: 2px solid #be123c; outline-offset: 0; }
+html.vt-alto-contraste .vt-error-campo { color: #111111 !important; }
+html.vt-alto-contraste .campo[aria-invalid="true"] {
+  border-color: #111111 !important; outline: 2px dashed #111111 !important;
+  outline-offset: 2px !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

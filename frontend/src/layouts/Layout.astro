@@ -20,6 +20,10 @@ import AsistenteVozGlobal from '../components/AsistenteVozGlobal.astro';
           raiz.classList.toggle('dark', oscuro);
           raiz.classList.toggle('vt-alto-contraste',
             localStorage.getItem('volunturno-alto-contraste') === 'true');
+          const paleta = localStorage.getItem('volunturno-paleta');
+          if (['protanopia', 'deuteranopia', 'tritanopia'].includes(paleta)) {
+            raiz.dataset.vtPaleta = paleta;
+          }
           const idioma = localStorage.getItem('volunturno-idioma');
           raiz.lang = idioma === 'en' ? 'en-US' : idioma === 'qu' ? 'qu-PE' : 'es-PE';
         } catch {

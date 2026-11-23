@@ -36,20 +36,35 @@
           <span id="icono-tema" aria-hidden="true">☾</span>
         </button>
       </div>
-      <!-- Actividad 18: acción funcional de alto contraste para baja visión y luz solar. -->
-      <div class="space-y-1">
+      <!-- Preferencias inclusivas: la etiqueta no cambia de longitud al activar. -->
+      <div class="space-y-2">
         <p class="text-sm font-semibold" data-i18n="preferences.accessibility">Accesibilidad</p>
-        <button
-          id="cambiar-contraste"
-          type="button"
-          aria-pressed="false"
-          class="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-300 px-3 py-2 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-slate-600"
-        >
-          <span id="texto-contraste">Alto contraste exterior: desactivado</span>
-          <span aria-hidden="true" id="icono-contraste">○</span>
+        <button id="cambiar-contraste" type="button" role="switch" aria-checked="false"
+          class="vt-accesibilidad-switch" aria-describedby="ayuda-contraste">
+          <span id="texto-contraste" data-i18n="preferences.contrast">Contraste</span>
+          <span class="vt-switch-track" aria-hidden="true"><span class="vt-switch-thumb"></span></span>
         </button>
-        <p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="preferences.contrastHelp">
-          Facilita la lectura y el uso del teclado a plena luz.
+        <p id="ayuda-contraste" class="text-xs text-slate-600 dark:text-slate-300"
+          data-i18n="preferences.contrastHelp">Mejora la legibilidad sin modificar el tamaño de los elementos.</p>
+
+        <button id="cambiar-sonido-error" type="button" role="switch" aria-checked="false"
+          class="vt-accesibilidad-switch" aria-describedby="ayuda-sonido-error">
+          <span data-i18n="preferences.errorSound">Sonidos del sistema</span>
+          <span class="vt-switch-track" aria-hidden="true"><span class="vt-switch-thumb"></span></span>
+        </button>
+        <p id="ayuda-sonido-error" class="text-xs text-slate-600 dark:text-slate-300"
+          data-i18n="preferences.errorSoundHelp">Usa el sonido original de confirmación, error y cancelación.</p>
+
+        <label for="seleccionar-paleta" class="block text-sm font-semibold"
+          data-i18n="preferences.colorPalette">Filtro de color (paleta)</label>
+        <select id="seleccionar-paleta" class="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+          <option value="normal" data-i18n="preferences.paletteNormal">Normal</option>
+          <option value="protanopia" data-i18n="preferences.paletteProtanopia">Protanopía (dificultad con rojos)</option>
+          <option value="deuteranopia" data-i18n="preferences.paletteDeuteranopia">Deuteranopía (dificultad con verdes)</option>
+          <option value="tritanopia" data-i18n="preferences.paletteTritanopia">Tritanopía (dificultad con azules)</option>
+        </select>
+        <p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="preferences.paletteHelp">
+          Ofrece paletas alternativas; no simula ni corrige médicamente el daltonismo.
         </p>
       </div>
       <div class="space-y-1">
@@ -78,28 +93,61 @@
   const iconoTema = document.querySelector<HTMLElement>('#icono-tema');
   const textoTema = document.querySelector<HTMLElement>('#texto-tema');
   const botonContraste = document.querySelector<HTMLButtonElement>('#cambiar-contraste');
-  const textoContraste = document.querySelector<HTMLElement>('#texto-contraste');
-  const iconoContraste = document.querySelector<HTMLElement>('#icono-contraste');
+  const botonSonido = document.querySelector<HTMLButtonElement>('#cambiar-sonido-error');
+  const seleccionarPaleta = document.querySelector<HTMLSelectElement>('#seleccionar-paleta');
 
+  function almacenar(clave: string, valor: string) {
+    try { localStorage.setItem(clave, valor); }
+    catch { /* Las preferencias siguen operando aunque se bloquee localStorage. */ }
+  }
   function actualizarContraste(activo: boolean) {
     document.documentElement.classList.toggle('vt-alto-contraste', activo);
-    try { localStorage.setItem('volunturno-alto-contraste', String(activo)); }
-    catch { /* El modo sigue funcionando aun si el navegador bloquea el almacenamiento. */ }
-    botonContraste?.setAttribute('aria-pressed', String(activo));
-    if (textoContraste) textoContraste.textContent = traducir(activo
-      ? 'preferences.contrastOn' : 'preferences.contrastOff');
-    if (iconoContraste) iconoContraste.textContent = activo ? '●' : '○';
+    almacenar('volunturno-alto-contraste', String(activo));
+    botonContraste?.setAttribute('aria-checked', String(activo));
   }
   actualizarContraste(document.documentElement.classList.contains('vt-alto-contraste'));
   botonContraste?.addEventListener('click', () => {
     actualizarContraste(!document.documentElement.classList.contains('vt-alto-contraste'));
   });
 
+  // Sincronizar con el sonido multimodal ORIGINAL, sin generar otro timbre.
+  // Un único valor para el switch global y la casilla ya existente en Crear turno.
+  function actualizarSonido(activo: boolean, emitir = true) {
+    almacenar('volunturno-sonido', String(activo));
+    botonSonido?.setAttribute('aria-checked', String(activo));
+    if (emitir) document.dispatchEvent(new CustomEvent('volunturno:sonido-cambiado', {
+      detail: { activo }
+    }));
+  }
+  let sonidoActivo = false;
+  try { sonidoActivo = localStorage.getItem('volunturno-sonido') === 'true'; }
+  catch { /* Modo silencioso. */ }
+  botonSonido?.setAttribute('aria-checked', String(sonidoActivo));
+  botonSonido?.addEventListener('click', () => {
+    actualizarSonido(botonSonido.getAttribute('aria-checked') !== 'true');
+  });
+  document.addEventListener('volunturno:sonido-cambiado', (evento) => {
+    const datos = (evento as CustomEvent<{ activo: boolean }>).detail;
+    if (datos) botonSonido?.setAttribute('aria-checked', String(datos.activo));
+  });
+
+  type Paleta = 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia';
+  function aplicarPaleta(valor: string) {
+    const paleta: Paleta = valor === 'protanopia' || valor === 'deuteranopia' || valor === 'tritanopia'
+      ? valor : 'normal';
+    if (paleta === 'normal') delete document.documentElement.dataset.vtPaleta;
+    else document.documentElement.dataset.vtPaleta = paleta;
+    if (seleccionarPaleta) seleccionarPaleta.value = paleta;
+    almacenar('volunturno-paleta', paleta);
+  }
+  aplicarPaleta(document.documentElement.dataset.vtPaleta || 'normal');
+  seleccionarPaleta?.addEventListener('change', () => aplicarPaleta(seleccionarPaleta.value));
+
   function abrirMenu(visible: boolean) {
     if (!panel || !abrir) return;
     panel.hidden = !visible;
     abrir.setAttribute('aria-expanded', String(visible));
-    if (visible) idioma?.focus();
+    if (visible) botonTema?.focus({ preventScroll: true });
   }
   abrir?.addEventListener('click', () => abrirMenu(Boolean(panel?.hidden)));
   cerrar?.addEventListener('click', () => { abrirMenu(false); abrir?.focus(); });
@@ -130,9 +178,5 @@
   idioma?.addEventListener('change', () => {
     establecerIdioma(idioma.value === 'en' ? 'en' : idioma.value === 'qu' ? 'qu' : 'es');
     aplicarTema(document.documentElement.classList.contains('dark'));
-    actualizarContraste(document.documentElement.classList.contains('vt-alto-contraste'));
-  });
-  document.addEventListener('volunturno:idioma', () => {
-    actualizarContraste(document.documentElement.classList.contains('vt-alto-contraste'));
   });
 </script>

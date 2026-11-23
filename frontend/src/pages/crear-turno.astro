@@ -99,6 +99,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
                 <input id="actividad" class="campo" type="text"
                        required minlength="5" maxlength="120"
                        placeholder="Reforestación · Cerro Azul" data-i18n-placeholder="shift.exampleActivity" />
+                <p id="error-actividad" class="vt-error-campo" aria-live="polite" hidden></p>
               </div>
 
               <div>
@@ -106,22 +107,26 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
                 <input id="lugar" class="campo" type="text"
                        required minlength="5" maxlength="200"
                        placeholder="Sector Cerro Azul, Abancay" data-i18n-placeholder="shift.examplePlace" />
+                <p id="error-lugar" class="vt-error-campo" aria-live="polite" hidden></p>
               </div>
 
               <div class="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr]">
                 <div>
                   <label for="fecha" class="etiqueta" data-i18n="shift.dateRequired">Fecha *</label>
                   <input id="fecha" class="campo" type="date" required />
+                <p id="error-fecha" class="vt-error-campo" aria-live="polite" hidden></p>
                 </div>
 
                 <div>
                   <label for="inicio" class="etiqueta" data-i18n="shift.startRequired">Hora de inicio *</label>
                   <input id="inicio" class="campo" type="time" required />
+                <p id="error-inicio" class="vt-error-campo" aria-live="polite" hidden></p>
                 </div>
 
                 <div>
                   <label for="fin" class="etiqueta" data-i18n="shift.endRequired">Hora de fin *</label>
                   <input id="fin" class="campo" type="time" required />
+                <p id="error-fin" class="vt-error-campo" aria-live="polite" hidden></p>
                 </div>
               </div>
             </div>
@@ -156,6 +161,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
                 <input id="cupos" class="campo" type="number"
                        min="1" max="500" step="1" required
                        placeholder="20" />
+                <p id="error-cupos" class="vt-error-campo" aria-live="polite" hidden></p>
               </div>
 
               <div>
@@ -164,6 +170,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
                 </label>
                 <input id="responsable" class="campo" type="text"
                        readonly aria-describedby="ayuda-responsable" />
+                <p id="error-responsable" class="vt-error-campo" aria-live="polite" hidden></p>
               </div>
             </div>
 
@@ -179,6 +186,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
               <textarea id="funciones" class="campo" rows="3"
                         required minlength="3" maxlength="500"
                         placeholder="Plantación · primeros auxilios · logística" data-i18n-placeholder="shift.exampleFunctions"></textarea>
+                <p id="error-funciones" class="vt-error-campo" aria-live="polite" hidden></p>
             </div>
 
             <div class="mt-5 rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
@@ -465,7 +473,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   const fecha = campo('fecha');
   const inicio = campo('inicio');
   const fin = campo('fin');
-  const cupos = campo(t('shift.slotsN'));
+  const cupos = campo('cupos'); // Los identificadores nunca se traducen.
   const responsable = campo('responsable');
 
   const funciones =
@@ -586,65 +594,102 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     mensaje('');
   }
 
-  function validarCampos(
-    campos: Array<HTMLInputElement | HTMLTextAreaElement>
-  ) {
-    for (const item of campos) {
-      if (!item.checkValidity()) {
-        item.reportValidity();
-        item.focus();
-        return false;
-      }
-    }
+  type CampoFormulario = HTMLInputElement | HTMLTextAreaElement;
+  const camposValidables: CampoFormulario[] = [actividad, lugar, fecha, inicio, fin, cupos, funciones];
 
-    return true;
+  function limpiarErrorCampo(item: CampoFormulario) {
+    const error = document.getElementById(`error-${item.id}`);
+    if (error) { error.textContent = ''; error.hidden = true; }
+    item.removeAttribute('aria-invalid');
+    const referencias = (item.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    item.setAttribute('aria-describedby', referencias.filter(id => id !== `error-${item.id}`).join(' '));
+  }
+
+  function errorEnCampo(item: CampoFormulario, mensajeError: string) {
+    const error = document.getElementById(`error-${item.id}`);
+    if (error) { error.textContent = `⚠ ${mensajeError}`; error.hidden = false; }
+    item.setAttribute('aria-invalid', 'true');
+    const referencias = (item.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!referencias.includes(`error-${item.id}`)) referencias.push(`error-${item.id}`);
+    item.setAttribute('aria-describedby', referencias.join(' '));
+  }
+
+  function descripcionError(item: CampoFormulario): string {
+    const valor = item.value.trim();
+    if (!valor || item.validity.valueMissing) return t('validation.errorRequired');
+    if (item.validity.badInput || (item.type === 'number' && !Number.isFinite(Number(valor)))) return t('validation.errorNumber');
+    if (item.type === 'date' && item.validity.rangeUnderflow) return t('shift.datePast');
+    if (item.type === 'date' && item.validity.typeMismatch) return t('validation.errorDate');
+    if (item.type === 'time' && item.validity.typeMismatch) return t('validation.errorTime');
+    if (item.type === 'number' && (item.validity.rangeOverflow || item.validity.rangeUnderflow || item.validity.stepMismatch)) return t('validation.errorNumberRange');
+    const minimo = Number(item.getAttribute('minlength') || '0');
+    const maximo = Number(item.getAttribute('maxlength') || '0');
+    if (minimo && valor.length < minimo) return t('validation.errorMinLength').replace('{n}', String(minimo));
+    if (maximo && valor.length > maximo) return t('validation.errorMaxLength').replace('{n}', String(maximo));
+    return t('validation.errorRequired');
+  }
+
+  // Mensajes locales debajo de cada casilla inválida.
+  // El sonido lo emite una sola vez el componente multimodal existente.
+  function validarCampos(campos: CampoFormulario[], numeroPaso: number) {
+    let primero: CampoFormulario | null = null;
+    for (const item of campos) {
+      const invalido = !item.checkValidity() ||
+        (item.hasAttribute('required') && !item.value.trim()) ||
+        (Number(item.getAttribute('minlength') || 0) > item.value.trim().length);
+      if (invalido) {
+        errorEnCampo(item, descripcionError(item));
+        primero ??= item;
+      } else limpiarErrorCampo(item);
+    }
+    if (!primero) return true;
+    if (paso !== numeroPaso) mostrarPaso(numeroPaso);
+    primero.focus();
+    return false;
   }
 
   function validarPaso1() {
-    if (!validarCampos([actividad, lugar, fecha, inicio, fin])) {
+    if (!validarCampos([actividad, lugar, fecha, inicio, fin], 1)) {
       informarMultimodal('error', t('shift.reviewStep1Error'));
       return false;
     }
-
     if (fecha.value < hoyPeru()) {
-      mensaje(t('shift.datePast'));
+      if (paso !== 1) mostrarPaso(1);
+      errorEnCampo(fecha, t('shift.datePast'));
       informarMultimodal('error', t('shift.datePast'));
       fecha.focus();
       return false;
     }
-
     if (fin.value <= inicio.value) {
-      mensaje(t('shift.endAfterStart'));
+      if (paso !== 1) mostrarPaso(1);
+      errorEnCampo(fin, t('shift.endAfterStart'));
       informarMultimodal('error', t('shift.endAfterStart'));
       fin.focus();
       return false;
     }
-
     return true;
   }
 
   function validarPaso2() {
-    if (!validarCampos([cupos, funciones])) {
+    if (!validarCampos([cupos, funciones], 2)) {
       informarMultimodal('error', t('shift.reviewStep2Error'));
       return false;
     }
-
     const cantidad = Number(cupos.value);
-
-    if (!Number.isInteger(cantidad) ||
-        cantidad < 1 || cantidad > 500) {
-      mensaje(t('shift.slotsRange'));
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 500) {
+      if (paso !== 2) mostrarPaso(2);
+      errorEnCampo(cupos, t('shift.slotsRange'));
       informarMultimodal('error', t('shift.slotsRange'));
       cupos.focus();
       return false;
     }
-
     if (!responsable.value) {
-      mensaje(t('shift.notCoordinator'));
+      if (paso !== 2) mostrarPaso(2);
+      errorEnCampo(responsable, t('shift.notCoordinator'));
       informarMultimodal('error', t('shift.notCoordinator'));
       return false;
     }
-
+    limpiarErrorCampo(responsable);
     return true;
   }
 
@@ -708,9 +753,11 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
   [actividad, lugar, fecha, inicio, fin, cupos, funciones].forEach(item => {
     item.addEventListener('input', () => {
+      limpiarErrorCampo(item);
       mensaje('');
       resumen();
     });
+    item.addEventListener('change', () => limpiarErrorCampo(item));
   });
 
   // EJEMPLO DEL PROTOTIPO FIGMA
@@ -732,6 +779,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     elemento('cargando').hidden = true;
 
     formulario.reset();
+    [...camposValidables, responsable].forEach(limpiarErrorCampo);
     estadoGuardado = null;
     responsable.value = nombreCoordinador;
 
@@ -765,10 +813,8 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     }
 
     if (estado === 'error') {
-      mensaje(
-        t('shift.errorText'),
-        true
-      );
+      mensaje(t('shift.errorText'), true);
+      informarMultimodal('error', t('shift.errorText'));
     }
 
     if (estado === 'loading') {
@@ -901,7 +947,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
         ? error.message
         : t('shift.unexpectedError');
       mensaje(descripcion);
-      if (estado === 'publicado') informarMultimodal('error', descripcion);
+      informarMultimodal('error', descripcion);
 
     } finally {
       guardando = false;

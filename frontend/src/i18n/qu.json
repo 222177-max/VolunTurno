@@ -7,7 +7,18 @@
     "dark": "Tutayaq rikchay",
     "light": "Kanchayniyuq rikchay",
     "currentTheme": "Rikchayta tikray",
-    "close": "Akllanakunata wichqay"
+    "close": "Akllanakunata wichqay",
+    "accessibility": "Yanapaykunapaq",
+    "contrastHelp": "Mana pantallata kuyuchispa aswan allin ñawinchanapaq.",
+    "contrast": "Sinchi rikchay",
+    "errorSound": "Sistema uyarikuykuna",
+    "errorSoundHelp": "Allin ruwasqa, pantay hinaspa sayachiy uyarikuykunata llamk’achin.",
+    "colorPalette": "Llimpikunata akllay",
+    "paletteNormal": "Sapa kuti",
+    "paletteProtanopia": "Protanopía (puka)",
+    "paletteDeuteranopia": "Deuteranopía (qumir)",
+    "paletteTritanopia": "Tritanopía (anqas)",
+    "paletteHelp": "Huk llimpi akllanakuna; manam hampiychu."
   },
   "shell": {
     "organization": "Huñunakuy: Rescate Verde",
@@ -270,5 +281,14 @@
       "SÁB",
       "DOM"
     ]
+  },
+  "validation": {
+    "errorRequired": "Kayta huntachiy.",
+    "errorMinLength": "Aswan pisi {n} qillqakunata qillqay.",
+    "errorMaxLength": "{n} qillqakunallata qillqay.",
+    "errorNumber": "Allin yupayta qillqay.",
+    "errorNumberRange": "1 manta 500 kama yupayta qillqay.",
+    "errorDate": "Allin punchawta akllay.",
+    "errorTime": "Allin pachata akllay."
   }
 }
