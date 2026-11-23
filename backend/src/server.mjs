@@ -6,9 +6,12 @@ import cookieParser from 'cookie-parser';
 import db from './config/db.mjs';
 import authRouter from './routes/auth.mjs';
 import turnosRouter from './routes/turnos.mjs';
+import voluntarioRouter from './routes/voluntario.mjs';
+import asignacionesRouter from './routes/asignaciones.mjs';
+import personalRouter from './routes/personal.mjs';
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3001;
+const PORT = Number(process.env.PORT) || 3006;
 
 // Comprobar que exista la clave de sesión
 if (!process.env.JWT_SECRET ||
@@ -19,7 +22,7 @@ if (!process.env.JWT_SECRET ||
 
 // Permitir comunicación con Astro
 app.use(cors({
-  origin: 'http://localhost:4321',
+  origin: process.env.FRONTEND_URL || 'http://localhost:4321',
   credentials: true
 }));
 
@@ -32,6 +35,9 @@ app.use(cookieParser());
 // Rutas de autenticación
 app.use('/api/auth', authRouter);
 app.use('/api/turnos', turnosRouter);
+app.use('/api/voluntario', voluntarioRouter);
+app.use('/api/asignaciones', asignacionesRouter);
+app.use('/api/personal', personalRouter);
 // Ruta técnica de estado de VolunTurno
 app.get('/api/volunturno/estado', async (req, res) => {
   try {

@@ -41,7 +41,9 @@ import AsistenteVozGlobal from '../components/AsistenteVozGlobal.astro';
     <AsistenteVozGlobal />
     <script>
       import { aplicarTraducciones } from '../utils/i18n';
+      import { iniciarCompatibilidadPersonal } from '../utils/personalCompatibilidad';
       aplicarTraducciones();
+      iniciarCompatibilidadPersonal();
     </script>
   </body>
 </html>

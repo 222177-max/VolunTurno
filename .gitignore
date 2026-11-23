@@ -19,3 +19,17 @@ Thumbs.db
 # Entornos y editores
 .venv/
 .idea/
+
+# Copias de respaldo del instalador local
+.portal_voluntario_backups/
+
+# Respaldos locales del ajuste de personal y diseño
+.integracion_personal_backups/
+
+.ajuste_portal_backups/
+VolunTurno_Ajuste_Final/
+VolunTurno_Ajuste_Final_Corregido/
+VolunTurno_Portal_Usuario/
+VolunTurno_Integracion_Personal_Visual/
+.restaurar_organizacion_backups/
+VolunTurno_Restaurar_Mi_Organizacion/
