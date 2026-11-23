@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PortalShell from '../components/PortalShell.astro';
+---
+<Layout><PortalShell pagina="perfil" titulo="Mi perfil" descripcion="Actualiza tus datos de contacto.">
+  <section class="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <form id="perfil-form" class="space-y-4">
+      <label class="block text-sm"><span data-i18n="vol.firstName">Nombre</span><input name="nombre" required minlength="2" maxlength="100" autocomplete="given-name" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
+      <label class="block text-sm"><span data-i18n="vol.lastName">Apellido</span><input name="apellido" required minlength="2" maxlength="100" autocomplete="family-name" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
+      <label class="block text-sm"><span data-i18n="vol.email">Correo electrónico</span><input name="correo" type="email" disabled class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-slate-100 px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
+      <label class="block text-sm"><span data-i18n="vol.phone">Teléfono</span><input name="telefono" type="tel" maxlength="20" autocomplete="tel" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
+      <p id="perfil-msg" role="status" aria-live="polite"></p>
+      <button class="min-h-11 rounded-lg bg-emerald-700 px-5 text-white" data-i18n="vol.saveProfile">Guardar perfil</button>
+    </form>
+  </section>
+</PortalShell></Layout>
+<script>
+  import {portalApi,ponerMensaje} from '../utils/portalApi';
+  import {traducir as t} from '../utils/i18n';
+  const form=document.getElementById('perfil-form') as HTMLFormElement;
+  async function cargar(){
+    try{const r=await portalApi<{usuario:{nombre:string;apellido:string;correo:string;telefono:string|null}}>('/api/voluntario/perfil');
+      for(const key of ['nombre','apellido','correo','telefono'] as const)(form.elements.namedItem(key) as HTMLInputElement).value=r.usuario[key]||'';
+    }catch(e){ponerMensaje(document.getElementById('perfil-msg'),e instanceof Error?e.message:t('vol.connectionError'),true);}
+  }
+  form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;
+    try{const datos=Object.fromEntries(new FormData(form));const r=await portalApi<{mensaje:string}>('/api/voluntario/perfil',{method:'PATCH',body:JSON.stringify(datos)});
+      ponerMensaje(document.getElementById('perfil-msg'),r.mensaje);
+    }catch(err){ponerMensaje(document.getElementById('perfil-msg'),err instanceof Error?err.message:t('vol.connectionError'),true);}
+  });
+  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
+</script>

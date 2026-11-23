@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PortalShell from '../components/PortalShell.astro';
+---
+<Layout>
+  <PortalShell
+    pagina="organizacion"
+    titulo="Mi organización"
+    descripcion="Conoce el grupo al que perteneces."
+  >
+    <!-- Vista de consulta fiel a volOrg · Mi organización (Figma).
+         No administra miembros, contraseñas ni solicitudes. -->
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(280px,1fr)]">
+      <section class="min-h-[280px] rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="org-titulo">
+        <h2 id="org-titulo" class="mb-4 text-lg font-semibold" data-i18n="volOrg.myOrganization">Mi organización</h2>
+        <div id="org-loading" role="status" aria-live="polite" class="text-sm text-slate-600 dark:text-slate-300" data-i18n="volOrg.loading">Cargando tu organización...</div>
+        <div id="org-detalles" class="hidden space-y-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p><span id="org-nombre" class="font-medium"></span> · <span id="org-tipo"></span></p>
+          <p id="org-ciudad"></p>
+          <p><span data-i18n="volOrg.yourRole">Tu rol</span>: <span data-i18n="volOrg.roleName">Voluntario</span></p>
+          <p><span data-i18n="volOrg.coordinator">Coordinador</span>: <span id="org-coordinador"></span></p>
+        </div>
+        <p id="org-sin-vinculo" class="hidden text-sm leading-6 text-slate-600 dark:text-slate-300" data-i18n="volOrg.noMembership">Todavía no estás vinculado a una organización. Cuando tu coordinador te incorpore, sus datos aparecerán aquí.</p>
+        <p id="org-error" role="alert" class="hidden rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-i18n="volOrg.loadError">No se pudo consultar tu organización. Revisa la conexión con el servidor.</p>
+        <a href="/portal" class="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-emerald-700 px-6 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" data-i18n="volOrg.backToShifts">Volver a mis turnos</a>
+      </section>
+
+      <aside class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="org-pertenencia-titulo">
+        <h2 id="org-pertenencia-titulo" class="border-b border-slate-200 pb-3 text-lg font-semibold dark:border-slate-700" data-i18n="volOrg.membership">Pertenencia a organización</h2>
+        <div id="org-estado" class="mt-5 rounded-lg bg-emerald-50 px-4 py-4 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" aria-live="polite">—</div>
+        <p id="org-resumen" class="mt-5 text-sm leading-6 text-slate-500 dark:text-slate-400"></p>
+        <div class="mt-5 border-t border-slate-200 pt-4 dark:border-slate-700">
+          <h3 class="text-sm font-semibold" data-i18n="volOrg.yourRole">Tu rol</h3>
+          <p class="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400" data-i18n="volOrg.roleDescription">Voluntario: consulta tus turnos y disponibilidad.</p>
+        </div>
+      </aside>
+    </div>
+  </PortalShell>
+</Layout>
+
+<script>
+  import { portalApi } from '../utils/portalApi';
+  import { traducir as t } from '../utils/i18n';
+
+  type Organizacion = {
+    id_organizacion: number;
+    nombre: string;
+    tipo: string;
+    ciudad: string;
+    descripcion?: string | null;
+    coordinador?: string | null;
+  };
+
+  let organizacion: Organizacion | null = null;
+  let cargado = false;
+  let errorCarga = false;
+
+  function mostrar(id: string, visible: boolean) {
+    document.getElementById(id)?.classList.toggle('hidden', !visible);
+  }
+
+  function escribir(id: string, valor: string) {
+    const nodo = document.getElementById(id);
+    if (nodo) nodo.textContent = valor;
+  }
+
+  function renderizar() {
+    mostrar('org-loading', !cargado);
+    mostrar('org-error', cargado && errorCarga);
+    mostrar('org-detalles', cargado && !errorCarga && Boolean(organizacion));
+    mostrar('org-sin-vinculo', cargado && !errorCarga && !organizacion);
+
+    if (cargado && !errorCarga && organizacion) {
+      escribir('org-nombre', organizacion.nombre);
+      escribir('org-tipo', organizacion.tipo || t('volOrg.unavailable'));
+      escribir('org-ciudad', organizacion.ciudad || t('volOrg.unavailable'));
+      escribir('org-coordinador', organizacion.coordinador || t('volOrg.unavailable'));
+      escribir('org-estado', organizacion.nombre);
+      escribir('org-resumen', [organizacion.tipo, organizacion.ciudad].filter(Boolean).join(' · '));
+    } else {
+      escribir('org-estado', t('volOrg.noOrganization'));
+      escribir('org-resumen', errorCarga ? t('volOrg.loadError') : t('volOrg.noMembership'));
+    }
+  }
+
+  async function cargarOrganizacion() {
+    cargado = false;
+    errorCarga = false;
+    renderizar();
+    try {
+      const datos = await portalApi<{ organizacion: Organizacion | null }>('/api/voluntario/organizacion');
+      organizacion = datos.organizacion ?? null;
+    } catch {
+      organizacion = null;
+      errorCarga = true;
+    } finally {
+      cargado = true;
+      renderizar();
+    }
+  }
+
+  document.addEventListener('volunturno:voluntario-autorizado', () => void cargarOrganizacion());
+  document.addEventListener('volunturno:idioma', () => renderizar());
+</script>

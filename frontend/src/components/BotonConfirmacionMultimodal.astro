@@ -162,6 +162,16 @@ cancelacion: {
     sonido?.addEventListener('change', () => {
       try { localStorage.setItem('volunturno-sonido', String(sonido.checked)); } catch {}
       if (sonido.checked) prepararAudio();
+      document.dispatchEvent(new CustomEvent('volunturno:sonido-cambiado', {
+        detail: { activo: sonido.checked }
+      }));
+    });
+    // El interruptor del avatar controla también esta casilla y su audio.
+    document.addEventListener('volunturno:sonido-cambiado', (evento) => {
+      const datos = (evento as CustomEvent<{ activo: boolean }>).detail;
+      if (!datos || !sonido) return;
+      sonido.checked = datos.activo;
+      if (datos.activo) prepararAudio();
     });
     vibracion?.addEventListener('change', () => {
       try { localStorage.setItem('volunturno-vibracion', String(vibracion.checked)); } catch {}
@@ -183,6 +193,7 @@ cancelacion: {
       icono!.textContent = firma.icono;
       mensaje!.textContent = detalle || firma.mensaje;
       boton!.setAttribute('aria-busy', estado === 'progreso' ? 'true' : 'false');
+      // Único reproductor de eventos del sistema, respetando la preferencia global.
       if (sonido?.checked) reproducirSonido(estado);
       if (vibracion?.checked) vibrar(estado);
       if (estado === 'exito') {

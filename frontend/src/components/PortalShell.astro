@@ -1,0 +1,79 @@
+---
+import PreferenciasUsuario from './PreferenciasUsuario.astro';
+interface Props {titulo:string; descripcion?:string; pagina:string}
+const {titulo,descripcion='',pagina}=Astro.props;
+const menu=[
+  {id:'portal',ruta:'/portal',clave:'vol.myShifts',texto:'Mis turnos',icono:'▣'},
+  {id:'disponibilidad',ruta:'/mi-disponibilidad',clave:'vol.availability',texto:'Mi disponibilidad',icono:'▦'},
+  {id:'organizacion',ruta:'/mi-organizacion',clave:'vol.organization',texto:'Mi organización',icono:'⌂'},
+  {id:'notificaciones',ruta:'/mis-notificaciones',clave:'vol.notifications',texto:'Notificaciones',icono:'♧'}
+];
+---
+<div class="min-h-dvh bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+  <div class="mx-auto flex min-h-dvh max-w-[1600px] items-start gap-4 p-3 md:p-4">
+    <aside class="vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl bg-[#103D32] p-4 text-white shadow-sm md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start" aria-label="Navegación de voluntarios">
+      <a href="/portal" class="mb-1 text-base font-bold">🌱 VolunTurno</a>
+      <p id="portal-org-lateral" class="mb-7 text-xs text-emerald-100" data-i18n="vol.volunteer">Voluntariado</p>
+      <nav aria-label="Secciones del voluntario" class="min-h-0 flex-1 overflow-y-auto">
+        <ul class="space-y-2">{menu.map(item=><li><a href={item.ruta} aria-current={pagina===item.id?'page':undefined}
+          class:list={['flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white',pagina===item.id?'bg-emerald-700 font-semibold text-white':'']}>
+          <span aria-hidden="true" class="w-5">{item.icono}</span><span data-i18n={item.clave}>{item.texto}</span>
+        </a></li>)}</ul>
+      </nav>
+      <button type="button" data-portal-salir class="mt-6 min-h-11 rounded-lg border border-white/20 px-3 py-2.5 text-sm hover:bg-white/10" data-i18n="shell.logout">Cerrar sesión</button>
+    </aside>
+    <div class="min-w-0 flex-1">
+      <header class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4 shadow-sm dark:bg-slate-900">
+        <div><p class="text-sm font-semibold"><span data-i18n="vol.organization">Organización</span>: <span id="portal-org-nombre" data-i18n="vol.noOrganization">Sin organización</span></p>
+        <p id="portal-nombre-usuario" class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="shell.verifying">Verificando usuario...</p></div>
+        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications">♧</a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /></div>
+      </header>
+      <nav class="mb-4 flex gap-2 overflow-x-auto rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios">
+        {menu.map(item=><a href={item.ruta} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']} data-i18n={item.clave}>{item.texto}</a>)}
+        <button type="button" data-portal-salir class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-i18n="shell.logout">Salir</button>
+      </nav>
+      <section class="mb-5"><h1 class="text-2xl font-bold tracking-tight" data-i18n={`vol.page.${pagina}`}>{titulo}</h1>
+        {descripcion&&<p class="mt-1 text-sm text-slate-600 dark:text-slate-400" data-i18n={`vol.description.${pagina}`}>{descripcion}</p>}</section>
+      <main id="contenido-principal" tabindex="-1" class="hidden" aria-busy="true"><slot /></main>
+      <p id="portal-error-sesion" role="alert" class="hidden rounded-lg bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-100"></p>
+    </div>
+  </div>
+</div>
+<script>
+  import {portalApi} from '../utils/portalApi';
+  import {traducir as t, aplicarTraducciones} from '../utils/i18n';
+  async function verificar(){
+    try {
+      const datos=await portalApi<{usuario:{nombre:string;apellido:string;rol:string;requiereCambio?:boolean;requiere_cambio_password?:number}}>('/api/auth/me');
+      const u=datos.usuario;
+      if(u.requiereCambio||u.requiere_cambio_password){location.replace('/cambiar-password');return;}
+      if(u.rol==='coordinador'){location.replace('/dashboard');return;}
+      if(!['voluntario','personal'].includes(u.rol)){location.replace('/login');return;}
+      const nombre=document.getElementById('portal-nombre-usuario');
+      if(nombre)nombre.textContent=`${u.nombre} ${u.apellido} · ${t('vol.volunteer')}`;
+      const inicial=document.getElementById('inicial-usuario');
+      if(inicial) inicial.textContent=u.nombre.charAt(0).toUpperCase();
+      const main=document.getElementById('contenido-principal');
+      main?.classList.remove('hidden');main?.setAttribute('aria-busy','false');
+      aplicarTraducciones();
+      // Restaurar nombre tras aplicar las traducciones del contenido estático.
+      if(nombre)nombre.textContent=`${u.nombre} ${u.apellido} · ${t('vol.volunteer')}`;
+      document.dispatchEvent(new CustomEvent('volunturno:voluntario-autorizado',{detail:u}));
+      try{
+        const resumen=await portalApi<{organizacion?:{nombre:string}|null}>('/api/voluntario/resumen');
+        for(const id of ['portal-org-nombre','portal-org-lateral']){
+          const elem=document.getElementById(id);if(elem)elem.textContent=resumen.organizacion?.nombre||t('vol.noOrganization');
+        }
+      }catch{/* Puede estar temporalmente sin organización */}
+    }catch(error){
+      if(error instanceof Error && /401|sesión|sesion/i.test(error.message)){location.replace('/login');return;}
+      const aviso=document.getElementById('portal-error-sesion');
+      if(aviso){aviso.classList.remove('hidden');aviso.textContent=t('vol.connectionError');}
+    }
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]').forEach(b=>b.addEventListener('click',async()=>{
+    try{await portalApi('/api/auth/logout',{method:'POST'});location.replace('/login');}
+    catch{alert(t('shell.logoutError'));}
+  }));
+  void verificar();
+</script>

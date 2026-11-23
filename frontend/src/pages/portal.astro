@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PortalShell from '../components/PortalShell.astro';
+---
+<Layout>
+  <PortalShell pagina="portal" titulo="Mis turnos" descripcion="Consulta tus turnos asignados y responde antes de asistir.">
+    <div class="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="mis-turnos-h">
+        <h2 id="mis-turnos-h" class="mb-4 text-lg font-semibold" data-i18n="vol.myShifts">Mis turnos</h2>
+        <div id="portal-lista-turnos" aria-live="polite"><p data-i18n="vol.loading">Cargando turnos...</p></div>
+      </section>
+      <section class="h-fit rounded-xl border border-slate-200 bg-[#f1f8f5] p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="disp-h">
+        <h2 id="disp-h" class="mb-4 font-semibold" data-i18n="vol.availability">Mi disponibilidad</h2>
+        <ul id="portal-horarios" class="space-y-2 text-sm text-slate-600 dark:text-slate-300"></ul>
+        <a href="/mi-disponibilidad" class="mt-4 block min-h-11 rounded-lg border border-emerald-200 bg-[#e7f6ee] px-4 py-3 text-center text-sm font-medium text-emerald-800 focus-visible:outline-2 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100" data-i18n="vol.editAvailability">Editar disponibilidad</a>
+      </section>
+    </div>
+  </PortalShell>
+</Layout>
+<script>
+  import {portalApi,formatoTurno} from '../utils/portalApi';
+  import {traducir as t} from '../utils/i18n';
+  type Turno={id_turno:number;titulo:string;ubicacion:string;fecha:string;hora_inicio:string;hora_fin:string;descripcion:string;responsable:string;estado_asignacion:string};
+  type Horario={dia_semana:number;hora_inicio:string;hora_fin:string};
+  const dias=['', 'vol.days.mon','vol.days.tue','vol.days.wed','vol.days.thu','vol.days.fri','vol.days.sat','vol.days.sun'];
+  const texto=(tag:string,clase:string,contenido:string)=>{const el=document.createElement(tag);el.className=clase;el.textContent=contenido;return el;};
+  async function cargar(){
+    const lista=document.getElementById('portal-lista-turnos');
+    const horarios=document.getElementById('portal-horarios');
+    if(!lista||!horarios)return;
+    try{
+      const data=await portalApi<{turnos:Turno[];disponibilidad:Horario[]}>('/api/voluntario/resumen');
+      lista.replaceChildren();horarios.replaceChildren();
+      if(!data.turnos.length)lista.append(texto('p','rounded-lg bg-slate-50 p-5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-200',t('vol.emptyShifts')));
+      for(const turno of data.turnos){
+        const card=document.createElement('article');card.className='mb-4 space-y-2 rounded-lg border border-slate-200 p-4 dark:border-slate-700';
+        const estado=turno.estado_asignacion;
+        card.append(texto('p','inline-block rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800 dark:bg-slate-700 dark:text-white',t(`vol.status.${estado}`)),
+          texto('h3','text-xl font-semibold',turno.titulo),
+          texto('p','text-sm text-slate-600 dark:text-slate-300',formatoTurno(turno.fecha,turno.hora_inicio,turno.hora_fin)),
+          texto('p','text-sm text-slate-600 dark:text-slate-300',`${t('vol.place')}: ${turno.ubicacion||'—'}`),
+          texto('p','text-sm text-slate-600 dark:text-slate-300',`${t('vol.responsible')}: ${turno.responsable}`));
+        const enlace=document.createElement('a');enlace.href=`/detalle-mi-turno?id=${encodeURIComponent(turno.id_turno)}`;
+        enlace.className='mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#047857] px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2';
+        enlace.textContent=t('vol.viewDetail');card.append(enlace);lista.append(card);
+      }
+      if(!data.disponibilidad.length)horarios.append(texto('li','',t('vol.emptyAvailability')));
+      for(const h of data.disponibilidad)horarios.append(texto('li','',`${t(dias[h.dia_semana])} · ${h.hora_inicio}–${h.hora_fin}`));
+    }catch(error){lista.replaceChildren(texto('p','text-sm text-red-700 dark:text-red-300',error instanceof Error?error.message:t('vol.connectionError')));}
+  }
+  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
+  document.addEventListener('volunturno:idioma',()=>void cargar());
+</script>

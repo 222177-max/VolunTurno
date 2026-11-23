@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PortalShell from '../components/PortalShell.astro';
+---
+<Layout><PortalShell pagina="detalle" titulo="Detalle de mi turno" descripcion="Revisa los datos y confirma tu participación.">
+  <section class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <p id="detalle-estado" class="mb-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300"></p>
+    <h2 id="detalle-titulo" class="mb-3 text-2xl font-bold" data-i18n="vol.loading">Cargando turno...</h2>
+    <dl class="grid gap-3 text-sm sm:grid-cols-[145px_1fr]">
+      <dt class="font-semibold" data-i18n="vol.date">Fecha y hora</dt><dd id="detalle-fecha">—</dd>
+      <dt class="font-semibold" data-i18n="vol.place">Lugar</dt><dd id="detalle-lugar">—</dd>
+      <dt class="font-semibold" data-i18n="vol.responsible">Responsable</dt><dd id="detalle-responsable">—</dd>
+      <dt class="font-semibold" data-i18n="vol.instructions">Indicaciones</dt><dd id="detalle-desc">—</dd>
+    </dl>
+    <p id="detalle-mensaje" role="status" aria-live="polite"></p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button type="button" id="detalle-confirmar" class="min-h-11 rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white disabled:opacity-40" data-i18n="vol.confirm">Confirmar participación</button>
+      <button type="button" id="detalle-rechazar" class="min-h-11 rounded-lg border border-red-500 px-5 py-3 font-medium text-red-700 disabled:opacity-40 dark:text-red-300" data-i18n="vol.decline">No podré asistir</button>
+      <a href="/portal" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-5 py-3 text-sm" data-i18n="vol.back">Volver a mis turnos</a>
+    </div>
+  </section>
+  <dialog id="aviso-inasistencia" class="m-auto w-[min(92vw,460px)] rounded-xl border border-slate-300 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-black/40 dark:bg-slate-900 dark:text-white">
+    <h2 class="text-xl font-semibold" data-i18n="vol.decline">No podré asistir</h2>
+    <p class="my-3 text-sm" data-i18n="vol.declineWarning">Se notificará al coordinador para que busque reemplazo.</p>
+    <div class="flex gap-3"><button type="button" id="aviso-aceptar" class="min-h-11 rounded-lg bg-red-700 px-4 py-2 text-white" data-i18n="vol.sendNotice">Confirmar aviso</button><button type="button" id="aviso-cancelar" class="min-h-11 rounded-lg border px-4 py-2" data-i18n="vol.cancel">Cancelar</button></div>
+  </dialog>
+</PortalShell></Layout>
+<script>
+  import {portalApi,formatoTurno,ponerMensaje} from '../utils/portalApi';
+  import {traducir as t} from '../utils/i18n';
+  type Turno={id_turno:number;titulo:string;descripcion:string;fecha:string;hora_inicio:string;hora_fin:string;ubicacion:string;responsable:string;estado_asignacion:string};
+  const params=new URLSearchParams(location.search);
+  const id=params.get('id');
+  const est=document.getElementById('detalle-estado')!;
+  const confirmar=document.getElementById('detalle-confirmar') as HTMLButtonElement;
+  const rechazar=document.getElementById('detalle-rechazar') as HTMLButtonElement;
+  const mensaje=document.getElementById('detalle-mensaje');
+  const dialogo=document.getElementById('aviso-inasistencia') as HTMLDialogElement;
+  function poner(id:string,valor:string){const el=document.getElementById(id);if(el)el.textContent=valor;}
+  async function cargar(){
+    if(!id||!/^[1-9]\d*$/.test(id)){ponerMensaje(mensaje,t('vol.invalidShift'),true);return;}
+    try{
+      const {turno}=await portalApi<{turno:Turno}>(`/api/voluntario/turnos/${id}`);
+      poner('detalle-titulo',turno.titulo);
+      poner('detalle-fecha',formatoTurno(turno.fecha,turno.hora_inicio,turno.hora_fin));
+      poner('detalle-lugar',turno.ubicacion||'—');poner('detalle-responsable',turno.responsable);poner('detalle-desc',turno.descripcion||'—');
+      est.textContent=t(`vol.status.${turno.estado_asignacion}`);
+      confirmar.disabled=turno.estado_asignacion!=='pendiente'||turno.estado_asignacion==='cancelado'||turno.estado_asignacion==='rechazado';
+      rechazar.disabled=!['pendiente','confirmado'].includes(turno.estado_asignacion);
+    }catch(err){ponerMensaje(mensaje,err instanceof Error?err.message:t('vol.connectionError'),true);confirmar.disabled=true;rechazar.disabled=true;}
+  }
+  async function responder(estado:string){
+    confirmar.disabled=true;rechazar.disabled=true;
+    try{const r=await portalApi<{mensaje:string}>(`/api/voluntario/turnos/${id}/respuesta`,{method:'PATCH',body:JSON.stringify({estado})});
+      ponerMensaje(mensaje,r.mensaje);dialogo.close();await cargar();
+    }catch(err){ponerMensaje(mensaje,err instanceof Error?err.message:t('vol.connectionError'),true);await cargar();}
+  }
+  confirmar.addEventListener('click',()=>void responder('confirmado'));
+  rechazar.addEventListener('click',()=>dialogo.showModal());
+  document.getElementById('aviso-aceptar')?.addEventListener('click',()=>void responder('rechazado'));
+  document.getElementById('aviso-cancelar')?.addEventListener('click',()=>dialogo.close());
+  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
+  document.addEventListener('volunturno:idioma',()=>void cargar());
+</script>

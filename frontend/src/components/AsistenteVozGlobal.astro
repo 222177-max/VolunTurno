@@ -324,6 +324,17 @@ const enCrearTurno = Astro.url.pathname.replace(/\/$/, '') === '/crear-turno';
       return;
     }
     const rutas: [RegExp, string][] = [
+      [/^(?:abrir|ir a|mostrar|ver) (?:mi |la )?organizacion$|^(?:mi )?organizacion$|^(?:open|show|go to) (?:my )?organization$/, '/mi-organizacion'],
+       [/^(?:abrir|ir a|mostrar|ver) (?:el )?(?:personal|mis voluntarios)$|^personal$/, '/personal'],
+       [/^(?:open|show|go to) (?:staff|volunteers)$/, '/personal'],
+       [/^(?:abrir|ir a|mostrar|ver) (?:mis turnos|mi portal|portal de voluntario)$|^mis turnos$/, '/portal'],
+       [/^(?:abrir|ir a|mostrar|ver) (?:mi disponibilidad|disponibilidad)$/, '/mi-disponibilidad'],
+       [/^(?:abrir|ir a|mostrar|ver) (?:mis notificaciones|notificaciones)$/, '/mis-notificaciones'],
+       [/^(?:abrir|ir a|mostrar|ver) (?:mi perfil|perfil)$/, '/mi-perfil'],
+       [/^(?:open|show|go to) (?:my )?shifts$/, '/portal'],
+       [/^(?:open|show|go to) (?:my )?availability$/, '/mi-disponibilidad'],
+       [/^(?:open|show|go to) (?:my )?notifications$/, '/mis-notificaciones'],
+       [/^(?:open|show|go to) (?:my )?profile$/, '/mi-perfil'],
       [/^(?:abrir|ir a|mostrar|ver) (?:el )?(?:panel principal|dashboard)$/, '/dashboard'],
       [/^(?:abrir|ir a|mostrar|ver) (?:el )?calendario$/, '/calendario'],
       [/^(?:abrir|ir a|mostrar|ver) (?:la pantalla de )?crear turno$|^crear turno$/, '/crear-turno'],
@@ -394,7 +405,8 @@ const enCrearTurno = Astro.url.pathname.replace(/\/$/, '') === '/crear-turno';
     try {
       const instancia = new Constructor();
       reconocimiento = instancia;
-      instancia.lang = 'es-PE';
+      const idiomaVoz = localStorage.getItem('volunturno-idioma');
+      instancia.lang = idiomaVoz === 'en' ? 'en-US' : 'es-PE'; // Quechua: reconocimiento según soporte del navegador
       instancia.continuous = false;
       instancia.interimResults = false;
       instancia.onstart = () => { if (cancelado) return; escuchando = true; flotante?.classList.add('vg-escuchando'); informar('Escuchando… Di una instrucción o una frase.'); };
