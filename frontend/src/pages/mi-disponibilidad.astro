@@ -14,19 +14,21 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
       </fieldset>)}
       <p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100" data-i18n="vol.availabilityWarning">Modificar la disponibilidad no cancela turnos confirmados.</p>
       <p id="disponibilidad-msg" role="status" aria-live="polite"></p>
-      <button type="submit" class="min-h-11 rounded-lg bg-emerald-700 px-5 py-3 font-semibold text-white" data-i18n="vol.reviewChanges">Revisar cambios</button>
+      <button type="submit" disabled class="min-h-11 disabled:opacity-50 rounded-lg bg-emerald-700 px-5 py-3 font-semibold text-white" data-i18n="vol.reviewChanges">Revisar cambios</button>
     </form>
   </section>
   <dialog id="revisar-disponibilidad" class="m-auto w-[min(92vw,500px)] rounded-xl border border-slate-300 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-black/40 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
     <h2 class="text-xl font-semibold" data-i18n="vol.reviewAvailability">Revisar disponibilidad</h2>
     <ul id="resumen-dias" class="my-4 space-y-1 text-sm"></ul>
     <p class="mb-4 text-sm" data-i18n="vol.availabilityWarning">Modificar la disponibilidad no cancela turnos confirmados.</p>
-    <div class="flex flex-wrap gap-3"><button type="button" id="guardar-disp" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-white" data-i18n="vol.saveAvailability">Guardar disponibilidad</button><button type="button" id="cancelar-disp" class="min-h-11 rounded-lg border px-4 py-2" data-i18n="vol.cancel">Cancelar</button></div>
+    <p id="disp-progreso" role="status" aria-live="polite"></p>
+    <div class="mt-3 flex flex-wrap gap-3"><button type="button" id="guardar-disp" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-white" data-i18n="vol.saveAvailability">Guardar disponibilidad</button><button type="button" id="cancelar-disp" class="min-h-11 rounded-lg border px-4 py-2" data-i18n="vol.cancel">Cancelar</button></div>
   </dialog>
 </PortalShell></Layout>
 <script>
   import {portalApi,ponerMensaje} from '../utils/portalApi';
   import {traducir as t} from '../utils/i18n';
+  import {mensajeEmocional,errorEmocional} from '../utils/disenoEmocional';
   type Horario={dia_semana:number;hora_inicio:string;hora_fin:string};
   const form=document.getElementById('form-disponibilidad') as HTMLFormElement;
   const msg=document.getElementById('disponibilidad-msg');
@@ -35,6 +37,11 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
   const campos=[...document.querySelectorAll<HTMLFieldSetElement>('[data-dia]')];
   let pendiente:Horario[]=[];
   let variosIntervalos=false;
+  let cargado=false;
+  let guardando=false;
+  const progreso=document.getElementById('disp-progreso');
+  const cancelar=document.getElementById('cancelar-disp') as HTMLButtonElement;
+  dialogo.addEventListener('cancel',e=>{if(guardando)e.preventDefault();});
   function activar(campo:HTMLFieldSetElement){
     const activo=campo.querySelector<HTMLInputElement>('.dia-habilitado')!.checked;
     campo.querySelectorAll<HTMLInputElement>('input[type="time"]').forEach(i=>i.disabled=!activo);
@@ -56,6 +63,7 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
       }
       variosIntervalos=r.horarios.some(h=>r.horarios.filter(o=>o.dia_semana===h.dia_semana).length>1);
       const guardar=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      cargado=true;
       if(guardar)guardar.disabled=variosIntervalos;
       if(variosIntervalos){
         ponerMensaje(msg,t('vol.multipleRanges'),true);
@@ -63,22 +71,28 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
     }catch(e){ponerMensaje(msg,e instanceof Error?e.message:t('vol.connectionError'),true);}
   }
   form.addEventListener('submit',e=>{
-    e.preventDefault();if(variosIntervalos)return;pendiente=leer();
+    e.preventDefault();if(!cargado||variosIntervalos||guardando)return;pendiente=leer();
+    if(msg){msg.textContent='';delete msg.dataset.i18n;msg.className='';}
     if(pendiente.some(h=>!h.hora_inicio||!h.hora_fin||h.hora_fin<=h.hora_inicio)){
       ponerMensaje(msg,t('vol.invalidHours'),true);return;
     }
     const lista=document.getElementById('resumen-dias')!;lista.replaceChildren();
     if(!pendiente.length){const li=document.createElement('li');li.textContent=t('vol.emptyAvailability');lista.append(li);}
     for(const h of pendiente){const li=document.createElement('li');li.textContent=`${t(nombres[h.dia_semana])}: ${h.hora_inicio}–${h.hora_fin}`;lista.append(li);}
+    if(progreso){progreso.textContent='';delete progreso.dataset.i18n;progreso.className='';}
     dialogo.showModal();
   });
   document.getElementById('cancelar-disp')?.addEventListener('click',()=>dialogo.close());
   document.getElementById('guardar-disp')?.addEventListener('click',async()=>{
-    const btn=document.getElementById('guardar-disp') as HTMLButtonElement;btn.disabled=true;
-    try{const resultado=await portalApi<{mensaje:string}>('/api/voluntario/disponibilidad',{method:'PUT',body:JSON.stringify({horarios:pendiente})});
-      ponerMensaje(msg,resultado.mensaje);dialogo.close();
-    }catch(e){dialogo.close();ponerMensaje(msg,e instanceof Error?e.message:t('vol.connectionError'),true);}
-    finally{btn.disabled=false;}
+    if(guardando||!cargado||variosIntervalos)return;
+    const btn=document.getElementById('guardar-disp') as HTMLButtonElement;
+    guardando=true;btn.disabled=true;cancelar.disabled=true;
+    mensajeEmocional(progreso,'vol.emotional.saving','progreso');
+    try{
+      await portalApi('/api/voluntario/disponibilidad',{method:'PUT',body:JSON.stringify({horarios:pendiente})});
+      mensajeEmocional(msg,'vol.emotional.saved');dialogo.close();
+    }catch(e){errorEmocional(progreso,e);}
+    finally{guardando=false;btn.disabled=false;cancelar.disabled=false;}
   });
   document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
 </script>

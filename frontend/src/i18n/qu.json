@@ -296,6 +296,16 @@
     "errorTime": "Allin pachata akllay."
   },
   "vol": {
+    "emotional": {
+      "sending": "Kutichiyta apachichkan…",
+      "confirmed": "Rinayki takyachisqa.",
+      "declined": "Mana rinaykipaq willakuy qillqasqa.",
+      "thanks": "¡Sulpayki yanapakuyniykipaq!",
+      "impact": "Rinayki takyachisqa. Manaraq richkaspa willakuykunata qhaway.",
+      "saving": "Pachaykikunata waqaychachkan…",
+      "saved": "Pachaykikuna waqaychasqa. Takyachisqa turnoykikuna manam chinkanchu.",
+      "retry": "Manam ruwasqata takyachiyta atirqanichu. Tinkisqaykita qhaway, musuqmanta qhaway."
+    },
     "myShifts": "Ñuqapa turnoykuna",
     "availability": "Ñuqapa pachaykuna",
     "organization": "Ñuqapa huñunakuy",

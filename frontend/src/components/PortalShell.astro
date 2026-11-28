@@ -2,6 +2,12 @@
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
 interface Props {titulo:string; descripcion?:string; pagina:string}
 const {titulo,descripcion='',pagina}=Astro.props;
+const iconos: Record<string,string> = {
+  portal: 'M4 6h16v14H4z M4 10h16 M8 3v6 M16 3v6',
+  disponibilidad: 'M3 5h18v15H3z M3 10h18 M9 10v10 M15 10v10 M7 3v4 M17 3v4',
+  organizacion: 'M3 21h18 M5 21V8l7-5 7 5v13 M9 21v-7h6v7',
+  notificaciones: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4'
+};
 const menu=[
   {id:'portal',ruta:'/portal',clave:'vol.myShifts',texto:'Mis turnos',icono:'▣'},
   {id:'disponibilidad',ruta:'/mi-disponibilidad',clave:'vol.availability',texto:'Mi disponibilidad',icono:'▦'},
@@ -17,7 +23,7 @@ const menu=[
       <nav aria-label="Secciones del voluntario" class="min-h-0 flex-1 overflow-y-auto">
         <ul class="space-y-2">{menu.map(item=><li><a href={item.ruta} aria-current={pagina===item.id?'page':undefined}
           class:list={['flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white',pagina===item.id?'bg-emerald-700 font-semibold text-white':'']}>
-          <span aria-hidden="true" class="w-5">{item.icono}</span><span data-i18n={item.clave}>{item.texto}</span>
+          <svg aria-hidden="true" class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={iconos[item.id]} /></svg><span data-i18n={item.clave}>{item.texto}</span>
         </a></li>)}</ul>
       </nav>
       <button type="button" data-portal-salir class="mt-6 min-h-11 rounded-lg border border-white/20 px-3 py-2.5 text-sm hover:bg-white/10" data-i18n="shell.logout">Cerrar sesión</button>
@@ -26,7 +32,7 @@ const menu=[
       <header class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4 shadow-sm dark:bg-slate-900">
         <div><p class="text-sm font-semibold"><span data-i18n="vol.organization">Organización</span>: <span id="portal-org-nombre" data-i18n="vol.noOrganization">Sin organización</span></p>
         <p id="portal-nombre-usuario" class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="shell.verifying">Verificando usuario...</p></div>
-        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications">♧</a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /></div>
+        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications"><svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={iconos.notificaciones} /></svg></a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /></div>
       </header>
       <nav class="mb-4 flex gap-2 overflow-x-auto rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios">
         {menu.map(item=><a href={item.ruta} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']} data-i18n={item.clave}>{item.texto}</a>)}

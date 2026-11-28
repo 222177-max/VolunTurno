@@ -296,6 +296,16 @@
     "errorTime": "Selecciona una hora válida."
   },
   "vol": {
+    "emotional": {
+      "sending": "Enviando tu respuesta…",
+      "confirmed": "Participación confirmada correctamente.",
+      "declined": "Aviso de inasistencia registrado.",
+      "thanks": "¡Gracias por tu compromiso!",
+      "impact": "Tu participación está confirmada. Revisa las indicaciones antes de asistir.",
+      "saving": "Guardando tus horarios…",
+      "saved": "Disponibilidad guardada. Tus turnos confirmados siguen vigentes.",
+      "retry": "No pudimos verificar el resultado. Revisa tu conexión y vuelve a consultar antes de reintentar."
+    },
     "myShifts": "Mis turnos",
     "availability": "Mi disponibilidad",
     "organization": "Mi organización",

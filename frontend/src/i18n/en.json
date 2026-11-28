@@ -296,6 +296,16 @@
     "errorTime": "Choose a valid time."
   },
   "vol": {
+    "emotional": {
+      "sending": "Sending your response…",
+      "confirmed": "Participation confirmed successfully.",
+      "declined": "Absence notice recorded.",
+      "thanks": "Thank you for your commitment!",
+      "impact": "Your participation is confirmed. Review the instructions before attending.",
+      "saving": "Saving your schedule…",
+      "saved": "Availability saved. Your confirmed shifts remain active.",
+      "retry": "We could not verify the result. Check your connection and review the current status before trying again."
+    },
     "myShifts": "My shifts",
     "availability": "My availability",
     "organization": "My organization",
