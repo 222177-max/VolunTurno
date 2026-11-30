@@ -1,4 +1,3 @@
-
 ---
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
 
@@ -107,7 +106,7 @@ const menu = [
                 }
 
                 aria-current={
-                  item.id === pagina
+                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'page'
                     : undefined
                 }
@@ -139,7 +138,7 @@ const menu = [
                   'focus-visible:outline-white',
                   'min-h-11',
 
-                  item.id === pagina
+                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'bg-emerald-700 font-semibold text-white'
                     : 'text-emerald-50 hover:bg-white/10',
 
@@ -236,14 +235,14 @@ const menu = [
               <a
                 href={item.ruta}
                 aria-current={
-                  item.id === pagina
+                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'page'
                     : undefined
                 }
                 class:list={[
                   'shrink-0 rounded-lg px-3 py-2 text-sm',
 
-                  item.id === pagina
+                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'bg-emerald-700 text-white'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800'
                 ]}
@@ -280,7 +279,7 @@ const menu = [
           class="text-2xl font-bold tracking-tight"
         >
           <span
-            data-i18n={`shell.page.${pagina}.title`}
+            data-i18n={['asignar-personal', 'asignacion-registrada'].includes(pagina) ? undefined : `shell.page.${pagina}.title`}
           >
             {titulo}
           </span>
@@ -293,7 +292,7 @@ const menu = [
                      dark:text-slate-400"
             >
               <span
-                data-i18n={`shell.page.${pagina}.description`}
+                data-i18n={['asignar-personal', 'asignacion-registrada'].includes(pagina) ? undefined : `shell.page.${pagina}.description`}
               >
                 {descripcion}
               </span>

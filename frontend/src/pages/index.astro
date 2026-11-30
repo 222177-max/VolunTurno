@@ -1,43 +1,100 @@
-
 ---
 import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout>
-  <header class="bg-emerald-700 px-8 py-5 text-white dark:bg-emerald-900">
-    <h1 class="text-2xl font-bold">VolunTurno</h1>
-    <p class="text-sm">Gestión de turnos y voluntarios</p>
-  </header>
+  <div class="min-h-screen bg-[#f9fcf9] text-[#17352b]">
+    <header class="border-b border-emerald-100 bg-white/90">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <a href="/" aria-label="VolunTurno - Inicio" class="flex items-center gap-3 text-xl font-bold tracking-tight">
+          <span class="grid size-10 place-items-center rounded-xl bg-emerald-900 text-xl text-white" aria-hidden="true">🌱</span>
+          VolunTurno
+        </a>
+        <nav aria-label="Navegación principal" class="flex items-center gap-3 sm:gap-6">
+          <a href="#funcionamiento" class="hidden text-sm font-medium text-slate-600 hover:text-emerald-800 sm:inline">Cómo funciona</a>
+          <a href="#roles" class="hidden text-sm font-medium text-slate-600 hover:text-emerald-800 sm:inline">Roles</a>
+          <a href="/login" class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Ingresar</a>
+        </nav>
+      </div>
+    </header>
 
-  <main id="contenido-principal" tabindex="-1" class="mx-auto max-w-4xl px-6 py-16 dark:text-slate-100">
-    <section class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <span class="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-        Proyecto de Interacción Humano–Computador
-      </span>
+    <main>
+      <section class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-2 lg:pb-24 lg:pt-24">
+        <div>
+          <p class="mb-4 text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Plataforma de gestión de voluntariado</p>
+          <h1 class="max-w-2xl text-4xl font-extrabold leading-[1.12] tracking-[-.045em] sm:text-5xl xl:text-6xl">
+            Tu tiempo puede <span class="text-emerald-700">transformar</span> una comunidad.
+          </h1>
+          <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+            VolunTurno conecta organizaciones, coordinadores y voluntarios para organizar actividades, gestionar disponibilidad y dar seguimiento a cada participación.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="/login" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-700 px-6 py-3 font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+              Ingresar a VolunTurno <span class="ml-2" aria-hidden="true">→</span>
+            </a>
+            <a href="#funcionamiento" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-emerald-200 bg-white px-6 py-3 font-semibold text-emerald-900 transition hover:bg-emerald-50">
+              Conocer cómo funciona
+            </a>
+          </div>
+          <div class="mt-8 flex flex-wrap gap-4 text-xs font-medium text-slate-600">
+            <span>✓ Turnos organizados</span><span>✓ Disponibilidad de voluntarios</span><span>✓ Asistencia y reemplazos</span>
+          </div>
+        </div>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-emerald-600 p-5 text-white shadow-2xl shadow-emerald-900/20 sm:p-7" aria-label="Vista ilustrativa de las actividades de VolunTurno">
+          <div class="flex items-center justify-between gap-3 text-sm font-semibold">
+            <span>● Organización: Rescate Verde</span>
+            <span class="text-xs text-emerald-200">Gestión de turnos</span>
+          </div>
+          <div class="mt-8 rounded-2xl bg-white p-5 text-slate-900 shadow-xl sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+              <div><h2 class="text-xl font-bold">Próximas actividades</h2><p class="mt-1 text-sm text-slate-500">Organiza cada jornada con claridad</p></div>
+              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">Publicado</span>
+            </div>
+            <div class="mt-5 grid grid-cols-3 gap-2">
+              <div class="rounded-xl border border-slate-100 p-3"><p class="text-[11px] text-slate-500">Turnos</p><p class="text-2xl font-extrabold">12</p></div>
+              <div class="rounded-xl border border-slate-100 p-3"><p class="text-[11px] text-slate-500">Voluntarios</p><p class="text-2xl font-extrabold">28</p></div>
+              <div class="rounded-xl border border-slate-100 p-3"><p class="text-[11px] text-slate-500">Vacantes</p><p class="text-2xl font-extrabold">7</p></div>
+            </div>
+            <div class="mt-5 space-y-3">
+              <div class="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-xl" aria-hidden="true">🌳</span>
+                <div><p class="font-semibold">Jornada de reforestación</p><p class="text-xs text-slate-500">Voluntarios y coordinadores trabajando juntos</p></div>
+              </div>
+              <div class="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-xl" aria-hidden="true">🐾</span>
+                <div><p class="font-semibold">Cuidado de animales</p><p class="text-xs text-slate-500">Asistencia, turnos y seguimiento</p></div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5 text-xs text-emerald-100">Vista ilustrativa de la plataforma; cifras de ejemplo.</p>
+        </div>
+      </section>
 
-      <h2 class="mt-4 text-3xl font-bold">
-        Bienvenido a VolunTurno
-      </h2>
+      <section id="funcionamiento" class="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
+        <p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Así funciona</p>
+        <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight">De la voluntad a la acción</h2>
+        <div class="mt-7 grid gap-4 md:grid-cols-3">
+          <article class="rounded-2xl border border-emerald-100 bg-white p-6"><span aria-hidden="true" class="text-3xl">🌿</span><p class="mt-5 text-xs font-bold uppercase tracking-wider text-emerald-700">01 · Vinculación</p><h3 class="mt-2 text-lg font-bold">Únete a una organización</h3><p class="mt-2 text-sm leading-7 text-slate-600">Los nuevos voluntarios podrán solicitar ingresar a una organización, y su coordinador aprobará la participación.</p></article>
+          <article class="rounded-2xl border border-emerald-100 bg-white p-6"><span aria-hidden="true" class="text-3xl">🕒</span><p class="mt-5 text-xs font-bold uppercase tracking-wider text-emerald-700">02 · Disponibilidad</p><h3 class="mt-2 text-lg font-bold">Comparte tus horarios</h3><p class="mt-2 text-sm leading-7 text-slate-600">Indica los días en que puedes colaborar. El sistema verifica la compatibilidad con los turnos publicados.</p></article>
+          <article class="rounded-2xl border border-emerald-100 bg-white p-6"><span aria-hidden="true" class="text-3xl">📅</span><p class="mt-5 text-xs font-bold uppercase tracking-wider text-emerald-700">03 · Participación</p><h3 class="mt-2 text-lg font-bold">Confirma tus actividades</h3><p class="mt-2 text-sm leading-7 text-slate-600">Consulta tus turnos, confirma tu participación o informa una ausencia para gestionar un reemplazo.</p></article>
+        </div>
+      </section>
 
-      <p class="mt-4 text-slate-600 dark:text-slate-300">
-        Organiza voluntarios, equipos y turnos de manera sencilla.
-      </p>
+      <section id="roles" class="bg-emerald-950 py-16 text-white">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8">
+          <p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-300">Tres roles claros</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight">Cada persona tiene su espacio</h2>
+          <div class="mt-8 grid gap-4 md:grid-cols-3">
+            <article class="rounded-2xl border border-emerald-700 bg-white/10 p-6"><p class="text-3xl" aria-hidden="true">🛡️</p><h3 class="mt-4 text-lg font-bold">Administrador</h3><p class="mt-2 text-sm leading-7 text-emerald-100">Administra la plataforma, valida organizaciones y autoriza coordinadores.</p></article>
+            <article class="rounded-2xl border border-emerald-700 bg-white/10 p-6"><p class="text-3xl" aria-hidden="true">📋</p><h3 class="mt-4 text-lg font-bold">Coordinador</h3><p class="mt-2 text-sm leading-7 text-emerald-100">Gestiona voluntarios, turnos, asignaciones, reemplazos y asistencia de su organización.</p></article>
+            <article class="rounded-2xl border border-emerald-700 bg-white/10 p-6"><p class="text-3xl" aria-hidden="true">🙌</p><h3 class="mt-4 text-lg font-bold">Voluntario</h3><p class="mt-2 text-sm leading-7 text-emerald-100">Registra disponibilidad, responde a turnos y consulta sus actividades.</p></article>
+          </div>
+        </div>
+      </section>
+    </main>
 
-      <!-- Enlace a la pantalla de Login -->
-      <a
-        href="/login"
-        class="mt-8 inline-flex items-center justify-center gap-2
-               rounded-lg bg-emerald-700 px-6 py-3 font-medium
-               text-white transition-all duration-150
-               hover:bg-emerald-800 hover:shadow-md
-               active:scale-[0.98] active:bg-emerald-900
-               focus-visible:outline-none
-               focus-visible:ring-2 focus-visible:ring-emerald-500
-               focus-visible:ring-offset-2"
-      >
-        Comenzar
-        <span aria-hidden="true">→</span>
-      </a>
-    </section>
-  </main>
+    <footer class="border-t border-emerald-100 bg-white px-5 py-7 text-center text-xs text-slate-500">
+      © 2026 VolunTurno · Sistema de gestión de turnos y voluntariado
+    </footer>
+  </div>
 </Layout>

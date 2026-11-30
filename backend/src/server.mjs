@@ -10,6 +10,7 @@ import turnosRouter from './routes/turnos.mjs';
 import personalRouter from './routes/personal.mjs';
 import asignacionesRouter from './routes/asignaciones.mjs';
 import voluntarioRouter from './routes/voluntario.mjs';
+import adminRouter from './routes/admin.mjs';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3006;
@@ -60,6 +61,8 @@ app.use('/api/asignaciones', asignacionesRouter);
 // 5. PORTAL DEL VOLUNTARIO
 // Turnos, disponibilidad, perfil y notificaciones
 app.use('/api/voluntario', voluntarioRouter);
+
+app.use('/api/admin', adminRouter);
 
 // ========================================
 // RUTA TÉCNICA DE ESTADO DE VOLUNTURNO

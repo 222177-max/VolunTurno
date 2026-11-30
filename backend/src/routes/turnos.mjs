@@ -4,6 +4,26 @@ import { verificarSesion } from './auth.mjs';
 
 const router = Router();
 
+// Obtener la organización activa del coordinador
+async function obtenerOrganizacionCoordinador(idUsuario) {
+  const [organizaciones] = await db.execute(
+    `SELECT o.id_organizacion
+     FROM organizaciones o
+     INNER JOIN miembros_organizacion m
+       ON m.id_organizacion = o.id_organizacion
+     WHERE o.id_coordinador = ?
+       AND m.id_usuario = ?
+       AND m.rol_miembro = 'coordinador'
+       AND o.activo = 1
+     LIMIT 2`,
+    [idUsuario, idUsuario]
+  );
+
+  return organizaciones.length === 1
+    ? organizaciones[0].id_organizacion
+    : null;
+}
+
 // Verificar permisos del coordinador
 function soloCoordinador(req, res, next) {
   if (req.usuario.rol !== 'coordinador') {
@@ -62,6 +82,17 @@ router.get('/', verificarSesion, soloCoordinador, async (req, res) => {
   try {
     const { desde, hasta } = req.query;
 
+    const idOrganizacion =
+  await obtenerOrganizacionCoordinador(
+    req.usuario.id_usuario
+  );
+
+if (!idOrganizacion) {
+  return res.status(403).json({
+    mensaje: 'No tienes una organización activa asignada.'
+  });
+}
+
     if (!fechaValida(desde) || !fechaValida(hasta)) {
       return res.status(400).json({
         mensaje: 'Fechas incorrectas. Usa YYYY-MM-DD.'
@@ -96,9 +127,10 @@ router.get('/', verificarSesion, soloCoordinador, async (req, res) => {
          ) AS ocupados
        FROM turnos t
        WHERE t.fecha BETWEEN ? AND ?
+  AND t.id_organizacion = ?
        ORDER BY t.fecha, t.hora_inicio, t.id_turno
        LIMIT 200`,
-      [desde, hasta]
+      [desde, hasta, idOrganizacion]
     );
 
     return res.json({
@@ -120,6 +152,16 @@ router.get('/', verificarSesion, soloCoordinador, async (req, res) => {
 // GUARDAR BORRADOR O PUBLICAR TURNO
 router.post('/', verificarSesion, soloCoordinador, async (req, res) => {
   try {
+    const idOrganizacion =
+  await obtenerOrganizacionCoordinador(
+    req.usuario.id_usuario
+  );
+
+if (!idOrganizacion) {
+  return res.status(403).json({
+    mensaje: 'No tienes una organización activa asignada.'
+  });
+}
     const {
       titulo,
       ubicacion,
@@ -172,31 +214,33 @@ router.post('/', verificarSesion, soloCoordinador, async (req, res) => {
       `Funciones y habilidades: ${funciones.trim()}`;
 
     const [resultado] = await db.execute(
-      `INSERT INTO turnos
-       (
-         titulo,
-         descripcion,
-         fecha,
-         hora_inicio,
-         hora_fin,
-         ubicacion,
-         cupos,
-         estado,
-         id_coordinador
-       )
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        titulo.trim(),
-        descripcion,
-        fecha,
-        `${hora_inicio}:00`,
-        `${hora_fin}:00`,
-        ubicacion.trim(),
-        cupos,
-        estado,
-        req.usuario.id_usuario
-      ]
-    );
+  `INSERT INTO turnos
+   (
+     titulo,
+     descripcion,
+     fecha,
+     hora_inicio,
+     hora_fin,
+     ubicacion,
+     cupos,
+     estado,
+     id_coordinador,
+     id_organizacion
+   )
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  [
+    titulo.trim(),
+    descripcion,
+    fecha,
+    `${hora_inicio}:00`,
+    `${hora_fin}:00`,
+    ubicacion.trim(),
+    cupos,
+    estado,
+    req.usuario.id_usuario,
+    idOrganizacion
+  ]
+);
 
     return res.status(201).json({
       mensaje: estado === 'publicado'
@@ -212,10 +256,10 @@ router.post('/', verificarSesion, soloCoordinador, async (req, res) => {
         cupos,
         funciones: funciones.trim(),
         estado,
-        id_coordinador: req.usuario.id_usuario
+      id_coordinador: req.usuario.id_usuario,
+id_organizacion: idOrganizacion
       }
     });
-
   } catch (error) {
     console.error('Crear turno:', error.message);
 

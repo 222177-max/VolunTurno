@@ -5,6 +5,10 @@ import { verificarSesion } from './auth.mjs';
 
 const router = Router();
 
+// ==========================================
+// 1. PERMISOS DEL COORDINADOR
+// ==========================================
+
 function soloCoordinador(req, res, next) {
   if (req.usuario?.rol !== 'coordinador') {
     return res.status(403).json({
@@ -12,128 +16,569 @@ function soloCoordinador(req, res, next) {
     });
   }
 
+  if (Boolean(req.usuario.requiere_cambio_password)) {
+    return res.status(403).json({
+      mensaje: 'Primero cambia tu contraseña temporal.'
+    });
+  }
+
   next();
 }
 
-// GET /api/asignaciones/disponibles?id_turno=1
-router.get('/disponibles', verificarSesion, soloCoordinador, async (req, res) => {
-  try {
-    const idTurno = Number(req.query.id_turno);
+router.use(verificarSesion, soloCoordinador);
 
-    if (!Number.isSafeInteger(idTurno) || idTurno <= 0) {
+// ==========================================
+// 2. FUNCIONES AUXILIARES
+// ==========================================
+
+function obtenerId(valor) {
+  if (!/^[1-9]\d*$/.test(String(valor))) {
+    return null;
+  }
+
+  const id = Number(valor);
+
+  return Number.isSafeInteger(id) ? id : null;
+}
+
+function hoyEnPeru() {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+
+  const datos = Object.fromEntries(
+    partes.map(p => [p.type, p.value])
+  );
+
+  return `${datos.year}-${datos.month}-${datos.day}`;
+}
+
+// Obtener un turno desde MySQL.
+async function buscarTurno(conexion, idTurno, bloquear = false) {
+  const [turnos] = await conexion.execute(
+    `SELECT
+       id_turno,
+       titulo,
+       DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha,
+       TIME_FORMAT(hora_inicio, '%H:%i') AS hora_inicio,
+       TIME_FORMAT(hora_fin, '%H:%i') AS hora_fin,
+       WEEKDAY(fecha) + 1 AS dia_semana,
+       cupos,
+       estado,
+       id_coordinador
+     FROM turnos
+     WHERE id_turno = ?
+     LIMIT 1
+     ${bloquear ? 'FOR UPDATE' : ''}`,
+    [idTurno]
+  );
+
+  return turnos[0] ?? null;
+}
+
+async function contarOcupados(conexion, idTurno) {
+  const [filas] = await conexion.execute(
+    `SELECT COUNT(*) AS ocupados
+     FROM asignaciones
+     WHERE id_turno = ?
+       AND estado IN ('pendiente', 'confirmado')`,
+    [idTurno]
+  );
+
+  return Number(filas[0].ocupados);
+}
+
+// ==========================================
+// 3. CONSULTAR PERSONAL DISPONIBLE
+// GET /api/asignaciones/disponibles?id_turno=1
+// ==========================================
+
+router.get('/disponibles', async (req, res) => {
+  try {
+    const idTurno = obtenerId(req.query.id_turno);
+
+    if (!idTurno) {
       return res.status(400).json({
         mensaje: 'Debes proporcionar un id_turno válido.'
       });
     }
 
-    const [turnos] = await db.execute(`
-      SELECT id_turno, titulo, fecha, hora_inicio, hora_fin,
-             cupos, estado
-      FROM turnos
-      WHERE id_turno = ?
-    `, [idTurno]);
+    const turno = await buscarTurno(db, idTurno);
 
-    if (turnos.length === 0) {
+    if (!turno) {
       return res.status(404).json({
         mensaje: 'El turno solicitado no existe.'
       });
     }
 
-    const turno = turnos[0];
-
-    if (turno.estado !== 'publicado') {
-      return res.status(409).json({
-        mensaje: 'Solo se puede asignar personal a turnos publicados.'
+    // Un coordinador solo puede gestionar sus turnos.
+    if (turno.id_coordinador !== req.usuario.id_usuario) {
+      return res.status(403).json({
+        mensaje: 'No puedes gestionar este turno.'
       });
     }
 
-    // MySQL DAYOFWEEK: domingo=1 ... sábado=7.
-    // Convertimos a ISO: lunes=1 ... domingo=7.
-    const [dias] = await db.execute(`
-      SELECT WEEKDAY(fecha) + 1 AS dia_semana
-      FROM turnos
-      WHERE id_turno = ?
-    `, [idTurno]);
+    if (turno.estado !== 'publicado') {
+      return res.status(409).json({
+        mensaje: 'Solo puedes asignar personal a turnos publicados.'
+      });
+    }
 
-    const diaSemana = dias[0].dia_semana;
+    if (turno.fecha < hoyEnPeru()) {
+      return res.status(409).json({
+        mensaje: 'No puedes asignar personal a turnos pasados.'
+      });
+    }
 
-    // Las asignaciones pendientes y confirmadas ocupan cupo.
-    const [conteo] = await db.execute(`
-      SELECT COUNT(*) AS ocupados
-      FROM asignaciones
-      WHERE id_turno = ?
-        AND estado IN ('pendiente', 'confirmado')
-    `, [idTurno]);
+    const ocupados = await contarOcupados(db, idTurno);
 
     const cuposDisponibles = Math.max(
       0,
-      turno.cupos - conteo[0].ocupados
+      turno.cupos - ocupados
     );
 
-    // Voluntarios con disponibilidad que cubre todo el turno,
-    // sin asignación activa a otro turno del mismo horario.
-    const [personal] = await db.execute(`
-      SELECT
-        u.id_usuario,
-        u.nombre,
-        u.apellido,
-        u.correo,
-        d.hora_inicio AS disponible_desde,
-        d.hora_fin AS disponible_hasta
-      FROM usuarios u
-      INNER JOIN disponibilidades d
-        ON d.id_usuario = u.id_usuario
-      WHERE u.activo = 1
-        AND u.rol IN ('voluntario', 'personal')
-        AND d.dia_semana = ?
-        AND d.hora_inicio <= ?
-        AND d.hora_fin >= ?
-        AND NOT EXISTS (
-          SELECT 1
-          FROM asignaciones a
-          WHERE a.id_usuario = u.id_usuario
-            AND a.id_turno = ?
-        )
-        AND NOT EXISTS (
-          SELECT 1
-          FROM asignaciones a2
-          INNER JOIN turnos t2
-            ON t2.id_turno = a2.id_turno
-          WHERE a2.id_usuario = u.id_usuario
-            AND a2.estado IN ('pendiente', 'confirmado')
-            AND t2.estado IN ('publicado', 'completado')
-            AND t2.fecha = ?
-            AND t2.hora_inicio < ?
-            AND t2.hora_fin > ?
-        )
-      ORDER BY u.nombre, u.apellido
-    `, [
-      diaSemana,
-      turno.hora_inicio,
-      turno.hora_fin,
-      idTurno,
-      turno.fecha,
-      turno.hora_fin,
-      turno.hora_inicio
-    ]);
+    // Buscar voluntarios cuya disponibilidad cubra
+    // completamente el horario del turno.
+    const [registros] = await db.execute(
+      `SELECT
+         u.id_usuario,
+         u.nombre,
+         u.apellido,
+         u.correo,
+         TIME_FORMAT(d.hora_inicio, '%H:%i')
+           AS disponible_desde,
+         TIME_FORMAT(d.hora_fin, '%H:%i')
+           AS disponible_hasta
+       FROM usuarios u
+
+       INNER JOIN disponibilidades d
+         ON d.id_usuario = u.id_usuario
+
+       WHERE u.activo = 1
+
+         AND u.rol IN ('voluntario', 'personal')
+
+         AND d.dia_semana = ?
+
+         AND d.hora_inicio <= ?
+
+         AND d.hora_fin >= ?
+
+         -- No mostrar usuarios ya asignados
+         -- a este mismo turno.
+         AND NOT EXISTS (
+           SELECT 1
+           FROM asignaciones a
+           WHERE a.id_usuario = u.id_usuario
+             AND a.id_turno = ?
+         )
+
+         -- Evitar turnos superpuestos.
+         AND NOT EXISTS (
+           SELECT 1
+           FROM asignaciones a2
+
+           INNER JOIN turnos t2
+             ON t2.id_turno = a2.id_turno
+
+           WHERE a2.id_usuario = u.id_usuario
+
+             AND a2.estado IN ('pendiente', 'confirmado')
+
+             AND t2.estado IN ('publicado', 'completado')
+
+             AND t2.fecha = ?
+
+             AND t2.hora_inicio < ?
+
+             AND t2.hora_fin > ?
+         )
+
+       ORDER BY u.nombre, u.apellido`,
+      [
+        turno.dia_semana,
+        turno.hora_inicio,
+        turno.hora_fin,
+        idTurno,
+        turno.fecha,
+        turno.hora_fin,
+        turno.hora_inicio
+      ]
+    );
+
+    // Evitar repetir personas que tengan varios
+    // intervalos de disponibilidad válidos.
+    const unicos = new Map();
+
+    for (const persona of registros) {
+      if (!unicos.has(persona.id_usuario)) {
+        unicos.set(persona.id_usuario, persona);
+      }
+    }
+
+    const personal = Array.from(unicos.values());
 
     return res.json({
       estado: 'ok',
       turno,
+      ocupados,
       cuposDisponibles,
       total: personal.length,
       personal,
-      estadoInterfaz: cuposDisponibles > 0 && personal.length > 0
-        ? 'ideal'
-        : 'empty'
+      estadoInterfaz:
+        cuposDisponibles > 0 && personal.length > 0
+          ? 'ideal'
+          : 'empty'
     });
 
   } catch (error) {
-    console.error('Error al consultar disponibles:', error.message);
+    console.error(
+      'Error al consultar disponibles:',
+      error.message
+    );
 
     return res.status(500).json({
       estado: 'error',
       mensaje: 'No se pudo consultar el personal disponible.'
+    });
+  }
+});
+
+// ==========================================
+// 4. REGISTRAR ASIGNACIÓN
+// POST /api/asignaciones
+// ==========================================
+
+router.post('/', async (req, res) => {
+  const idTurno = obtenerId(req.body?.id_turno);
+  const idUsuario = obtenerId(req.body?.id_usuario);
+
+  if (!idTurno || !idUsuario) {
+    return res.status(400).json({
+      mensaje: 'Debes indicar un turno y un voluntario válidos.'
+    });
+  }
+
+  let conexion;
+
+  try {
+    conexion = await db.getConnection();
+
+    await conexion.beginTransaction();
+
+    // Bloquear el turno para controlar cupos
+    // ante solicitudes simultáneas.
+    const turno = await buscarTurno(
+      conexion,
+      idTurno,
+      true
+    );
+
+    if (!turno) {
+      await conexion.rollback();
+
+      return res.status(404).json({
+        mensaje: 'El turno no existe.'
+      });
+    }
+
+    // Validar propietario del turno.
+    if (turno.id_coordinador !== req.usuario.id_usuario) {
+      await conexion.rollback();
+
+      return res.status(403).json({
+        mensaje: 'No tienes permisos sobre este turno.'
+      });
+    }
+
+    // Solo turnos publicados.
+    if (turno.estado !== 'publicado') {
+      await conexion.rollback();
+
+      return res.status(409).json({
+        mensaje: 'El turno debe estar publicado.'
+      });
+    }
+
+    // Evitar asignaciones a fechas anteriores.
+    if (turno.fecha < hoyEnPeru()) {
+      await conexion.rollback();
+
+      return res.status(409).json({
+        mensaje: 'No puedes asignar turnos pasados.'
+      });
+    }
+
+    // Bloquear usuario para evitar asignaciones
+    // simultáneas con horarios incompatibles.
+    const [usuarios] = await conexion.execute(
+      `SELECT id_usuario, nombre, apellido, rol, activo
+       FROM usuarios
+       WHERE id_usuario = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [idUsuario]
+    );
+
+    const voluntario = usuarios[0];
+
+    if (
+      !voluntario ||
+      !voluntario.activo ||
+      !['voluntario', 'personal'].includes(voluntario.rol)
+    ) {
+      await conexion.rollback();
+
+      return res.status(404).json({
+        mensaje: 'No se encontró un voluntario activo.'
+      });
+    }
+
+    // Impedir asignaciones duplicadas.
+    const [existentes] = await conexion.execute(
+      `SELECT id_asignacion
+       FROM asignaciones
+       WHERE id_turno = ?
+         AND id_usuario = ?
+       LIMIT 1`,
+      [idTurno, idUsuario]
+    );
+
+    if (existentes.length > 0) {
+      await conexion.rollback();
+
+      return res.status(409).json({
+        mensaje: 'Este voluntario ya tiene un registro en el turno.'
+      });
+    }
+
+    // Verificar cupos dentro de la transacción.
+    const ocupados = await contarOcupados(
+      conexion,
+      idTurno
+    );
+
+    if (ocupados >= turno.cupos) {
+      await conexion.rollback();
+
+      return res.status(409).json({
+        mensaje: 'El turno ya no tiene cupos disponibles.'
+      });
+    }
+
+    // Comprobar disponibilidad real.
+    const [horarios] = await conexion.execute(
+      `SELECT id_disponibilidad
+       FROM disponibilidades
+       WHERE id_usuario = ?
+         AND dia_semana = ?
+         AND hora_inicio <= ?
+         AND hora_fin >= ?
+       LIMIT 1`,
+      [
+        idUsuario,
+        turno.dia_semana,
+        turno.hora_inicio,
+        turno.hora_fin
+      ]
+    );
+
+    if (horarios.length === 0) {
+      await conexion.rollback();
+
+      return res.status(409).json({
+        mensaje:
+          'El voluntario no tiene disponibilidad ' +
+          'para todo el horario del turno.'
+      });
+    }
+
+    // Comprobar conflictos con otros turnos.
+    const [conflictos] = await conexion.execute(
+      `SELECT t.id_turno
+       FROM asignaciones a
+
+       INNER JOIN turnos t
+         ON t.id_turno = a.id_turno
+
+       WHERE a.id_usuario = ?
+
+         AND a.estado IN ('pendiente', 'confirmado')
+
+         AND t.estado IN ('publicado', 'completado')
+
+         AND t.fecha = ?
+
+         AND t.hora_inicio < ?
+
+         AND t.hora_fin > ?
+
+       LIMIT 1`,
+      [
+        idUsuario,
+        turno.fecha,
+        turno.hora_fin,
+        turno.hora_inicio
+      ]
+    );
+
+    if (conflictos.length > 0) {
+      await conexion.rollback();
+
+      return res.status(409).json({
+        mensaje:
+          'El voluntario ya tiene otro turno ' +
+          'en ese horario.'
+      });
+    }
+
+    // Registrar asignación pendiente.
+    const [resultado] = await conexion.execute(
+      `INSERT INTO asignaciones
+         (id_turno, id_usuario, estado)
+       VALUES (?, ?, 'pendiente')`,
+      [idTurno, idUsuario]
+    );
+
+    // Notificar al voluntario.
+    await conexion.execute(
+      `INSERT INTO notificaciones
+         (id_usuario, titulo, mensaje)
+       VALUES (?, ?, ?)`,
+      [
+        idUsuario,
+        'Nueva asignación de turno',
+        `Te asignaron al turno «${turno.titulo}». ` +
+        'Ingresa a Mis turnos para confirmar tu participación.'
+      ]
+    );
+
+    await conexion.commit();
+
+    return res.status(201).json({
+      estado: 'ok',
+      mensaje: 'Voluntario asignado correctamente.',
+      asignacion: {
+        id_asignacion: resultado.insertId,
+        id_turno: idTurno,
+        id_usuario: idUsuario,
+        estado: 'pendiente'
+      }
+    });
+
+  } catch (error) {
+    if (conexion) {
+      try {
+        await conexion.rollback();
+      } catch (errorRollback) {
+        console.error(
+          'Error al revertir:',
+          errorRollback.message
+        );
+      }
+    }
+
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
+        mensaje: 'El voluntario ya fue asignado a este turno.'
+      });
+    }
+
+    console.error(
+      'Error al registrar asignación:',
+      error.message
+    );
+
+    return res.status(500).json({
+      mensaje: 'No se pudo registrar la asignación.'
+    });
+
+  } finally {
+    if (conexion) {
+      conexion.release();
+    }
+  }
+});
+
+// ==========================================
+// 5. CONSULTAR ASIGNACIONES DE UN TURNO
+// GET /api/asignaciones/turno/:id
+// ==========================================
+
+router.get('/turno/:id', async (req, res) => {
+  const idTurno = obtenerId(req.params.id);
+
+  if (!idTurno) {
+    return res.status(400).json({
+      mensaje: 'El identificador del turno no es válido.'
+    });
+  }
+
+  try {
+    const turno = await buscarTurno(db, idTurno);
+
+    if (!turno) {
+      return res.status(404).json({
+        mensaje: 'Turno no encontrado.'
+      });
+    }
+
+    if (turno.id_coordinador !== req.usuario.id_usuario) {
+      return res.status(403).json({
+        mensaje: 'No puedes consultar estas asignaciones.'
+      });
+    }
+
+    const [asignaciones] = await db.execute(
+      `SELECT
+         a.id_asignacion,
+         a.id_turno,
+         a.id_usuario,
+         a.estado,
+         a.fecha_asignacion,
+         u.nombre,
+         u.apellido,
+         u.correo
+       FROM asignaciones a
+
+       INNER JOIN usuarios u
+         ON u.id_usuario = a.id_usuario
+
+       WHERE a.id_turno = ?
+
+       ORDER BY a.fecha_asignacion DESC,
+                a.id_asignacion DESC`,
+      [idTurno]
+    );
+
+    const ocupados = await contarOcupados(
+      db,
+      idTurno
+    );
+
+    return res.json({
+      estado: 'ok',
+      turno,
+      ocupados,
+      cuposDisponibles: Math.max(
+        0,
+        turno.cupos - ocupados
+      ),
+      total: asignaciones.length,
+      asignaciones
+    });
+
+  } catch (error) {
+    console.error(
+      'Consultar asignaciones:',
+      error.message
+    );
+
+    return res.status(500).json({
+      mensaje: 'No se pudieron consultar las asignaciones.'
     });
   }
 });

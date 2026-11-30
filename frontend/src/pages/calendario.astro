@@ -1,4 +1,3 @@
-
 ---
 import Layout from '../layouts/Layout.astro';
 import AppShell from '../components/AppShell.astro';
@@ -161,7 +160,17 @@ import AppShell from '../components/AppShell.astro';
 
         <dl id="detalle-datos" class="mt-5 space-y-3 text-sm"></dl>
 
-        <form method="dialog" class="mt-6">
+        <!-- Disponible solo para turnos reales y publicados. -->
+        <a
+          id="asignar-personal-turno"
+          href="/calendario?modo=real"
+          hidden
+          class="mt-5 hidden rounded-lg bg-emerald-700 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+          Asignar personal
+        </a>
+
+        <form method="dialog" class="mt-3">
           <button
             type="submit"
             class="w-full rounded-lg bg-emerald-700
@@ -424,6 +433,12 @@ import AppShell from '../components/AppShell.astro';
   // LEER LOS PARÁMETROS ENVIADOS DESDE CREAR TURNO
   const parametros = new URLSearchParams(window.location.search);
 
+  // Permite regresar desde «Asignación registrada» al detalle real del turno.
+  const turnoSolicitado = parametros.get('turno');
+  let abrirTurnoDesdeURL = turnoSolicitado && /^[1-9]\d*$/.test(turnoSolicitado)
+    ? Number(turnoSolicitado)
+    : null;
+
   // Obtener la fecha del turno publicado
   const fechaURL = parametros.get('fecha') || '';
 
@@ -683,6 +698,19 @@ import AppShell from '../components/AppShell.astro';
       datosDetalle.append(fila);
     }
 
+    // No permitir que un turno simulado de Figma genere asignaciones.
+    const enlaceAsignar = document.querySelector<HTMLAnchorElement>('#asignar-personal-turno');
+    if (enlaceAsignar) {
+      const esReal = estadoSelector?.value === 'real' && turno.id_turno > 0;
+      const sePuedeAsignar = esReal && turno.estado === 'publicado';
+      enlaceAsignar.hidden = !sePuedeAsignar;
+      enlaceAsignar.classList.toggle('hidden', !sePuedeAsignar);
+      enlaceAsignar.classList.toggle('block', sePuedeAsignar);
+      if (sePuedeAsignar) {
+        enlaceAsignar.href = `/asignar-personal?id_turno=${turno.id_turno}`;
+      }
+    }
+
     modal.showModal();
   }
 
@@ -720,6 +748,16 @@ import AppShell from '../components/AppShell.astro';
       const turnos: Turno[] = resultado.turnos ?? [];
 
       dibujarCalendario(turnos);
+
+      // Si el usuario vino desde la pantalla de resultado, abrir el
+      // turno solicitado solo una vez y únicamente con datos de MySQL.
+      if (abrirTurnoDesdeURL) {
+        const turnoObjetivo = turnos.find(turno => turno.id_turno === abrirTurnoDesdeURL);
+        if (turnoObjetivo) {
+          abrirTurnoDesdeURL = null;
+          abrirDetalle(turnoObjetivo);
+        }
+      }
 
       mostrarMensaje(
         turnos.length === 0

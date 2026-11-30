@@ -368,54 +368,39 @@ import Layout from '../layouts/Layout.astro';
       }
 
 
+
+      // ==========================================
       // 8. REDIRIGIR SEGÚN EL ROL DEL USUARIO
+      // ==========================================
 
-      // Si el usuario es coordinador, abrir su Dashboard.
-      if (resultado.usuario.rol === 'coordinador') {
+      if (resultado.usuario.rol === 'admin') {
+        window.location.href = '/admin';
 
+      } else if (resultado.usuario.rol === 'coordinador') {
         window.location.href = '/dashboard';
 
-      }
-
-      // Si es voluntario o personal, abrir su portal.
-      else if (
-        resultado.usuario.rol === 'voluntario' ||
-        resultado.usuario.rol === 'personal'
-      ) {
-
+      } else if (resultado.usuario.rol === 'voluntario') {
         window.location.href = '/portal';
 
-      }
-
-      // Si el servidor devuelve un rol desconocido.
-      else {
-        throw new Error(
-          'El usuario no tiene un rol válido.'
-        );
+      } else {
+        throw new Error('El usuario no tiene un rol válido.');
       }
 
     } catch (error) {
 
-      // 9. MOSTRAR ERRORES DE AUTENTICACIÓN
-
-      // Obtener el mensaje de error.
+      // Mostrar el error al usuario.
       mensaje.textContent =
         error instanceof Error
           ? error.message
-          : 'Ocurrió un error inesperado.';
+          : 'Ocurrió un error al iniciar sesión.';
 
-      // Aplicar estilos rojos al mensaje.
       mensaje.className =
         'rounded-md bg-red-50 p-3 text-sm text-red-700';
 
     } finally {
 
-      // 10. RESTABLECER EL BOTÓN
-
-      // Volver a habilitar el botón.
+      // Habilitar nuevamente el botón.
       boton.disabled = false;
-
-      // Restaurar su texto original.
       boton.textContent = 'Iniciar sesión';
 
     }
