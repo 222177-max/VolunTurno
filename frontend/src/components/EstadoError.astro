@@ -1,0 +1,31 @@
+---
+import '../styles/recuperacion.css';
+interface Props { codigo: 404 | 500 }
+const {codigo}=Astro.props;
+const tipo=codigo===404?'notFound':'server';
+---
+<main id="contenido-principal" tabindex="-1" class="vt24-error-page min-h-dvh grid place-items-center p-6">
+  <section class="vt24-card max-w-xl w-full rounded-2xl border border-slate-300 bg-white p-7 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <p class="text-sm font-bold vt24-brand">🌱 VolunTurno</p>
+    <svg class="mx-auto my-4 w-44" viewBox="0 0 200 140" fill="none" aria-hidden="true">
+      <ellipse cx="95" cy="130" rx="57" ry="5" fill="#94a3b8" opacity=".25"/>
+      <path d="M95 23V10" stroke="currentColor" stroke-width="3"/><circle cx="95" cy="9" r="5" fill="#f59e0b"/>
+      <rect x="56" y="24" width="78" height="58" rx="16" fill="#d1fae5" stroke="#103d32" stroke-width="2"/>
+      <rect x="67" y="35" width="56" height="35" rx="9" fill="#103d32"/>
+      {codigo===404?<g fill="#a7f3d0"><circle cx="82" cy="48" r="4"/><circle cx="108" cy="48" r="4"/></g>:<path d="M78 44l8 8m0-8l-8 8m26-8l8 8m0-8l-8 8" stroke="#a7f3d0" stroke-width="2.5"/>}
+      <path d="M88 60h14" stroke="#a7f3d0" stroke-width="2" stroke-linecap="round"/>
+      <rect x="73" y="88" width="44" height="32" rx="8" fill="#047857" stroke="#103d32" stroke-width="2"/>
+      <path d="M73 94l-16 12m60-12l16 12m-49 14v10m22-10v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      {codigo===404?<text x="155" y="48" fill="currentColor" font-size="34" font-weight="bold">?</text>:<g><path d="M159 24l-17 33h34z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><path d="M159 34v11m0 5v2" stroke="#92400e" stroke-width="3" stroke-linecap="round"/></g>}
+    </svg>
+    <p class="text-4xl font-bold vt24-brand">{codigo}</p>
+    <h1 class="mt-3 text-2xl font-bold" data-i18n={`vol.recovery24.${tipo}Title`}>{codigo===404?'No encontramos esta página':'No pudimos completar la solicitud'}</h1>
+    <p class="mt-3 text-sm leading-relaxed" data-i18n={`vol.recovery24.${tipo}Body`}>{codigo===404?'La dirección puede haber cambiado. Elige una sección para continuar.':'El servicio tuvo un problema. Vuelve a intentarlo o regresa a una sección segura.'}</p>
+    <div class="mt-6 grid gap-3">
+      {codigo===500&&<a href="/portal" class="vt24-action rounded-lg p-3 font-semibold" data-i18n="vol.recovery24.retryPortal">Volver a intentar desde Mis turnos</a>}
+      {codigo===404&&<a href="/portal" class="vt24-action rounded-lg p-3 font-semibold" data-i18n="vol.back">Volver a mis turnos</a>}
+      <a href="/mi-disponibilidad" class="rounded-lg border border-slate-400 p-3 font-medium" data-i18n="vol.availability">Mi disponibilidad</a>
+      <a href="/login" class="rounded-lg border border-slate-400 p-3" data-i18n="vol.recovery24.login">Ir al inicio de sesión</a>
+    </div>
+  </section>
+</main>

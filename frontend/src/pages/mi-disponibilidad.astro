@@ -8,8 +8,12 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
   <section class="max-w-4xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <h2 class="mb-4 font-semibold" data-i18n="vol.weeklyHours">Horarios habituales</h2>
     <p id="vt23-contador" role="status" aria-live="polite" aria-atomic="true" class="vt23-counter mb-4 rounded-lg border border-slate-300 p-3 text-sm font-semibold"></p>
+    <div id="vt24-draft" hidden class="vt24-notice mb-4 rounded-lg border p-3 text-sm">
+      <p id="vt24-draft-text" role="status" aria-live="polite"></p>
+      <button id="vt24-discard" type="button" class="mt-2 underline font-medium" data-i18n="vol.recovery24.discard">Descartar borrador y volver a los horarios cargados</button>
+    </div>
     <form id="form-disponibilidad" class="space-y-3">
-      {dias.map(([nombre,clave],i)=><fieldset class="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr] dark:border-slate-700" data-dia={i+1}>
+      {dias.map(([nombre,clave],i)=><fieldset disabled class="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr] dark:border-slate-700" data-dia={i+1}>
         <label class="flex min-h-11 items-center gap-2 text-sm font-medium"><input type="checkbox" class="dia-habilitado size-4 accent-emerald-700"/><span data-i18n={`vol.days.${clave}`}>{nombre}</span></label>
         <label class="text-xs text-slate-600 dark:text-slate-300"><span data-i18n="vol.from">Desde</span><input type="time" disabled value="08:00" class="dia-desde mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/></label>
         <label class="text-xs text-slate-600 dark:text-slate-300"><span data-i18n="vol.to">Hasta</span><input type="time" disabled value="12:00" class="dia-hasta mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/></label>
@@ -30,7 +34,7 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
 <EvaluacionSAM flujo="B" />
 </PortalShell></Layout>
 <script>
-  import {portalApi,ponerMensaje} from '../utils/portalApi';
+  import {portalApi,ponerMensaje,PortalError} from '../utils/portalApi';
   import {traducir as t} from '../utils/i18n';
   import {mensajeEmocional,errorEmocional} from '../utils/disenoEmocional';
   type Horario={dia_semana:number;hora_inicio:string;hora_fin:string};
@@ -43,6 +47,40 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
   let variosIntervalos=false;
   let cargado=false;
   let guardando=false;
+  // Actividad 24: borrador por cuenta y pestaña. Nunca se envía automáticamente.
+  let draftKey='', dirty=false, baseline:Horario[]=[];
+  const draftPanel=document.getElementById('vt24-draft')!;
+  const draftText=document.getElementById('vt24-draft-text')!;
+  const discard=document.getElementById('vt24-discard') as HTMLButtonElement;
+  function showDraft(key:string){draftPanel.hidden=false;draftText.dataset.i18n='vol.recovery24.'+key;draftText.textContent=t('vol.recovery24.'+key);}
+  function clearDraft(){dirty=false;draftPanel.hidden=true;delete draftText.dataset.i18n;try{if(draftKey)sessionStorage.removeItem(draftKey);}catch{}}
+  function snapshot(){return campos.map(c=>({day:Number(c.dataset.dia),enabled:c.querySelector<HTMLInputElement>('.dia-habilitado')!.checked,start:c.querySelector<HTMLInputElement>('.dia-desde')!.value,end:c.querySelector<HTMLInputElement>('.dia-hasta')!.value}));}
+  function persistDraft(){
+    if(!cargado||variosIntervalos||guardando)return;
+    dirty=true;
+    try{if(!draftKey)throw Error('Sin identificador');sessionStorage.setItem(draftKey,JSON.stringify({version:1,rows:snapshot()}));showDraft('draftSaved');}
+    catch{showDraft('draftMemory');}
+  }
+  function fillRows(horarios:Horario[]){
+    for(const c of campos){const h=horarios.find(h=>h.dia_semana===Number(c.dataset.dia));c.querySelector<HTMLInputElement>('.dia-habilitado')!.checked=!!h;c.querySelector<HTMLInputElement>('.dia-desde')!.value=h?h.hora_inicio.slice(0,5):'08:00';c.querySelector<HTMLInputElement>('.dia-hasta')!.value=h?h.hora_fin.slice(0,5):'12:00';activar(c);}
+    actualizarContador();actualizarValidacion();
+  }
+  function restoreDraft(){
+    if(!draftKey||variosIntervalos)return;
+    try{
+      const raw=sessionStorage.getItem(draftKey);if(!raw)return;
+      const d=JSON.parse(raw);if(d.version!==1||!Array.isArray(d.rows)||d.rows.length!==7)return;
+      const validTime=(v:unknown)=>typeof v==='string'&&(v===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(v));
+      if(!d.rows.every((r:any,i:number)=>r.day===i+1&&typeof r.enabled==='boolean'&&validTime(r.start)&&validTime(r.end)))return;
+      for(const c of campos){const r=d.rows[Number(c.dataset.dia)-1];c.querySelector<HTMLInputElement>('.dia-habilitado')!.checked=r.enabled;c.querySelector<HTMLInputElement>('.dia-desde')!.value=r.start;c.querySelector<HTMLInputElement>('.dia-hasta')!.value=r.end;activar(c);}
+      actualizarContador();dirty=true;showDraft('draftRestored');
+    }catch{/* Se informará de almacenamiento no disponible al editar. */}
+  }
+  window.addEventListener('beforeunload',e=>{if(guardando||(dirty&&draftText.dataset.i18n==='vol.recovery24.draftMemory')){e.preventDefault();e.returnValue='';}});
+  form.addEventListener('input',persistDraft);
+  form.addEventListener('change',persistDraft);
+  discard.addEventListener('click',()=>{if(guardando||!cargado)return;fillRows(baseline);clearDraft();});
+
   const progreso=document.getElementById('disp-progreso');
   const cancelar=document.getElementById('cancelar-disp') as HTMLButtonElement;
   dialogo.addEventListener('cancel',e=>{if(guardando)e.preventDefault();});
@@ -111,8 +149,11 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
       actualizarContador();
       variosIntervalos=r.horarios.some(h=>r.horarios.filter(o=>o.dia_semana===h.dia_semana).length>1);
       const guardar=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      baseline=r.horarios.map(h=>({...h}));
       cargado=true;
+      for(const c of campos)c.disabled=variosIntervalos;
       if(guardar)guardar.disabled=variosIntervalos;
+      restoreDraft();
       if(variosIntervalos){
         mensajeEmocional(msg,'vol.multipleRanges','error');
       }
@@ -137,17 +178,19 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
   document.getElementById('cancelar-disp')?.addEventListener('click',()=>dialogo.close());
   document.getElementById('guardar-disp')?.addEventListener('click',async()=>{
     if(guardando||!cargado||variosIntervalos)return;
+    if(!navigator.onLine){mensajeEmocional(progreso,'vol.recovery24.offlineSave','error');return;}
     const btn=document.getElementById('guardar-disp') as HTMLButtonElement;
     guardando=true;btn.disabled=true;cancelar.disabled=true;
     mensajeEmocional(progreso,'vol.emotional.saving','progreso');
     try{
       await portalApi('/api/voluntario/disponibilidad',{method:'PUT',body:JSON.stringify({horarios:pendiente})});
+      baseline=pendiente.map(h=>({...h}));clearDraft();
       mensajeEmocional(msg,'vol.emotional.saved');
       // Cierre inmediato al transferir el foco a SAM, sin superponer modales.
       dialogo.dataset.vt22Handoff='true';dialogo.close();
       document.dispatchEvent(new CustomEvent('volunturno:sam-completado',{detail:{flujo:'B'}}));
-    }catch(e){errorEmocional(progreso,e);}
+    }catch(e){if(e instanceof PortalError&&['offline','network','server'].includes(e.kind)){mensajeEmocional(progreso,'vol.recovery24.saveUnknown','error');}else errorEmocional(progreso,e);}
     finally{guardando=false;btn.disabled=false;cancelar.disabled=false;}
   });
-  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
+  document.addEventListener('volunturno:voluntario-autorizado',e=>{const id=String((e as CustomEvent).detail?.id_usuario??'');if(/^\d+$/.test(id))draftKey='vt24-draft:'+id;void cargar();});
 </script>

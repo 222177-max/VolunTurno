@@ -1,0 +1,62 @@
+---
+import '../styles/recuperacion.css';
+---
+<section id="vt24-recovery" hidden class="vt24-notice mb-4 rounded-xl border p-4" aria-labelledby="vt24-title">
+  <div class="flex gap-3 items-start">
+    <svg aria-hidden="true" class="size-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 21h20L12 3zM12 9v5m0 3v1"/></svg>
+    <div class="min-w-0 flex-1">
+      <h2 id="vt24-title" class="font-bold" role="status" aria-live="polite" aria-atomic="true"></h2>
+      <p id="vt24-body" class="mt-1 text-sm"></p>
+      <p id="vt24-pending" class="mt-2 text-sm font-semibold" hidden data-i18n="vol.recovery24.writeUnknown">No se confirmó el guardado. Revisa el estado antes de repetir la acción.</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="vt24-retry" type="button" class="vt24-action rounded-lg px-4 py-2 min-h-11 font-semibold" data-i18n="vol.recovery24.retry">Reintentar</button>
+        <a href="/portal" class="rounded-lg border border-current px-4 py-2 min-h-11" data-i18n="vol.back">Volver a mis turnos</a>
+      </div>
+    </div>
+  </div>
+</section>
+{import.meta.env.DEV && <details class="mb-4 rounded-lg border border-dashed border-slate-400 p-3 text-xs"><summary data-i18n="vol.recovery24.testTools">Herramientas de prueba (solo desarrollo)</summary><button id="vt24-test500" type="button" class="mt-2 rounded-lg border border-current px-3 py-2" data-i18n="vol.recovery24.test500">Simular HTTP 500</button></details>}
+<script>
+  import { leerRespuestaPortal } from '../utils/portalApi';
+  import { traducir as t } from '../utils/i18n';
+  const panel=document.getElementById('vt24-recovery')!;
+  const title=document.getElementById('vt24-title')!;
+  const body=document.getElementById('vt24-body')!;
+  const pending=document.getElementById('vt24-pending')!;
+  const retry=document.getElementById('vt24-retry') as HTMLButtonElement;
+  let mode='', test=false, status=0, unknown=false;
+  function render(){
+    panel.hidden=!mode;
+    if(!mode)return;
+    panel.dataset.kind=mode;
+    title.textContent=t('vol.recovery24.'+mode+'Title')+(mode==='server'&&status?' (HTTP '+status+')':'');
+    body.textContent=t('vol.recovery24.'+mode+'Body');
+    pending.hidden=!unknown;
+    retry.textContent=t('vol.recovery24.'+(mode==='ready'?'reload':mode==='verified'?'reload':'retry'));
+    retry.disabled=mode==='offline'||retry.dataset.busy==='true';
+  }
+  function show(next:string){mode=next;render();}
+  window.addEventListener('offline',()=>show('offline'));
+  window.addEventListener('online',()=>{if(mode==='offline')show('ready');});
+  document.addEventListener('volunturno:idioma',render);
+  document.addEventListener('volunturno:recuperacion',e=>{
+    const d=(e as CustomEvent).detail;
+    if(!['GET','HEAD','OPTIONS'].includes(d.method))unknown=true;
+    status=d.status||0;show(d.kind);
+  });
+  async function prueba(fallo:boolean){
+    try{await leerRespuestaPortal(await fetch('/__vt24-test-500?fallo='+(fallo?'1':'0'),{cache:'no-store'}));if(!fallo){test=false;status=0;show('verified');}}
+    catch(e){console.info('Actividad 24, prueba HTTP',e);if(!navigator.onLine)show('offline');else if(mode!=='server')show('network');}
+  }
+  document.getElementById('vt24-test500')?.addEventListener('click',()=>{test=true;void prueba(true);});
+  retry.addEventListener('click',async()=>{
+    if(!navigator.onLine){show('offline');return;}
+    if(retry.dataset.busy==='true')return;
+    if(test){retry.dataset.busy='true';render();try{await prueba(false);}finally{delete retry.dataset.busy;render();}return;}
+    if(mode==='server'||mode==='network'||mode==='ready'||mode==='verified'){
+      if(document.getElementById('vt24-draft-text')?.dataset.i18n==='vol.recovery24.draftMemory'){alert(t('vol.recovery24.draftMemory'));return;}
+      location.reload();return;
+    }
+  });
+  if(!navigator.onLine)show('offline');
+</script>

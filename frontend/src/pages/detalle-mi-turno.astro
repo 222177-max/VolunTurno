@@ -58,15 +58,16 @@ import EvaluacionSAM from '../components/EvaluacionSAM.astro';
     rechazar.disabled=enviando||!['pendiente','confirmado'].includes(estado);
   }
   async function cargar(){
-    if(!id||!/^[1-9]\d*$/.test(id)){mensajeEmocional(mensaje,'vol.invalidShift','error');return;}
+    if(!id||!/^[1-9]\d*$/.test(id)){const h=document.getElementById('detalle-titulo')!;h.dataset.i18n='vol.recovery24.shiftMissing';h.textContent=t('vol.recovery24.shiftMissing');mensajeEmocional(mensaje,'vol.invalidShift','error');return;}
     try{
       const {turno}=await portalApi<{turno:Turno}>(`/api/voluntario/turnos/${id}`);
       turnoActual=turno;
+      delete document.getElementById('detalle-titulo')!.dataset.i18n;
       poner('detalle-titulo',turno.titulo);
       poner('detalle-fecha',formatoTurno(turno.fecha,turno.hora_inicio,turno.hora_fin));
       poner('detalle-lugar',turno.ubicacion||'—');poner('detalle-responsable',turno.responsable);poner('detalle-desc',turno.descripcion||'—');
       actualizarEstado(turno.estado_asignacion);
-    }catch(err){console.warn(err);mensajeEmocional(mensaje,'vol.micro23.shiftLoadError','error');confirmar.disabled=true;rechazar.disabled=true;}
+    }catch(err){console.warn(err);if(!turnoActual){const h=document.getElementById('detalle-titulo')!;h.dataset.i18n='vol.recovery24.shiftUnavailable';h.textContent=t('vol.recovery24.shiftUnavailable');}mensajeEmocional(mensaje,'vol.micro23.shiftLoadError','error');confirmar.disabled=true;rechazar.disabled=true;}
   }
   async function responder(estado:string){
     if(enviando || !id || !['pendiente','confirmado'].includes(estadoActual)) return;

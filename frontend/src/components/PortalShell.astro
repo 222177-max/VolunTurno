@@ -3,6 +3,7 @@ import PreferenciasUsuario from './PreferenciasUsuario.astro';
 import '../styles/paleta-emocional.css';
 import '../styles/motion-spec.css';
 import '../styles/microinteracciones.css';
+import EstadoConexion from './EstadoConexion.astro';
 interface Props {titulo:string; descripcion?:string; pagina:string}
 const {titulo,descripcion='',pagina}=Astro.props;
 const iconos: Record<string,string> = {
@@ -41,6 +42,7 @@ const menu=[
         {menu.map(item=><a href={item.ruta} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']} data-i18n={item.clave}>{item.texto}</a>)}
         <button type="button" data-portal-salir class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-i18n="shell.logout">Salir</button>
       </nav>
+      <EstadoConexion />
       <section class="mb-5"><h1 class="text-2xl font-bold tracking-tight" data-i18n={`vol.page.${pagina}`}>{titulo}</h1>
         {descripcion&&<p class="mt-1 text-sm text-slate-600 dark:text-slate-400" data-i18n={`vol.description.${pagina}`}>{descripcion}</p>}</section>
       <main id="contenido-principal" tabindex="-1" class="hidden" aria-busy="true"><slot /></main>
@@ -49,17 +51,18 @@ const menu=[
   </div>
 </div>
 <script>
-  import {portalApi} from '../utils/portalApi';
+  import {portalApi, PortalError} from '../utils/portalApi';
   import {traducir as t, aplicarTraducciones} from '../utils/i18n';
   async function verificar(){
     try {
-      const datos=await portalApi<{usuario:{nombre:string;apellido:string;rol:string;requiereCambio?:boolean;requiere_cambio_password?:number}}>('/api/auth/me');
+      const datos=await portalApi<{usuario:{id_usuario:number;nombre:string;apellido:string;rol:string;requiereCambio?:boolean;requiere_cambio_password?:number}}>('/api/auth/me');
       const u=datos.usuario;
       if(u.requiereCambio||u.requiere_cambio_password){location.replace('/cambiar-password');return;}
       if(u.rol==='coordinador'){location.replace('/dashboard');return;}
       if(!['voluntario','personal'].includes(u.rol)){location.replace('/login');return;}
       const nombre=document.getElementById('portal-nombre-usuario');
       if(nombre)nombre.textContent=`${u.nombre} ${u.apellido} · ${t('vol.volunteer')}`;
+      if(nombre)delete nombre.dataset.i18n;
       const inicial=document.getElementById('inicial-usuario');
       if(inicial) inicial.textContent=u.nombre.charAt(0).toUpperCase();
       const main=document.getElementById('contenido-principal');
@@ -71,17 +74,17 @@ const menu=[
       try{
         const resumen=await portalApi<{organizacion?:{nombre:string}|null}>('/api/voluntario/resumen');
         for(const id of ['portal-org-nombre','portal-org-lateral']){
-          const elem=document.getElementById(id);if(elem)elem.textContent=resumen.organizacion?.nombre||t('vol.noOrganization');
+          const elem=document.getElementById(id);if(elem){delete elem.dataset.i18n;elem.textContent=resumen.organizacion?.nombre||t('vol.noOrganization');}
         }
       }catch{/* Puede estar temporalmente sin organización */}
     }catch(error){
-      if(error instanceof Error && /401|sesión|sesion/i.test(error.message)){location.replace('/login');return;}
+      if(error instanceof PortalError && error.status===401){location.replace('/login');return;}
       const aviso=document.getElementById('portal-error-sesion');
       if(aviso){aviso.classList.remove('hidden');aviso.textContent=t('vol.connectionError');}
     }
   }
   document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]').forEach(b=>b.addEventListener('click',async()=>{
-    try{await portalApi('/api/auth/logout',{method:'POST'});location.replace('/login');}
+    try{await portalApi('/api/auth/logout',{method:'POST'});try{for(const k of Object.keys(sessionStorage))if(k.startsWith('vt24-draft:'))sessionStorage.removeItem(k);}catch{}location.replace('/login');}
     catch{alert(t('shell.logoutError'));}
   }));
   void verificar();
