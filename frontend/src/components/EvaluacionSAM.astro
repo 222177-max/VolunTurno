@@ -1,0 +1,72 @@
+---
+interface Props { flujo: 'A' | 'B' }
+const { flujo } = Astro.props;
+const dimensiones = ['valencia','activacion','dominio'] as const;
+const pasos = flujo === 'A' ? ['find','detail','confirm','result','none'] : ['days','hours','review','save','none'];
+---
+<div data-sam-widget data-flow={flujo} hidden class="mt-4">
+  <button data-sam-manual type="button" class="min-h-11 rounded-lg border border-emerald-700 px-4 py-2 font-medium text-emerald-800 dark:text-emerald-200" data-i18n="sam.manual">Evaluar experiencia (modo prueba)</button>
+  <a href="/evaluacion-sam" class="ml-3 text-sm underline" data-i18n="sam.results">Resultados SAM</a>
+  <dialog data-sam-dialog aria-labelledby="sam-title" class="m-auto max-h-[90dvh] w-[min(94vw,680px)] overflow-y-auto rounded-xl border border-slate-300 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-black/50 dark:border-slate-600 dark:bg-slate-900 dark:text-white">
+    <div class="flex items-start justify-between gap-3"><h2 id="sam-title" class="text-xl font-bold" data-i18n="sam.title">Evaluación de experiencia</h2><button type="button" data-sam-close class="min-h-11 rounded-lg border px-3" data-i18n="sam.close">Cerrar</button></div>
+    <p class="my-2 text-sm" data-i18n="sam.intro">Elige cómo te sentiste durante la tarea. No hay respuestas correctas o incorrectas.</p>
+    <p class="text-sm font-medium"><span data-i18n="sam.participant">Participante</span>: <span data-sam-code></span></p>
+    <form data-sam-form class="mt-3 space-y-4">
+      {dimensiones.map((dim,j)=><fieldset class="rounded-lg border border-slate-300 p-3 dark:border-slate-600"><legend class="px-1 font-semibold" data-i18n={`sam.${dim}`}>{dim}</legend><p class="mb-2 text-sm" data-i18n={`sam.${dim}Question`}></p>
+        <div class="grid grid-cols-5 gap-1 sm:gap-2">
+          {[1,2,3,4,5].map((n,i)=><label class="flex cursor-pointer flex-col items-center gap-1 rounded-md border border-slate-300 p-1 text-center has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-100 has-[:checked]:text-emerald-950 dark:border-slate-600 dark:has-[:checked]:bg-emerald-900 dark:has-[:checked]:text-white">
+            <input class="size-4 accent-emerald-700" type="radio" name={dim} value={n} required aria-label={`${n}`} />
+            <svg aria-hidden="true" viewBox="0 0 64 70" class="h-12 w-full max-w-14 sm:h-14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <g transform={j===2?`translate(32 66) scale(${0.42+i*0.145}) translate(-32 -66)`:undefined}>
+                <circle cx="32" cy="17" r="13"/><circle cx="27" cy="15" r="1" fill="currentColor"/><circle cx="37" cy="15" r="1" fill="currentColor"/>
+                {j===0?<path d={`M25 23 Q32 ${13+i*5} 39 23`}/>:j===1?<ellipse cx="32" cy="23" rx={2+i*0.6} ry={1+i*0.7}/>:<path d="M26 23 Q32 27 38 23"/>}
+                <path d="M25 34 Q32 30 39 34 L47 46 L42 50 L39 44 V65 H33 V52 H31 V65 H25 V44 L22 50 L17 46 Z"/>
+                {j===1 && i>0 && <path d={`M25 43 L29 43 L32 ${43-i*2} L35 ${43+i*2} L38 43 L40 43`}/>}
+              </g>
+              {j===1 && Array.from({length:i},(_,k)=><path d={`M${5+k%2*3} ${26+k*9} l5 -3 M${59-k%2*3} ${26+k*9} l-5 -3`}/>)}
+            </svg>
+            <strong>{n}</strong><span class="break-words text-[10px] leading-tight sm:text-xs" data-i18n={`sam.${dim}${n}`}></span>
+          </label>)}
+        </div>
+      </fieldset>)}
+      <label class="block text-sm font-medium"><span data-i18n="sam.critical">¿En qué paso sentiste mayor dificultad?</span><select name="paso" required class="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-2 dark:bg-slate-800"><option value="" data-i18n="sam.choose">Selecciona una opción</option>{pasos.map(p=><option value={p} data-i18n={`sam.step_${p}`}></option>)}</select></label>
+      <label class="block text-sm font-medium"><span data-i18n="sam.outcome">Resultado de la tarea</span><select name="resultado" required class="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white px-2 dark:bg-slate-800"><option value="" data-i18n="sam.choose">Selecciona una opción</option><option value="completado" data-i18n="sam.completed">Completada</option><option value="no_completado" data-i18n="sam.incomplete">No completada</option></select></label>
+      <label class="block text-sm font-medium"><span data-i18n="sam.comment">Comentario (opcional)</span><textarea name="comentario" maxlength="400" rows="2" class="mt-1 w-full rounded-lg border border-slate-400 bg-white p-2 dark:bg-slate-800"></textarea></label>
+      <p data-sam-message role="status" aria-live="polite" class="text-sm"></p>
+      <button type="submit" class="min-h-11 w-full rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white" data-i18n="sam.save">Guardar evaluación</button>
+    </form>
+  </dialog>
+  <p data-sam-notice role="status" aria-live="polite" class="mt-2 text-sm"></p>
+</div>
+<script>
+  import { traducir as t, aplicarTraducciones } from '../utils/i18n';
+  import { leerModo, registrarSAM } from '../utils/sam';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sam-widget]')) {
+    const flujo=root.dataset.flow as 'A'|'B';
+    const modal=root.querySelector<HTMLDialogElement>('[data-sam-dialog]')!;
+    const form=root.querySelector<HTMLFormElement>('[data-sam-form]')!;
+    const msg=root.querySelector<HTMLElement>('[data-sam-message]')!;
+    const notice=root.querySelector<HTMLElement>('[data-sam-notice]')!;
+    let codigo='';
+    function actualizar(){root.hidden=!leerModo().activo;}
+    function abrir(completado=false){
+      const modo=leerModo(); if(!modo.activo||modal.open)return;
+      codigo=modo.codigo;form.reset();msg.textContent='';notice.textContent='';
+      root.querySelector<HTMLElement>('[data-sam-code]')!.textContent=codigo;
+      if(completado)(form.elements.namedItem('resultado') as HTMLSelectElement).value='completado';
+      aplicarTraducciones();modal.showModal();
+    }
+    root.querySelector('[data-sam-manual]')?.addEventListener('click',()=>abrir());
+    root.querySelector('[data-sam-close]')?.addEventListener('click',()=>modal.close());
+    document.addEventListener('volunturno:sam-completado',e=>{if((e as CustomEvent).detail?.flujo===flujo)abrir(true);});
+    form.addEventListener('submit',e=>{
+      e.preventDefault();if(!form.reportValidity())return;
+      const f=new FormData(form);
+      try{
+        registrarSAM({participante:codigo,flujo,valencia:Number(f.get('valencia')),activacion:Number(f.get('activacion')),dominio:Number(f.get('dominio')),paso:String(f.get('paso')),resultado:String(f.get('resultado')),comentario:String(f.get('comentario')||''),fecha:new Date().toISOString()});
+        modal.close();notice.textContent=t('sam.saved');
+      }catch(err){msg.textContent=t(err instanceof Error && err.message==='duplicate'?'sam.duplicate':'sam.storageError');}
+    });
+    window.addEventListener('storage',actualizar);actualizar();aplicarTraducciones();
+  }
+</script>

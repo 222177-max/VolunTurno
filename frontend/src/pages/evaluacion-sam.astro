@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PortalShell from '../components/PortalShell.astro';
+---
+<Layout><PortalShell pagina="sam" titulo="Evaluación SAM" descripcion="Registro de pruebas de experiencia del voluntario.">
+  <div class="space-y-4 max-w-6xl">
+    <section class="rounded-xl border border-slate-300 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+      <h2 class="font-bold" data-i18n="sam.mode">Modo de evaluación</h2>
+      <p class="my-2 text-sm" data-i18n="sam.local">Usa el mismo navegador para todas las pruebas. Los registros se guardan solo en este dispositivo. No introduzcas nombres ni datos personales.</p>
+      <form id="sam-config" class="flex flex-wrap items-end gap-3">
+        <label class="flex min-h-11 items-center gap-2"><input id="sam-active" type="checkbox" class="size-5 accent-emerald-700"/><span data-i18n="sam.enable">Activar evaluación</span></label>
+        <label class="text-sm"><span data-i18n="sam.participant">Participante</span><input id="sam-code" required pattern="P[0-9]{2,4}" value="P01" class="mt-1 block min-h-11 w-28 rounded-lg border border-slate-400 bg-white px-3 dark:bg-slate-800"/></label>
+        <button class="min-h-11 rounded-lg bg-emerald-700 px-4 text-white" type="submit" data-i18n="sam.apply">Aplicar configuración</button>
+      </form>
+      <p id="sam-status" role="status" aria-live="polite" class="mt-2 text-sm"></p>
+      <div class="mt-3 flex flex-wrap gap-3"><a class="underline" href="/portal" data-i18n="vol.myShifts">Mis turnos</a><a class="underline" href="/mi-disponibilidad" data-i18n="vol.availability">Mi disponibilidad</a></div>
+    </section>
+    <section class="rounded-xl border border-slate-300 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-bold" data-i18n="sam.results">Resultados SAM</h2><button id="sam-export" type="button" class="min-h-11 rounded-lg border px-4" data-i18n="sam.export">Exportar CSV</button></div>
+      <p id="sam-count" class="my-3 text-sm" role="status"></p>
+      <div id="sam-summary" class="grid gap-3 sm:grid-cols-2"></div>
+      <p class="my-3 text-sm" data-i18n="sam.interpret">La activación alta no implica necesariamente tensión negativa. Interpreta junto con valencia, dominio y comentarios.</p>
+      <div class="overflow-x-auto"><table class="w-full border-collapse text-sm"><thead><tr>{['participant','flow','valencia','activacion','dominio','critical','outcome','comment'].map(k=><th class="border border-slate-300 p-2 text-left dark:border-slate-700" data-i18n={`sam.${k}`}></th>)}</tr></thead><tbody id="sam-rows"></tbody></table></div>
+    </section>
+  </div>
+</PortalShell></Layout>
+<script>
+  import { traducir as t } from '../utils/i18n';
+  import { leerModo, guardarModo, registrosSAM, exportarSAM } from '../utils/sam';
+  const config=document.getElementById('sam-config') as HTMLFormElement;
+  const active=document.getElementById('sam-active') as HTMLInputElement;
+  const code=document.getElementById('sam-code') as HTMLInputElement;
+  const status=document.getElementById('sam-status')!;
+  const count=document.getElementById('sam-count')!;
+  const summary=document.getElementById('sam-summary')!;
+  const tbody=document.getElementById('sam-rows')!;
+  function render(){try{
+    const rows=registrosSAM();const paired=new Set(rows.filter(x=>x.flujo==='A'&&rows.some(y=>y.participante===x.participante&&y.flujo==='B')).map(x=>x.participante)).size;
+    count.textContent=`${rows.length}/6 · ${paired}/3 ${t('sam.paired')}`;
+    summary.replaceChildren();tbody.replaceChildren();
+    for(const flow of ['A','B'] as const){const subset=rows.filter(x=>x.flujo===flow);const card=document.createElement('article');card.className='rounded-lg border border-slate-300 p-3 dark:border-slate-600';const title=document.createElement('h3');title.className='font-semibold';title.textContent=t('sam.flow'+flow)+' ('+subset.length+')';card.append(title);
+      for(const key of ['valencia','activacion','dominio'] as const){const p=document.createElement('p');p.className='mt-2 text-sm';const avg=subset.length?subset.reduce((s,r)=>s+r[key],0)/subset.length:null;p.textContent=t('sam.'+key)+': '+(avg===null?'—':avg.toFixed(2)+' / 5');card.append(p);if(avg!==null){const meter=document.createElement('progress');meter.max=5;meter.value=avg;meter.className='w-full accent-emerald-700';meter.setAttribute('aria-label',t('sam.'+key));card.append(meter);}}
+      const freq=new Map<string,number>();for(const r of subset)if(r.paso!=='none')freq.set(r.paso,(freq.get(r.paso)||0)+1);const max=Math.max(0,...freq.values());const p=document.createElement('p');p.className='mt-2 text-sm';p.textContent=t('sam.critical')+': '+(max?[...freq].filter(x=>x[1]===max).map(x=>t('sam.step_'+x[0])+' ('+x[1]+')').join(', '):'—');card.append(p);summary.append(card);}
+    for(const r of rows){const tr=document.createElement('tr');for(const val of [r.participante,r.flujo,r.valencia,r.activacion,r.dominio,t('sam.step_'+r.paso),t(r.resultado==='completado'?'sam.completed':'sam.incomplete'),r.comentario]){const td=document.createElement('td');td.className='border border-slate-300 p-2 align-top dark:border-slate-700';td.textContent=String(val);tr.append(td);}tbody.append(tr);}
+  }catch{status.textContent=t('sam.storageError');}}
+  const modo=leerModo();active.checked=modo.activo;code.value=modo.codigo;
+  config.addEventListener('submit',e=>{e.preventDefault();try{guardarModo(active.checked,code.value.trim().toUpperCase());status.textContent=t('sam.applied');}catch{status.textContent=t('sam.storageError');}});
+  document.getElementById('sam-export')?.addEventListener('click',()=>{try{exportarSAM();}catch{status.textContent=t('sam.storageError');}});
+  document.addEventListener('volunturno:idioma',render);window.addEventListener('storage',render);render();
+</script>

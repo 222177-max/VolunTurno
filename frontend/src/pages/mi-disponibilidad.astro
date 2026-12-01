@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PortalShell from '../components/PortalShell.astro';
+import EvaluacionSAM from '../components/EvaluacionSAM.astro';
 const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu'],['Viernes','fri'],['Sábado','sat'],['Domingo','sun']];
 ---
 <Layout><PortalShell pagina="disponibilidad" titulo="Mi disponibilidad" descripcion="Configura tus horarios habituales para evitar turnos incompatibles.">
@@ -24,6 +25,7 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
     <p id="disp-progreso" role="status" aria-live="polite"></p>
     <div class="mt-3 flex flex-wrap gap-3"><button type="button" id="guardar-disp" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-white" data-i18n="vol.saveAvailability">Guardar disponibilidad</button><button type="button" id="cancelar-disp" class="min-h-11 rounded-lg border px-4 py-2" data-i18n="vol.cancel">Cancelar</button></div>
   </dialog>
+<EvaluacionSAM flujo="B" />
 </PortalShell></Layout>
 <script>
   import {portalApi,ponerMensaje} from '../utils/portalApi';
@@ -91,6 +93,7 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
     try{
       await portalApi('/api/voluntario/disponibilidad',{method:'PUT',body:JSON.stringify({horarios:pendiente})});
       mensajeEmocional(msg,'vol.emotional.saved');dialogo.close();
+      document.dispatchEvent(new CustomEvent('volunturno:sam-completado',{detail:{flujo:'B'}}));
     }catch(e){errorEmocional(progreso,e);}
     finally{guardando=false;btn.disabled=false;cancelar.disabled=false;}
   });
