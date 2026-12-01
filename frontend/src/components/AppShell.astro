@@ -39,32 +39,38 @@ const menu = [
     id: 'personal'
   },
   {
-    nombre: 'Equipos',
-    ruta: '#',
-    icono: '◇',
-    id: 'equipos'
+  nombre: 'Reemplazos',
+  ruta: '/reemplazos',
+  icono: '↻',
+  id: 'reemplazos'
   },
   {
+  nombre: 'Equipos',
+  ruta: '/equipos',
+  icono: '◇',
+  id: 'equipos'
+},
+  {
     nombre: 'Asistencia',
-    ruta: '#',
+    ruta: '/asistencia',
     icono: '✓',
     id: 'asistencia'
   },
   {
-    nombre: 'Organización',
-    ruta: '#',
-    icono: '⚙',
-    id: 'organizacion'
-  }
+  nombre: 'Organización',
+  ruta: '/organizacion',
+  icono: '⚙',
+  id: 'organizacion'
+}
 ];
 ---
 
 <div
-  class="min-h-dvh bg-slate-100 text-slate-900 transition-colors
+  class="h-dvh overflow-hidden bg-slate-100 text-slate-900 transition-colors
          dark:bg-slate-950 dark:text-slate-100"
 >
   <div
-    class="mx-auto flex min-h-dvh max-w-[1600px] gap-4 p-3 md:p-4"
+    class="mx-auto flex h-full min-h-0 max-w-[1600px] gap-3 overflow-hidden p-3 md:gap-4 md:p-4"
   >
 
     <!-- ================================= -->
@@ -72,8 +78,9 @@ const menu = [
     <!-- ================================= -->
 
     <aside
-      class="vt-nav-lateral hidden w-56 shrink-0 flex-col
-             rounded-xl bg-[#103D32] p-4 text-white md:flex"
+      class="vt-nav-lateral hidden h-full min-h-0 w-56 shrink-0 flex-col
+             overflow-y-auto overscroll-contain rounded-xl bg-[#103D32]
+             p-4 text-white md:flex"
       aria-label="Navegación principal"
       data-i18n-aria-label="shell.navLabel"
     >
@@ -85,8 +92,8 @@ const menu = [
       </a>
 
       <p class="mb-7 text-xs text-emerald-100">
-        <span data-i18n="shell.orgName">
-          Rescate Verde
+        <span id="nombre-organizacion-menu" aria-live="polite">
+          Cargando organización...
         </span>
       </p>
 
@@ -183,20 +190,22 @@ const menu = [
     <!-- CONTENIDO PRINCIPAL -->
     <!-- ================================= -->
 
-    <div class="min-w-0 flex-1">
+    <div id="vt-contenido-coordinador"
+         class="h-full min-h-0 min-w-0 flex-1 overflow-x-hidden
+                overflow-y-auto overscroll-contain pr-1">
 
       <!-- ENCABEZADO -->
 
       <header
-        class="mb-4 flex flex-wrap items-center
+        class="sticky top-0 z-30 mb-4 flex flex-wrap items-center
                justify-between gap-3 rounded-xl
                bg-white px-5 py-4 shadow-sm
                dark:bg-slate-900"
       >
         <div>
           <p class="text-sm font-semibold">
-            <span data-i18n="shell.organization">
-              Organización: Rescate Verde
+            <span id="nombre-organizacion-cabecera" aria-live="polite">
+              Organización: cargando...
             </span>
           </p>
 
@@ -292,9 +301,12 @@ const menu = [
                      dark:text-slate-400"
             >
               <span
-                data-i18n={['asignar-personal', 'asignacion-registrada'].includes(pagina) ? undefined : `shell.page.${pagina}.description`}
+                id={pagina === 'personal' ? 'descripcion-personal' : undefined}
+                data-i18n={['asignar-personal', 'asignacion-registrada', 'personal'].includes(pagina) ? undefined : `shell.page.${pagina}.description`}
               >
-                {descripcion}
+                {pagina === 'personal'
+                  ? 'Consulta y gestiona los voluntarios de tu organización.'
+                  : descripcion}
               </span>
             </p>
           )
@@ -341,6 +353,82 @@ const menu = [
   aplicarTraducciones();
 
   let usuarioNombre = '';
+  let nombreOrganizacion = '';
+  let organizacionCargada = false;
+
+  function etiquetaOrganizacion(): string {
+    // Algunas traducciones antiguas incluyen "Rescate Verde".
+    // Eliminamos ese valor fijo y conservamos la etiqueta traducida.
+    const etiqueta = String(traducir('shell.organization') || '');
+    const limpia = etiqueta
+      .replace(/Rescate Verde/gi, '')
+      .replace(/[:：\s]+$/u, '')
+      .trim();
+
+    return limpia && limpia !== 'shell.organization'
+      ? limpia
+      : 'Organización';
+  }
+
+  function mostrarOrganizacion() {
+    const menu = document.getElementById('nombre-organizacion-menu');
+    const cabecera = document.getElementById('nombre-organizacion-cabecera');
+    const descripcionPersonal = document.getElementById('descripcion-personal');
+
+    const nombre = nombreOrganizacion ||
+      (organizacionCargada ? 'No disponible' : 'Cargando organización...');
+
+    if (menu) menu.textContent = nombre;
+    if (cabecera) {
+      cabecera.textContent = `${etiquetaOrganizacion()}: ${nombre}`;
+    }
+
+    if (descripcionPersonal) {
+      const traducida = String(
+        traducir('shell.page.personal.description') || ''
+      );
+      const plantilla = traducida && traducida !== 'shell.page.personal.description'
+        ? traducida
+        : 'Consulta y gestiona los voluntarios de tu organización.';
+
+      // Funciona tanto con el texto antiguo como con traducciones genéricas.
+      descripcionPersonal.textContent = plantilla.replace(
+        /Rescate Verde/gi,
+        nombreOrganizacion || 'tu organización'
+      );
+    }
+  }
+
+  async function cargarOrganizacion() {
+    try {
+      const respuesta = await fetch(
+        'http://localhost:3006/api/personal',
+        { credentials: 'include' }
+      );
+
+      if (!respuesta.ok) {
+        throw new Error(`No se pudo cargar la organización (${respuesta.status})`);
+      }
+
+      const datos = await respuesta.json();
+      const organizacion = datos.organizacion;
+      const nombre = typeof organizacion === 'string'
+        ? organizacion
+        : organizacion?.nombre;
+
+      if (typeof nombre !== 'string' || !nombre.trim()) {
+        throw new Error('La API no devolvió el nombre de la organización');
+      }
+
+      nombreOrganizacion = nombre.trim();
+    } catch (error) {
+      console.error('VolunTurno: error al consultar la organización', error);
+      nombreOrganizacion = '';
+    } finally {
+      organizacionCargada = true;
+      mostrarOrganizacion();
+    }
+  }
 
   function mostrarNombre() {
     const elemento =
@@ -354,10 +442,10 @@ const menu = [
     }
   }
 
-  document.addEventListener(
-    'volunturno:idioma',
-    mostrarNombre
-  );
+  document.addEventListener('volunturno:idioma', () => {
+    mostrarNombre();
+    mostrarOrganizacion();
+  });
 
   // ========================================
   // VERIFICAR SESIÓN Y PERMISOS
@@ -408,6 +496,7 @@ const menu = [
         `${usuario.nombre} ${usuario.apellido}`.trim();
 
       mostrarNombre();
+      void cargarOrganizacion();
 
       if (inicial) {
         inicial.textContent =

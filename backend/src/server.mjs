@@ -11,6 +11,11 @@ import personalRouter from './routes/personal.mjs';
 import asignacionesRouter from './routes/asignaciones.mjs';
 import voluntarioRouter from './routes/voluntario.mjs';
 import adminRouter from './routes/admin.mjs';
+import dashboardRouter from './routes/dashboard.mjs';
+import equiposRouter from './routes/equipos.mjs';
+import asistenciaRouter from './routes/asistencia.mjs';
+import reemplazosRouter from './routes/reemplazos.mjs';
+import organizacionRouter from './routes/organizacion.mjs';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3006;
@@ -63,6 +68,11 @@ app.use('/api/asignaciones', asignacionesRouter);
 app.use('/api/voluntario', voluntarioRouter);
 
 app.use('/api/admin', adminRouter);
+app.use('/api/dashboard', dashboardRouter);
+app.use('/api/equipos', equiposRouter);
+app.use('/api/asistencia', asistenciaRouter);
+app.use('/api/reemplazos', reemplazosRouter);
+app.use('/api/organizacion', organizacionRouter);
 
 // ========================================
 // RUTA TÉCNICA DE ESTADO DE VOLUNTURNO

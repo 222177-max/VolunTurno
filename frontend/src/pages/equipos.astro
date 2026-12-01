@@ -1,0 +1,342 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AppShell from '../components/AppShell.astro';
+---
+
+<Layout>
+  <AppShell
+    titulo="Equipos"
+    descripcion="Organiza a los voluntarios de tu organización en equipos de trabajo."
+    pagina="equipos"
+  >
+    <div class="space-y-4">
+      <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Gestión de equipos</p>
+          <h2 id="organizacion-equipos" class="mt-1 text-lg font-bold">Cargando organización...</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Los equipos y sus integrantes pertenecen exclusivamente a tu organización.</p>
+        </div>
+        <button id="refrescar-equipos" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Actualizar</button>
+      </section>
+
+      <p id="mensaje-equipos" role="status" aria-live="polite" hidden class="rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-900"></p>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400">Equipos activos</p><p id="conteo-equipos" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400">Integrantes en equipos</p><p id="conteo-integrantes" class="mt-2 text-3xl font-bold tabular-nums">—</p><p class="mt-1 text-xs text-slate-500">Una persona puede participar en más de un equipo</p></article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400">Voluntarios disponibles</p><p id="conteo-disponibles" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
+      </div>
+
+      <div class="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-lista-equipos">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="titulo-lista-equipos" class="text-lg font-bold">Mis equipos</h2>
+            <span id="estado-lista" class="text-xs text-slate-500 dark:text-slate-400">Cargando...</span>
+          </div>
+          <div id="lista-equipos" class="mt-4 space-y-2" aria-live="polite"></div>
+
+          <form id="form-crear-equipo" class="mt-6 space-y-3 border-t border-slate-200 pt-5 dark:border-slate-700">
+            <h3 class="font-semibold">Crear equipo</h3>
+            <div>
+              <label for="nuevo-nombre" class="mb-1 block text-sm font-medium">Nombre del equipo *</label>
+              <input id="nuevo-nombre" name="nombre" required minlength="3" maxlength="100" placeholder="Ej. Brigada de reforestación" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+            </div>
+            <div>
+              <label for="nueva-descripcion" class="mb-1 block text-sm font-medium">Descripción</label>
+              <textarea id="nueva-descripcion" name="descripcion" maxlength="1000" rows="3" placeholder="Objetivo y actividades del equipo" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"></textarea>
+            </div>
+            <button id="crear-equipo" type="submit" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">+ Crear equipo</button>
+          </form>
+        </section>
+
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-detalle">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 id="titulo-detalle" class="break-words text-lg font-bold">Integrantes del equipo</h2>
+              <p id="descripcion-detalle" class="mt-1 break-words text-sm text-slate-500 dark:text-slate-400">Selecciona un equipo de la izquierda.</p>
+            </div>
+            <button id="archivar-equipo" type="button" hidden class="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300">Archivar equipo</button>
+          </div>
+
+          <div id="detalle-vacio" class="mt-6 rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">Crea o selecciona un equipo para administrar sus integrantes.</div>
+
+          <div id="detalle-activo" hidden>
+            <form id="form-editar-equipo" class="mt-5 grid gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
+              <label for="editar-nombre" class="text-sm font-medium">Nombre</label>
+              <input id="editar-nombre" required minlength="3" maxlength="100" class="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800" />
+              <label for="editar-descripcion" class="text-sm font-medium">Descripción</label>
+              <textarea id="editar-descripcion" rows="2" maxlength="1000" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+              <div><button type="submit" class="min-h-9 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">Guardar cambios</button></div>
+            </form>
+
+            <div class="mt-5 border-t border-slate-200 pt-4 dark:border-slate-700">
+              <h3 class="font-semibold">Voluntarios asignados</h3>
+              <ul id="lista-integrantes" class="mt-3 space-y-2" aria-live="polite"></ul>
+            </div>
+
+            <form id="form-agregar-integrante" class="mt-5 rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
+              <label for="seleccionar-voluntario" class="block text-sm font-semibold">Agregar voluntario a este equipo</label>
+              <select id="seleccionar-voluntario" required class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                <option value="">Seleccionar voluntario</option>
+              </select>
+              <button id="agregar-integrante" type="submit" class="mt-3 min-h-10 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">+ Agregar al equipo</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </AppShell>
+</Layout>
+
+<script>
+  type Equipo = {
+    id_equipo: number;
+    nombre: string;
+    descripcion: string | null;
+    integrantes: number | string;
+  };
+  type Voluntario = { id_usuario: number; nombre: string; apellido: string };
+  type Integrante = Voluntario & { correo: string };
+
+  const API = 'http://localhost:3006/api/equipos';
+  const el = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = (id: string) => document.getElementById(id) as HTMLInputElement;
+  let equipos: Equipo[] = [];
+  let voluntarios: Voluntario[] = [];
+  let integrantes: Integrante[] = [];
+  let equipoActual: number | null = null;
+  let procesando = false;
+
+  function mensaje(texto: string, error = false) {
+    const salida = el('mensaje-equipos');
+    salida.hidden = !texto;
+    salida.textContent = texto;
+    salida.className = error
+      ? 'rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200'
+      : 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200';
+  }
+
+  async function solicitar(ruta: string, opciones: RequestInit = {}) {
+    const respuesta = await fetch(`${API}${ruta}`, {
+      ...opciones,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(opciones.headers ?? {}) }
+    });
+    if (respuesta.status === 401) {
+      window.location.replace('/login');
+      throw new Error('Inicia sesión nuevamente.');
+    }
+    const datos = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) throw new Error(datos.mensaje || `Error HTTP ${respuesta.status}`);
+    return datos;
+  }
+
+  function boton(texto: string, clase: string, accion: () => void) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = clase;
+    b.textContent = texto;
+    b.addEventListener('click', accion);
+    return b;
+  }
+
+  function visualizarEquipos() {
+    el('conteo-equipos').textContent = String(equipos.length);
+    el('conteo-integrantes').textContent = String(
+      equipos.reduce((total, equipo) => total + Number(equipo.integrantes || 0), 0)
+    );
+    el('conteo-disponibles').textContent = String(voluntarios.length);
+    el('estado-lista').textContent = `${equipos.length} equipos activos`;
+
+    const lista = el('lista-equipos');
+    lista.replaceChildren();
+    if (equipos.length === 0) {
+      const vacio = document.createElement('p');
+      vacio.className = 'rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+      vacio.textContent = 'Todavía no hay equipos. Crea el primero para organizar a tus voluntarios.';
+      lista.append(vacio);
+      return;
+    }
+    for (const equipo of equipos) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition hover:border-emerald-600 dark:border-slate-700 ' +
+        (equipoActual === Number(equipo.id_equipo)
+          ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/30'
+          : 'border-slate-200 bg-white dark:bg-slate-900');
+      const titulo = document.createElement('span');
+      titulo.className = 'min-w-0 break-words font-semibold';
+      titulo.textContent = equipo.nombre;
+      const conteo = document.createElement('span');
+      conteo.className = 'shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+      conteo.textContent = `${equipo.integrantes} integrantes`;
+      b.append(titulo, conteo);
+      b.addEventListener('click', () => { void cargarDetalle(Number(equipo.id_equipo)); });
+      lista.append(b);
+    }
+  }
+
+  function pintarIntegrantes() {
+    const lista = el('lista-integrantes');
+    lista.replaceChildren();
+    if (!integrantes.length) {
+      const p = document.createElement('li');
+      p.className = 'rounded-lg bg-slate-50 p-3 text-sm text-slate-500 dark:bg-slate-800';
+      p.textContent = 'Todavía no hay integrantes en este equipo.';
+      lista.append(p);
+    }
+    for (const integrante of integrantes) {
+      const li = document.createElement('li');
+      li.className = 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700';
+      const info = document.createElement('div');
+      info.className = 'min-w-0';
+      const nombre = document.createElement('p');
+      nombre.className = 'font-medium';
+      nombre.textContent = `${integrante.nombre} ${integrante.apellido}`;
+      const correo = document.createElement('p');
+      correo.className = 'break-all text-xs text-slate-500';
+      correo.textContent = integrante.correo;
+      info.append(nombre, correo);
+      const b = boton('Quitar', 'rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300', () => {
+        void quitarIntegrante(integrante.id_usuario);
+      });
+      li.append(info, b);
+      lista.append(li);
+    }
+    const selector = el('seleccionar-voluntario') as HTMLSelectElement;
+    selector.replaceChildren();
+    const inicial = document.createElement('option');
+    inicial.value = '';
+    inicial.textContent = 'Seleccionar voluntario';
+    selector.append(inicial);
+    const asignados = new Set(integrantes.map(x => Number(x.id_usuario)));
+    for (const voluntario of voluntarios) {
+      if (asignados.has(Number(voluntario.id_usuario))) continue;
+      const o = document.createElement('option');
+      o.value = String(voluntario.id_usuario);
+      o.textContent = `${voluntario.nombre} ${voluntario.apellido}`;
+      selector.append(o);
+    }
+    (el('agregar-integrante') as HTMLButtonElement).disabled = selector.options.length < 2;
+  }
+
+  async function cargarDetalle(id: number) {
+    try {
+      const datos = await solicitar(`/${id}`);
+      equipoActual = id;
+      integrantes = datos.integrantes || [];
+      el('detalle-vacio').hidden = true;
+      el('detalle-activo').hidden = false;
+      el('archivar-equipo').hidden = false;
+      el('titulo-detalle').textContent = datos.equipo.nombre;
+      el('descripcion-detalle').textContent = datos.equipo.descripcion || 'Sin descripción';
+      inp('editar-nombre').value = datos.equipo.nombre;
+      (el('editar-descripcion') as HTMLTextAreaElement).value = datos.equipo.descripcion || '';
+      pintarIntegrantes();
+      visualizarEquipos();
+    } catch (error) { mensaje((error as Error).message, true); }
+  }
+
+  async function cargarTodo(idSeleccionar: number | null = equipoActual) {
+    try {
+      const [respuestaEquipos, respuestaVoluntarios] = await Promise.all([
+        solicitar('/'), solicitar('/disponibles')
+      ]);
+      equipos = respuestaEquipos.equipos || [];
+      voluntarios = respuestaVoluntarios.voluntarios || [];
+      el('organizacion-equipos').textContent = respuestaEquipos.organizacion?.nombre || 'Organización';
+      visualizarEquipos();
+      const encontrado = equipos.some(x => Number(x.id_equipo) === idSeleccionar);
+      if (encontrado && idSeleccionar !== null) {
+        await cargarDetalle(idSeleccionar);
+      } else {
+        equipoActual = null;
+        integrantes = [];
+        el('detalle-vacio').hidden = false;
+        el('detalle-activo').hidden = true;
+        el('archivar-equipo').hidden = true;
+        el('titulo-detalle').textContent = 'Integrantes del equipo';
+        el('descripcion-detalle').textContent = 'Selecciona un equipo de la izquierda.';
+        visualizarEquipos();
+      }
+    } catch (error) { mensaje((error as Error).message, true); }
+  }
+
+  async function ejecutar(accion: () => Promise<void>) {
+    if (procesando) return;
+    procesando = true;
+    try {
+      mensaje('');
+      await accion();
+    } catch (error) {
+      mensaje((error as Error).message, true);
+    } finally { procesando = false; }
+  }
+
+  el('refrescar-equipos').addEventListener('click', () => { void cargarTodo(); });
+
+  el('form-crear-equipo').addEventListener('submit', event => {
+    event.preventDefault();
+    void ejecutar(async () => {
+      const nombre = inp('nuevo-nombre').value.trim();
+      const descripcion = (el('nueva-descripcion') as HTMLTextAreaElement).value.trim();
+      const resultado = await solicitar('/', {
+        method: 'POST', body: JSON.stringify({ nombre, descripcion })
+      });
+      (el('form-crear-equipo') as HTMLFormElement).reset();
+      await cargarTodo(Number(resultado.id_equipo));
+      mensaje('Equipo creado correctamente.');
+    });
+  });
+
+  el('form-editar-equipo').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!equipoActual) return;
+    void ejecutar(async () => {
+      await solicitar(`/${equipoActual}`, {
+        method: 'PUT', body: JSON.stringify({
+          nombre: inp('editar-nombre').value.trim(),
+          descripcion: (el('editar-descripcion') as HTMLTextAreaElement).value.trim()
+        })
+      });
+      await cargarTodo(equipoActual);
+      mensaje('Equipo actualizado.');
+    });
+  });
+
+  el('form-agregar-integrante').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!equipoActual) return;
+    const idUsuario = Number((el('seleccionar-voluntario') as HTMLSelectElement).value);
+    if (!idUsuario) return;
+    void ejecutar(async () => {
+      await solicitar(`/${equipoActual}/integrantes`, {
+        method: 'POST', body: JSON.stringify({ id_usuario: idUsuario })
+      });
+      await cargarTodo(equipoActual);
+      mensaje('Voluntario agregado al equipo.');
+    });
+  });
+
+  async function quitarIntegrante(idUsuario: number) {
+    if (!equipoActual || !window.confirm('¿Quitar a este voluntario del equipo?')) return;
+    await ejecutar(async () => {
+      await solicitar(`/${equipoActual}/integrantes/${idUsuario}`, { method: 'DELETE' });
+      await cargarTodo(equipoActual);
+      mensaje('Voluntario retirado del equipo.');
+    });
+  }
+
+  el('archivar-equipo').addEventListener('click', () => {
+    if (!equipoActual || !window.confirm('¿Archivar este equipo? No se borrarán sus integrantes.')) return;
+    void ejecutar(async () => {
+      await solicitar(`/${equipoActual}`, { method: 'DELETE' });
+      await cargarTodo(null);
+      mensaje('Equipo archivado.');
+    });
+  });
+
+  // Esperar la autorización ya emitida por AppShell, sin depender del orden
+  // en el que termina la petición de autenticación respecto a este script.
+  void cargarTodo();
+</script>

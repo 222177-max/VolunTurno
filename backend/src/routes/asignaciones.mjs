@@ -68,7 +68,8 @@ async function buscarTurno(conexion, idTurno, bloquear = false) {
        WEEKDAY(fecha) + 1 AS dia_semana,
        cupos,
        estado,
-       id_coordinador
+       id_coordinador,
+       id_organizacion
      FROM turnos
      WHERE id_turno = ?
      LIMIT 1
@@ -96,6 +97,28 @@ async function contarOcupados(conexion, idTurno) {
 // GET /api/asignaciones/disponibles?id_turno=1
 // ==========================================
 
+// Comprobar que el coordinador dirige y pertenece a la organizacion activa del turno.
+async function coordinadorPuedeGestionarTurno(conexion, turno, idCoordinador) {
+  if (!turno?.id_organizacion ||
+      Number(turno.id_coordinador) !== Number(idCoordinador)) {
+    return false;
+  }
+  const [filas] = await conexion.execute(
+    `SELECT 1
+       FROM organizaciones o
+       INNER JOIN miembros_organizacion m
+         ON m.id_organizacion = o.id_organizacion
+       WHERE o.id_organizacion = ?
+         AND o.id_coordinador = ?
+         AND o.activo = 1
+         AND m.id_usuario = ?
+         AND m.rol_miembro = 'coordinador'
+       LIMIT 1`,
+    [turno.id_organizacion, idCoordinador, idCoordinador]
+  );
+  return filas.length > 0;
+}
+
 router.get('/disponibles', async (req, res) => {
   try {
     const idTurno = obtenerId(req.query.id_turno);
@@ -115,7 +138,7 @@ router.get('/disponibles', async (req, res) => {
     }
 
     // Un coordinador solo puede gestionar sus turnos.
-    if (turno.id_coordinador !== req.usuario.id_usuario) {
+    if (!(await coordinadorPuedeGestionarTurno(db, turno, req.usuario.id_usuario))) {
       return res.status(403).json({
         mensaje: 'No puedes gestionar este turno.'
       });
@@ -159,7 +182,14 @@ router.get('/disponibles', async (req, res) => {
 
        WHERE u.activo = 1
 
-         AND u.rol IN ('voluntario', 'personal')
+         AND u.rol = 'voluntario'
+          AND EXISTS (
+            SELECT 1
+            FROM miembros_organizacion m
+            WHERE m.id_organizacion = ?
+              AND m.id_usuario = u.id_usuario
+              AND m.rol_miembro = 'voluntario'
+          )
 
          AND d.dia_semana = ?
 
@@ -199,6 +229,7 @@ router.get('/disponibles', async (req, res) => {
 
        ORDER BY u.nombre, u.apellido`,
       [
+        turno.id_organizacion,
         turno.dia_semana,
         turno.hora_inicio,
         turno.hora_fin,
@@ -286,7 +317,7 @@ router.post('/', async (req, res) => {
     }
 
     // Validar propietario del turno.
-    if (turno.id_coordinador !== req.usuario.id_usuario) {
+    if (!(await coordinadorPuedeGestionarTurno(conexion, turno, req.usuario.id_usuario))) {
       await conexion.rollback();
 
       return res.status(403).json({
@@ -328,12 +359,32 @@ router.post('/', async (req, res) => {
     if (
       !voluntario ||
       !voluntario.activo ||
-      !['voluntario', 'personal'].includes(voluntario.rol)
+      voluntario.rol !== 'voluntario'
     ) {
       await conexion.rollback();
 
       return res.status(404).json({
         mensaje: 'No se encontró un voluntario activo.'
+      });
+    }
+
+    // Validar la pertenencia a la organizacion dentro de la transaccion.
+    const [miembros] = await conexion.execute(
+      `SELECT 1
+       FROM miembros_organizacion m
+       INNER JOIN organizaciones o
+         ON o.id_organizacion = m.id_organizacion
+       WHERE m.id_organizacion = ?
+         AND m.id_usuario = ?
+         AND m.rol_miembro = 'voluntario'
+         AND o.activo = 1
+       LIMIT 1`,
+      [turno.id_organizacion, idUsuario]
+    );
+    if (miembros.length === 0) {
+      await conexion.rollback();
+      return res.status(403).json({
+        mensaje: 'El voluntario no pertenece a la organizacion del turno.'
       });
     }
 
@@ -526,7 +577,7 @@ router.get('/turno/:id', async (req, res) => {
       });
     }
 
-    if (turno.id_coordinador !== req.usuario.id_usuario) {
+    if (!(await coordinadorPuedeGestionarTurno(db, turno, req.usuario.id_usuario))) {
       return res.status(403).json({
         mensaje: 'No puedes consultar estas asignaciones.'
       });

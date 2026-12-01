@@ -1,0 +1,343 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AppShell from '../components/AppShell.astro';
+---
+
+<Layout>
+  <AppShell
+    titulo="Mi organización"
+    descripcion="Consulta los integrantes, equipos y actividades de tu organización."
+    pagina="organizacion"
+  >
+    <div class="space-y-4">
+      <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
+        <div class="min-w-0">
+          <p class="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Organización · Datos reales de MySQL</p>
+          <h2 id="org-nombre" class="mt-1 break-words text-xl font-bold">Cargando organización...</h2>
+          <p id="org-subtitulo" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Información exclusiva de tu organización.</p>
+        </div>
+        <button id="org-actualizar" type="button" class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-slate-700 dark:hover:bg-slate-800">Actualizar</button>
+      </section>
+
+      <p id="org-mensaje" hidden role="status" aria-live="polite" class="rounded-xl border p-3 text-sm"></p>
+
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Voluntarios activos</p>
+          <p id="org-total-voluntarios" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+          <p class="mt-1 text-xs text-slate-500">Miembros de esta organización</p>
+        </article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Equipos activos</p>
+          <p id="org-total-equipos" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+          <p id="org-equipos-archivados" class="mt-1 text-xs text-slate-500">Equipos archivados: —</p>
+        </article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Turnos registrados</p>
+          <p id="org-total-turnos" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+          <p class="mt-1 text-xs text-slate-500">Historial de actividades</p>
+        </article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Turnos programados</p>
+          <p id="org-turnos-programados" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+          <p class="mt-1 text-xs text-slate-500">Publicados desde hoy</p>
+        </article>
+      </div>
+
+      <div class="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-institucional">
+          <h2 id="org-titulo-institucional" class="text-lg font-bold">Datos institucionales</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Nombre, código, tipo y coordinador son administrados desde el panel general.</p>
+          <dl class="mt-4 grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+            <div><dt class="text-xs text-slate-500 dark:text-slate-400">Nombre</dt><dd id="org-dato-nombre" class="mt-1 break-words font-semibold">—</dd></div>
+            <div><dt class="text-xs text-slate-500 dark:text-slate-400">Código</dt><dd id="org-dato-codigo" class="mt-1 break-words font-semibold">—</dd></div>
+            <div><dt class="text-xs text-slate-500 dark:text-slate-400">Tipo</dt><dd id="org-dato-tipo" class="mt-1 break-words font-semibold">—</dd></div>
+            <div><dt class="text-xs text-slate-500 dark:text-slate-400">Estado</dt><dd id="org-dato-estado" class="mt-1 font-semibold">—</dd></div>
+            <div><dt class="text-xs text-slate-500 dark:text-slate-400">Fecha de registro</dt><dd id="org-dato-fecha" class="mt-1 font-semibold">—</dd></div>
+            <div><dt class="text-xs text-slate-500 dark:text-slate-400">Coordinador</dt><dd id="org-dato-coordinador" class="mt-1 break-words font-semibold">—</dd></div>
+          </dl>
+          <p id="org-correo-coordinador" class="mt-3 break-all text-xs text-slate-500 dark:text-slate-400"></p>
+        </section>
+
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-editar">
+          <h2 id="org-titulo-editar" class="text-lg font-bold">Actualizar información de contacto</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Puedes modificar la ciudad, el correo de contacto y la descripción de tu organización.</p>
+          <form id="org-formulario" class="mt-4 space-y-3">
+            <div>
+              <label for="org-ciudad" class="mb-1 block text-sm font-medium">Ciudad *</label>
+              <input id="org-ciudad" name="ciudad" required minlength="2" maxlength="100" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+            </div>
+            <div>
+              <label for="org-correo" class="mb-1 block text-sm font-medium">Correo de contacto (opcional)</label>
+              <input id="org-correo" name="correo_contacto" type="email" maxlength="150" placeholder="contacto@organizacion.org" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+            </div>
+            <div>
+              <label for="org-descripcion" class="mb-1 block text-sm font-medium">Descripción</label>
+              <textarea id="org-descripcion" name="descripcion" rows="3" maxlength="1000" placeholder="Misión y actividades de la organización" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-white"></textarea>
+            </div>
+            <button id="org-guardar" type="submit" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">Guardar cambios</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="grid min-w-0 items-start gap-4 xl:grid-cols-2">
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-miembros">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="org-titulo-miembros" class="text-lg font-bold">Integrantes de la organización</h2>
+            <a href="/personal" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Gestionar voluntarios</a>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Coordinador y voluntarios vinculados a esta organización.</p>
+          <ul id="org-lista-miembros" class="mt-4 space-y-2" aria-live="polite">
+            <li class="text-sm text-slate-500">Cargando integrantes...</li>
+          </ul>
+        </section>
+
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-equipos">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="org-titulo-equipos" class="text-lg font-bold">Equipos de trabajo</h2>
+            <a href="/equipos" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Administrar equipos</a>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Se muestran equipos activos y archivados. Archivar conserva el historial.</p>
+          <ul id="org-lista-equipos" class="mt-4 space-y-2" aria-live="polite">
+            <li class="text-sm text-slate-500">Cargando equipos...</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-actividades">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="org-titulo-actividades" class="text-lg font-bold">Actividad reciente</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Los últimos 10 turnos registrados en esta organización.</p>
+          </div>
+          <a href="/calendario" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Ver calendario</a>
+        </div>
+        <ul id="org-lista-turnos" class="mt-4 grid gap-2 md:grid-cols-2" aria-live="polite">
+          <li class="text-sm text-slate-500">Cargando actividades...</li>
+        </ul>
+      </section>
+    </div>
+  </AppShell>
+</Layout>
+
+<script>
+  type Organizacion = {
+    id_organizacion: number;
+    nombre: string;
+    codigo: string;
+    tipo: string;
+    ciudad: string | null;
+    correo_contacto: string | null;
+    descripcion: string | null;
+    activo: number | boolean;
+    fecha_creacion: string | null;
+  };
+  type Coordinador = { nombre: string; apellido: string; correo: string };
+  type Miembro = { id_usuario: number; nombre: string; apellido: string; correo: string; rol_miembro: string; activo: number | boolean };
+  type Equipo = { id_equipo: number; nombre: string; descripcion: string | null; activo: number | boolean; integrantes: number };
+  type Turno = { id_turno: number; titulo: string; fecha: string; hora_inicio: string; estado: string; cupos: number };
+  type Resumen = { voluntarios_activos: number; equipos_activos: number; equipos_archivados: number; turnos_totales: number; turnos_programados: number };
+  type Respuesta = {
+    estado: string;
+    organizacion: Organizacion;
+    coordinador: Coordinador | null;
+    resumen: Resumen;
+    miembros: Miembro[];
+    equipos: Equipo[];
+    turnos: Turno[];
+    mensaje?: string;
+  };
+
+  const API = 'http://localhost:3006/api/organizacion';
+  const elem = (id: string) => document.getElementById(id) as HTMLElement;
+  const input = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const descripcion = document.getElementById('org-descripcion') as HTMLTextAreaElement;
+  const formulario = document.getElementById('org-formulario') as HTMLFormElement;
+  const botonGuardar = document.getElementById('org-guardar') as HTMLButtonElement;
+  const botonActualizar = document.getElementById('org-actualizar') as HTMLButtonElement;
+  let cargando = false;
+  let guardando = false;
+
+  function mensaje(texto: string, error = false) {
+    const nodo = elem('org-mensaje');
+    nodo.hidden = !texto;
+    nodo.textContent = texto;
+    nodo.className = error
+      ? 'rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200'
+      : 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200';
+  }
+
+  function elemento(tag: string, texto: string, clase: string) {
+    const nodo = document.createElement(tag);
+    nodo.className = clase;
+    nodo.textContent = texto;
+    return nodo;
+  }
+
+  function fechaLegible(valor: string | null) {
+    if (!valor) return '—';
+    const fecha = new Date(`${valor}T12:00:00`);
+    return Number.isNaN(fecha.getTime())
+      ? valor
+      : new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium' }).format(fecha);
+  }
+
+  function listaVacia(id: string, texto: string) {
+    const destino = elem(id);
+    destino.replaceChildren(elemento('li', texto, 'rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300'));
+  }
+
+  function pintarMiembros(miembros: Miembro[]) {
+    if (!miembros.length) return listaVacia('org-lista-miembros', 'Aún no existen integrantes vinculados.');
+    const fragmento = document.createDocumentFragment();
+    for (const persona of miembros) {
+      const item = document.createElement('li');
+      item.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700';
+      const datos = document.createElement('div');
+      datos.className = 'min-w-0';
+      datos.append(
+        elemento('p', `${persona.nombre} ${persona.apellido}`, 'break-words text-sm font-semibold'),
+        elemento('p', persona.correo, 'break-all text-xs text-slate-500 dark:text-slate-400')
+      );
+      const rol = persona.rol_miembro === 'coordinador' ? 'Coordinador' : 'Voluntario';
+      const badge = elemento('span', !persona.activo ? `${rol} · Inactivo` : rol,
+        'rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200');
+      item.append(datos, badge);
+      fragmento.appendChild(item);
+    }
+    elem('org-lista-miembros').replaceChildren(fragmento);
+  }
+
+  function pintarEquipos(equipos: Equipo[]) {
+    if (!equipos.length) return listaVacia('org-lista-equipos', 'Todavía no existen equipos.');
+    const fragmento = document.createDocumentFragment();
+    for (const equipo of equipos) {
+      const item = document.createElement('li');
+      item.className = 'flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700';
+      const datos = document.createElement('div');
+      datos.className = 'min-w-0';
+      datos.append(
+        elemento('p', equipo.nombre, 'break-words text-sm font-semibold'),
+        elemento('p', `${equipo.integrantes} integrantes activos`, 'mt-1 text-xs text-slate-500 dark:text-slate-400')
+      );
+      const activo = Boolean(equipo.activo);
+      const badge = elemento('span', activo ? 'Activo' : 'Archivado',
+        activo
+          ? 'rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+          : 'rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300');
+      item.append(datos, badge);
+      fragmento.appendChild(item);
+    }
+    elem('org-lista-equipos').replaceChildren(fragmento);
+  }
+
+  function pintarTurnos(turnos: Turno[]) {
+    if (!turnos.length) return listaVacia('org-lista-turnos', 'Todavía no se han registrado actividades.');
+    const fragmento = document.createDocumentFragment();
+    for (const turno of turnos) {
+      const item = document.createElement('li');
+      item.className = 'min-w-0 rounded-lg border border-slate-200 p-3 dark:border-slate-700';
+      item.append(
+        elemento('p', turno.titulo, 'break-words text-sm font-semibold'),
+        elemento('p', `${fechaLegible(turno.fecha)} · ${turno.hora_inicio} · ${turno.estado} · ${turno.cupos} cupos`,
+          'mt-1 text-xs text-slate-500 dark:text-slate-400')
+      );
+      fragmento.appendChild(item);
+    }
+    elem('org-lista-turnos').replaceChildren(fragmento);
+  }
+
+  function pintar(datos: Respuesta, actualizarFormulario: boolean) {
+    const org = datos.organizacion;
+    elem('org-nombre').textContent = org.nombre;
+    elem('org-subtitulo').textContent = `${org.codigo} · ${org.tipo} · ${org.ciudad || 'Sin ciudad'}`;
+    elem('org-dato-nombre').textContent = org.nombre;
+    elem('org-dato-codigo').textContent = org.codigo;
+    elem('org-dato-tipo').textContent = org.tipo;
+    elem('org-dato-estado').textContent = org.activo ? 'Activa' : 'Inactiva';
+    elem('org-dato-fecha').textContent = fechaLegible(org.fecha_creacion);
+    const coordinador = datos.coordinador;
+    elem('org-dato-coordinador').textContent = coordinador ? `${coordinador.nombre} ${coordinador.apellido}` : 'Sin coordinador';
+    elem('org-correo-coordinador').textContent = coordinador ? `Contacto del coordinador: ${coordinador.correo}` : '';
+
+    elem('org-total-voluntarios').textContent = String(datos.resumen.voluntarios_activos);
+    elem('org-total-equipos').textContent = String(datos.resumen.equipos_activos);
+    elem('org-equipos-archivados').textContent = `Equipos archivados: ${datos.resumen.equipos_archivados}`;
+    elem('org-total-turnos').textContent = String(datos.resumen.turnos_totales);
+    elem('org-turnos-programados').textContent = String(datos.resumen.turnos_programados);
+
+    if (actualizarFormulario) {
+      input('org-ciudad').value = org.ciudad || '';
+      input('org-correo').value = org.correo_contacto || '';
+      descripcion.value = org.descripcion || '';
+    }
+    pintarMiembros(datos.miembros);
+    pintarEquipos(datos.equipos);
+    pintarTurnos(datos.turnos);
+  }
+
+  async function cargar(actualizarFormulario = true) {
+    if (cargando || guardando) return;
+    cargando = true;
+    botonActualizar.disabled = true;
+    botonActualizar.textContent = 'Actualizando...';
+    try {
+      const respuesta = await fetch(`${API}/resumen`, { credentials: 'include', cache: 'no-store' });
+      if (respuesta.status === 401) {
+        window.location.replace('/login');
+        return;
+      }
+      const datos = await respuesta.json();
+      if (!respuesta.ok) throw new Error(datos.mensaje || `Error HTTP ${respuesta.status}`);
+      pintar(datos as Respuesta, actualizarFormulario);
+    } catch (error) {
+      mensaje(error instanceof Error ? error.message : 'No se pudo consultar la organización.', true);
+    } finally {
+      cargando = false;
+      botonActualizar.disabled = false;
+      botonActualizar.textContent = 'Actualizar';
+    }
+  }
+
+  botonActualizar.addEventListener('click', () => {
+    mensaje('');
+    void cargar();
+  });
+
+  formulario.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (guardando || cargando || !formulario.reportValidity()) return;
+    const datos = {
+      ciudad: input('org-ciudad').value.trim(),
+      correo_contacto: input('org-correo').value.trim(),
+      descripcion: descripcion.value.trim()
+    };
+    guardando = true;
+    botonGuardar.disabled = true;
+    botonGuardar.textContent = 'Guardando...';
+    mensaje('');
+    try {
+      const respuesta = await fetch(`${API}/datos`, {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      });
+      if (respuesta.status === 401) {
+        window.location.replace('/login');
+        return;
+      }
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) throw new Error(resultado.mensaje || `Error HTTP ${respuesta.status}`);
+      mensaje(resultado.mensaje || 'Información actualizada.');
+    } catch (error) {
+      mensaje(error instanceof Error ? error.message : 'No se pudo guardar.', true);
+    } finally {
+      guardando = false;
+      botonGuardar.disabled = false;
+      botonGuardar.textContent = 'Guardar cambios';
+    }
+    await cargar();
+  });
+
+  void cargar();
+</script>

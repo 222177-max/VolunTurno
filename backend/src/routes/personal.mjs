@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
@@ -8,27 +7,22 @@ import { verificarSesion } from './auth.mjs';
 
 const router = Router();
 
-// ==========================================
-// PERMISOS DEL COORDINADOR
-// ==========================================
-
+// Solo los coordinadores autenticados, con contraseña definitiva,
+// pueden consultar o modificar los voluntarios de su organización.
 function soloCoordinador(req, res, next) {
   if (req.usuario?.rol !== 'coordinador') {
     return res.status(403).json({
       mensaje: 'Solo un coordinador puede gestionar voluntarios.'
     });
   }
-
   if (Boolean(req.usuario.requiere_cambio_password)) {
     return res.status(403).json({
       mensaje: 'Primero cambia tu contraseña temporal.'
     });
   }
-
   next();
 }
 
-// Limitar la creación de cuentas por seguridad.
 const limitarRegistros = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 20,
@@ -39,322 +33,281 @@ const limitarRegistros = rateLimit({
   }
 });
 
-// ==========================================
-// VALIDACIONES
-// ==========================================
-
 function nombreValido(valor) {
-  return (
-    typeof valor === 'string' &&
-    valor.trim().length >= 2 &&
-    valor.trim().length <= 100
-  );
+  return typeof valor === 'string' &&
+    valor.trim().length >= 2 && valor.trim().length <= 100;
 }
 
 function correoValido(valor) {
-  return (
-    typeof valor === 'string' &&
+  return typeof valor === 'string' &&
     valor.trim().length <= 150 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim())
-  );
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim());
 }
 
 function telefonoValido(valor) {
-  if (valor === undefined || valor === null || valor === '') {
-    return true;
-  }
-
-  return (
-    typeof valor === 'string' &&
-    valor.trim().length <= 20 &&
-    /^[+()\d\s.-]+$/.test(valor.trim())
-  );
+  if (valor === undefined || valor === null || valor === '') return true;
+  return typeof valor === 'string' &&
+    valor.trim().length <= 20 && /^[+()\d\s.-]+$/.test(valor.trim());
 }
 
-// ==========================================
-// 1. CONSULTAR VOLUNTARIOS
-// GET /api/personal
-// ==========================================
+// No aceptar un id_organizacion enviado por el navegador.
+// Se obtiene siempre de la sesión y se verifica contra las membresías.
+// Si el coordinador gestiona más de una organización activa, denegar
+// hasta incorporar una selección explícita de organización.
+async function obtenerOrganizacionCoordinador(conexion, idUsuario, bloquear = false) {
+  const [organizaciones] = await conexion.execute(
+    `SELECT o.id_organizacion, o.nombre
+       FROM organizaciones o
+       INNER JOIN miembros_organizacion m
+         ON m.id_organizacion = o.id_organizacion
+       WHERE o.id_coordinador = ?
+         AND m.id_usuario = ?
+         AND m.rol_miembro = 'coordinador'
+         AND o.activo = 1
+       LIMIT 2
+       ${bloquear ? 'FOR UPDATE' : ''}`,
+    [idUsuario, idUsuario]
+  );
+  return organizaciones.length === 1 ? organizaciones[0] : null;
+}
 
-router.get(
-  '/',
-  verificarSesion,
-  soloCoordinador,
-  async (req, res) => {
-    try {
-      const [personal] = await db.execute(`
-        SELECT
-          id_usuario,
-          nombre,
-          apellido,
-          correo,
-          rol,
-          telefono,
-          activo,
-          fecha_registro
-        FROM usuarios
-        WHERE rol IN ('voluntario', 'personal')
-          AND activo = 1
-        ORDER BY nombre ASC, apellido ASC
-      `);
+router.use(verificarSesion, soloCoordinador);
 
-      return res.json({
-        estado: 'ok',
-        origen: 'mysql',
-        total: personal.length,
-        personal
+// GET /api/personal - solo voluntarios de la organización propia.
+router.get('/', async (req, res) => {
+  try {
+    const organizacion = await obtenerOrganizacionCoordinador(
+      db, req.usuario.id_usuario
+    );
+    if (!organizacion) {
+      return res.status(403).json({
+        mensaje: 'No tienes una organización activa asignada.'
       });
+    }
 
-    } catch (error) {
-      console.error(
-        'Error al consultar voluntarios:',
-        error.message
-      );
+    const [personal] = await db.execute(
+      `SELECT
+         u.id_usuario,
+         u.nombre,
+         u.apellido,
+         u.correo,
+         u.rol,
+         u.telefono,
+         u.activo,
+         u.fecha_registro
+       FROM usuarios u
+       INNER JOIN miembros_organizacion m
+         ON m.id_usuario = u.id_usuario
+       WHERE m.id_organizacion = ?
+         AND m.rol_miembro = 'voluntario'
+         AND u.rol = 'voluntario'
+         AND u.activo = 1
+       ORDER BY u.nombre ASC, u.apellido ASC`,
+      [organizacion.id_organizacion]
+    );
 
-      return res.status(500).json({
+    res.set('Cache-Control', 'no-store');
+    return res.json({
+      estado: 'ok',
+      origen: 'mysql',
+      organizacion,
+      total: personal.length,
+      personal
+    });
+  } catch (error) {
+    console.error('Error al consultar voluntarios:', error.message);
+    return res.status(500).json({
+      estado: 'error',
+      mensaje: 'No se pudo cargar el personal.'
+    });
+  }
+});
+
+// POST /api/personal - cuenta y membresía se crean juntas.
+router.post('/', limitarRegistros, async (req, res) => {
+  const { nombre, apellido, correo, telefono } = req.body ?? {};
+  if (!nombreValido(nombre) || !nombreValido(apellido) ||
+      !correoValido(correo) || !telefonoValido(telefono)) {
+    return res.status(400).json({
+      mensaje: 'Revisa el nombre, apellido, correo y teléfono.'
+    });
+  }
+
+  const nombreLimpio = nombre.trim();
+  const apellidoLimpio = apellido.trim();
+  const correoLimpio = correo.trim().toLowerCase();
+  const telefonoLimpio = typeof telefono === 'string' && telefono.trim()
+    ? telefono.trim() : null;
+
+  const passwordTemporal = `${randomBytes(18).toString('base64url')}#9aA`;
+  let conexion;
+  let transaccionIniciada = false;
+
+  try {
+    const passwordHash = await bcrypt.hash(passwordTemporal, 12);
+    conexion = await db.getConnection();
+    await conexion.beginTransaction();
+    transaccionIniciada = true;
+
+    const organizacion = await obtenerOrganizacionCoordinador(
+      conexion, req.usuario.id_usuario, true
+    );
+    if (!organizacion) {
+      await conexion.rollback();
+      transaccionIniciada = false;
+      return res.status(403).json({
+        mensaje: 'No tienes una organización activa asignada.'
+      });
+    }
+
+    const [resultado] = await conexion.execute(
+      `INSERT INTO usuarios (
+        nombre, apellido, correo, password_hash,
+        rol, telefono, activo, requiere_cambio_password
+      ) VALUES (?, ?, ?, ?, 'voluntario', ?, 1, 1)`,
+      [nombreLimpio, apellidoLimpio, correoLimpio,
+       passwordHash, telefonoLimpio]
+    );
+
+    await conexion.execute(
+      `INSERT INTO miembros_organizacion (
+        id_organizacion, id_usuario, rol_miembro
+      ) VALUES (?, ?, 'voluntario')`,
+      [organizacion.id_organizacion, resultado.insertId]
+    );
+
+    await conexion.commit();
+    transaccionIniciada = false;
+
+    res.set('Cache-Control', 'no-store');
+    return res.status(201).json({
+      estado: 'ok',
+      mensaje: 'Voluntario registrado correctamente.',
+      organizacion,
+      usuario: {
+        id_usuario: resultado.insertId,
+        nombre: nombreLimpio,
+        apellido: apellidoLimpio,
+        correo: correoLimpio,
+        telefono: telefonoLimpio,
+        rol: 'voluntario',
+        activo: 1,
+        requiere_cambio_password: true
+      },
+      passwordTemporal
+    });
+  } catch (error) {
+    if (transaccionIniciada && conexion) {
+      try { await conexion.rollback(); } catch (rollbackError) {
+        console.error('Error al revertir registro:', rollbackError.message);
+      }
+    }
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
         estado: 'error',
-        mensaje: 'No se pudo cargar el personal.'
+        mensaje: 'Ya existe una cuenta registrada con ese correo.'
       });
     }
+    console.error('Error al registrar voluntario:', error.message);
+    return res.status(500).json({
+      estado: 'error',
+      mensaje: 'No se pudo registrar el voluntario.'
+    });
+  } finally {
+    conexion?.release();
   }
-);
+});
 
-// ==========================================
-// 2. REGISTRAR VOLUNTARIO
-// POST /api/personal
-// ==========================================
+// PUT /api/personal/:id - no permite editar un voluntario ajeno.
+router.put('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+      mensaje: 'El identificador del voluntario no es válido.'
+    });
+  }
 
-router.post(
-  '/',
-  verificarSesion,
-  soloCoordinador,
-  limitarRegistros,
-  async (req, res) => {
-    try {
-      const {
-        nombre,
-        apellido,
-        correo,
-        telefono
-      } = req.body ?? {};
+  const { nombre, apellido, correo, telefono } = req.body ?? {};
+  if (!nombreValido(nombre) || !nombreValido(apellido) ||
+      !correoValido(correo) || !telefonoValido(telefono)) {
+    return res.status(400).json({ mensaje: 'Revisa los datos ingresados.' });
+  }
 
-      // Validar los datos antes de guardarlos.
-      if (
-        !nombreValido(nombre) ||
-        !nombreValido(apellido) ||
-        !correoValido(correo) ||
-        !telefonoValido(telefono)
-      ) {
-        return res.status(400).json({
-          mensaje:
-            'Revisa el nombre, apellido, correo y teléfono.'
-        });
-      }
-
-      const nombreLimpio = nombre.trim();
-      const apellidoLimpio = apellido.trim();
-      const correoLimpio = correo.trim().toLowerCase();
-
-      const telefonoLimpio =
-        typeof telefono === 'string' && telefono.trim()
-          ? telefono.trim()
-          : null;
-
-      // Generar una contraseña temporal aleatoria.
-      // No se almacena en texto plano.
-      const passwordTemporal =
-        `${randomBytes(18).toString('base64url')}#9aA`;
-
-      // Generar el hash con bcrypt.
-      const passwordHash = await bcrypt.hash(
-        passwordTemporal,
-        12
-      );
-
-      // Registrar al usuario en MySQL.
-      // Todos los nuevos integrantes tendrán rol voluntario.
-      const [resultado] = await db.execute(
-        `INSERT INTO usuarios (
-          nombre,
-          apellido,
-          correo,
-          password_hash,
-          rol,
-          telefono,
-          activo,
-          requiere_cambio_password
-        )
-        VALUES (?, ?, ?, ?, 'voluntario', ?, 1, 1)`,
-        [
-          nombreLimpio,
-          apellidoLimpio,
-          correoLimpio,
-          passwordHash,
-          telefonoLimpio
-        ]
-      );
-
-      // Evitar que la respuesta con la contraseña temporal
-      // se almacene en caché.
-      res.set('Cache-Control', 'no-store');
-
-      // La contraseña temporal se devuelve una sola vez,
-      // exclusivamente al coordinador autenticado.
-      return res.status(201).json({
-        estado: 'ok',
-        mensaje: 'Voluntario registrado correctamente.',
-        usuario: {
-          id_usuario: resultado.insertId,
-          nombre: nombreLimpio,
-          apellido: apellidoLimpio,
-          correo: correoLimpio,
-          telefono: telefonoLimpio,
-          rol: 'voluntario',
-          activo: 1,
-          requiere_cambio_password: true
-        },
-        passwordTemporal
-      });
-
-    } catch (error) {
-      // El correo ya existe en la tabla usuarios.
-      if (error.code === 'ER_DUP_ENTRY') {
-        return res.status(409).json({
-          estado: 'error',
-          mensaje:
-            'Ya existe una cuenta registrada con ese correo.'
-        });
-      }
-
-      console.error(
-        'Error al registrar voluntario:',
-        error.message
-      );
-
-      return res.status(500).json({
-        estado: 'error',
-        mensaje: 'No se pudo registrar el voluntario.'
+  try {
+    const organizacion = await obtenerOrganizacionCoordinador(
+      db, req.usuario.id_usuario
+    );
+    if (!organizacion) {
+      return res.status(403).json({
+        mensaje: 'No tienes una organización activa asignada.'
       });
     }
-  }
-);
 
-/**
- * ACTUALIZAR DATOS DE UN VOLUNTARIO
- * PUT /api/personal/:id
- *
- * Solo un coordinador autenticado puede editar.
- */
-router.put(
-  '/:id',
-  verificarSesion,
-  soloCoordinador,
-  async (req, res) => {
-    try {
-      const id = Number(req.params.id);
-
-      // Validar el identificador.
-      if (
-        !Number.isSafeInteger(id) ||
-        id <= 0
-      ) {
-        return res.status(400).json({
-          mensaje: 'El identificador del voluntario no es válido.'
-        });
-      }
-
-      const {
-        nombre,
-        apellido,
-        correo,
-        telefono
-      } = req.body ?? {};
-
-      // Reutilizar las validaciones existentes.
-      if (
-        !nombreValido(nombre) ||
-        !nombreValido(apellido) ||
-        !correoValido(correo) ||
-        !telefonoValido(telefono)
-      ) {
-        return res.status(400).json({
-          mensaje: 'Revisa los datos ingresados.'
-        });
-      }
-
-      // Comprobar que exista un voluntario con ese ID.
-      const [usuarios] = await db.execute(
-        `SELECT id_usuario
-         FROM usuarios
-         WHERE id_usuario = ?
-           AND rol IN ('voluntario', 'personal')
-         LIMIT 1`,
-        [id]
-      );
-
-      if (usuarios.length === 0) {
-        return res.status(404).json({
-          mensaje: 'No se encontró el voluntario.'
-        });
-      }
-
-      const nombreLimpio = nombre.trim();
-      const apellidoLimpio = apellido.trim();
-      const correoLimpio = correo.trim().toLowerCase();
-
-      const telefonoLimpio =
-        typeof telefono === 'string' && telefono.trim()
-          ? telefono.trim()
-          : null;
-
-      // Actualizar únicamente los datos permitidos.
-      await db.execute(
-        `UPDATE usuarios
-         SET nombre = ?,
-             apellido = ?,
-             correo = ?,
-             telefono = ?
-         WHERE id_usuario = ?
-           AND rol IN ('voluntario', 'personal')`,
-        [
-          nombreLimpio,
-          apellidoLimpio,
-          correoLimpio,
-          telefonoLimpio,
-          id
-        ]
-      );
-
-      return res.json({
-        estado: 'ok',
-        mensaje: 'Voluntario actualizado correctamente.',
-        usuario: {
-          id_usuario: id,
-          nombre: nombreLimpio,
-          apellido: apellidoLimpio,
-          correo: correoLimpio,
-          telefono: telefonoLimpio
-        }
-      });
-
-    } catch (error) {
-      if (error.code === 'ER_DUP_ENTRY') {
-        return res.status(409).json({
-          mensaje: 'El correo electrónico ya está registrado.'
-        });
-      }
-
-      console.error(
-        'Error al actualizar voluntario:',
-        error.message
-      );
-
-      return res.status(500).json({
-        mensaje: 'No se pudo actualizar el voluntario.'
+    const [usuarios] = await db.execute(
+      `SELECT u.id_usuario
+       FROM usuarios u
+       INNER JOIN miembros_organizacion m
+         ON m.id_usuario = u.id_usuario
+       WHERE u.id_usuario = ?
+         AND u.rol = 'voluntario'
+         AND u.activo = 1
+         AND m.id_organizacion = ?
+         AND m.rol_miembro = 'voluntario'
+       LIMIT 1`,
+      [id, organizacion.id_organizacion]
+    );
+    if (usuarios.length === 0) {
+      return res.status(404).json({
+        mensaje: 'No se encontró el voluntario en tu organización.'
       });
     }
-  }
-);
 
+    const nombreLimpio = nombre.trim();
+    const apellidoLimpio = apellido.trim();
+    const correoLimpio = correo.trim().toLowerCase();
+    const telefonoLimpio = typeof telefono === 'string' && telefono.trim()
+      ? telefono.trim() : null;
+
+    // Repetimos la condición de membresía en el UPDATE para impedir
+    // editar una cuenta si su pertenencia cambió entre las dos consultas.
+    await db.execute(
+      `UPDATE usuarios u
+       SET u.nombre = ?, u.apellido = ?, u.correo = ?, u.telefono = ?
+       WHERE u.id_usuario = ?
+         AND u.rol = 'voluntario'
+         AND u.activo = 1
+         AND EXISTS (
+           SELECT 1 FROM miembros_organizacion m
+           WHERE m.id_usuario = u.id_usuario
+             AND m.id_organizacion = ?
+             AND m.rol_miembro = 'voluntario'
+         )`,
+      [nombreLimpio, apellidoLimpio, correoLimpio,
+       telefonoLimpio, id, organizacion.id_organizacion]
+    );
+
+    return res.json({
+      estado: 'ok',
+      mensaje: 'Voluntario actualizado correctamente.',
+      usuario: {
+        id_usuario: id,
+        nombre: nombreLimpio,
+        apellido: apellidoLimpio,
+        correo: correoLimpio,
+        telefono: telefonoLimpio
+      }
+    });
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
+        mensaje: 'El correo electrónico ya está registrado.'
+      });
+    }
+    console.error('Error al actualizar voluntario:', error.message);
+    return res.status(500).json({
+      mensaje: 'No se pudo actualizar el voluntario.'
+    });
+  }
+});
 
 export default router;
