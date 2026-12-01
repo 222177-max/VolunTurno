@@ -29,10 +29,10 @@ import PortalShell from '../components/PortalShell.astro';
         if(!n.leida){const b=document.createElement('button');b.className='mt-3 min-h-11 rounded-lg border border-emerald-700 px-3 text-sm text-emerald-700 dark:text-emerald-300';
           b.textContent=t('vol.markRead');b.addEventListener('click',async()=>{
             try{await portalApi(`/api/voluntario/notificaciones/${n.id_notificacion}/leida`,{method:'PATCH'});await cargar();}
-            catch(err){ponerMensaje(mensaje,err instanceof Error?err.message:t('vol.connectionError'),true);}});li.append(b);}
+            catch(err){console.warn(err);ponerMensaje(mensaje,t('vol.micro23.noticeError'),true);}});li.append(b);}
         lista.append(li);
       }
-    }catch(err){lista.textContent=err instanceof Error?err.message:t('vol.connectionError');}
+    }catch(err){console.warn(err);lista.textContent=t('vol.connectionError');}
   }
   document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
   document.addEventListener('volunturno:idioma',()=>void cargar());

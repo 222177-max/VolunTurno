@@ -1,0 +1,16 @@
+/* Actividad 23: reutiliza la Motion Spec y no mueve los controles. */
+.vt-emotional-portal .vt23-counter { background: transparent; color: inherit; transition: background-color var(--vt21-selection-time) var(--vt22-state), border-color var(--vt21-selection-time) var(--vt22-state); }
+.vt-emotional-portal .vt23-counter[data-selected="true"] { background: var(--vt21-selection); border-color: var(--vt21-selection-border); }
+.vt-emotional-portal [data-dia] input[type=time] { transition: border-color var(--vt21-error-time) var(--vt22-state), box-shadow var(--vt21-error-time) var(--vt22-state); }
+.vt-emotional-portal [data-dia] input[aria-invalid="true"] { border-color: #b91c1c; box-shadow: 0 0 0 1px #b91c1c; }
+.vt-emotional-portal .vt23-field-message[data-kind="error"] { color: #991b1b; }
+.vt-emotional-portal .vt23-field-message[data-kind="success"] { color: #065f46; }
+html.dark .vt-emotional-portal [data-dia] input[aria-invalid="true"] { border-color: #fca5a5; box-shadow: 0 0 0 1px #fca5a5; }
+html.dark .vt-emotional-portal .vt23-field-message[data-kind="error"] { color: #fecaca; }
+html.dark .vt-emotional-portal .vt23-field-message[data-kind="success"] { color: #a7f3d0; }
+html.vt-alto-contraste body .vt-emotional-portal .vt23-counter { background: #fff !important; color: #111 !important; border-color: #111 !important; }
+html.vt-alto-contraste body .vt-emotional-portal .vt23-counter[data-selected="true"] { outline: 3px double #111; outline-offset: -3px; }
+html.vt-alto-contraste body .vt-emotional-portal [data-dia] input[aria-invalid="true"] { outline: 3px double #111 !important; outline-offset: 1px; }
+html.vt-alto-contraste body .vt-emotional-portal .vt23-field-message { color: #111 !important; }
+html.vt-alto-contraste .vt-emotional-portal * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .vt-emotional-portal * { transition: none !important; animation: none !important; } }

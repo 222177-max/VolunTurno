@@ -7,11 +7,13 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
 <Layout><PortalShell pagina="disponibilidad" titulo="Mi disponibilidad" descripcion="Configura tus horarios habituales para evitar turnos incompatibles.">
   <section class="max-w-4xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <h2 class="mb-4 font-semibold" data-i18n="vol.weeklyHours">Horarios habituales</h2>
+    <p id="vt23-contador" role="status" aria-live="polite" aria-atomic="true" class="vt23-counter mb-4 rounded-lg border border-slate-300 p-3 text-sm font-semibold"></p>
     <form id="form-disponibilidad" class="space-y-3">
       {dias.map(([nombre,clave],i)=><fieldset class="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr] dark:border-slate-700" data-dia={i+1}>
         <label class="flex min-h-11 items-center gap-2 text-sm font-medium"><input type="checkbox" class="dia-habilitado size-4 accent-emerald-700"/><span data-i18n={`vol.days.${clave}`}>{nombre}</span></label>
         <label class="text-xs text-slate-600 dark:text-slate-300"><span data-i18n="vol.from">Desde</span><input type="time" disabled value="08:00" class="dia-desde mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/></label>
         <label class="text-xs text-slate-600 dark:text-slate-300"><span data-i18n="vol.to">Hasta</span><input type="time" disabled value="12:00" class="dia-hasta mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/></label>
+        <p id={`vt23-error-${i+1}`} data-vt23-field-message hidden class="vt23-field-message text-sm font-medium sm:col-span-3"></p>
       </fieldset>)}
       <p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100" data-i18n="vol.availabilityWarning">Modificar la disponibilidad no cancela turnos confirmados.</p>
       <p id="disponibilidad-msg" role="status" aria-live="polite"></p>
@@ -48,7 +50,50 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
     const activo=campo.querySelector<HTMLInputElement>('.dia-habilitado')!.checked;
     campo.querySelectorAll<HTMLInputElement>('input[type="time"]').forEach(i=>i.disabled=!activo);
   }
-  campos.forEach(c=>c.querySelector('.dia-habilitado')?.addEventListener('change',()=>activar(c)));
+  // Actividad 23: contador inmediato y validación localizada, sin alterar el guardado.
+  const contador=document.getElementById('vt23-contador')!;
+  let revisarErrores=false;
+  function actualizarContador(){
+    const n=campos.filter(c=>c.querySelector<HTMLInputElement>('.dia-habilitado')!.checked).length;
+    contador.textContent=t('vol.micro23.count').replace('{n}',String(n));
+    contador.dataset.selected=String(n>0);
+  }
+  function validarCampo(c:HTMLFieldSetElement):HTMLInputElement|null {
+    const activo=c.querySelector<HTMLInputElement>('.dia-habilitado')!.checked;
+    const desde=c.querySelector<HTMLInputElement>('.dia-desde')!;
+    const hasta=c.querySelector<HTMLInputElement>('.dia-hasta')!;
+    const aviso=c.querySelector<HTMLElement>('[data-vt23-field-message]')!;
+    const previo=c.dataset.vt23Invalid==='true';
+    let campo:HTMLInputElement|null=null, clave='';
+    if(activo){
+      if(!desde.value){campo=desde;clave='vol.micro23.missingStart';}
+      else if(!hasta.value){campo=hasta;clave='vol.micro23.missingEnd';}
+      else if(hasta.value<=desde.value){campo=hasta;clave='vol.invalidHours';}
+    }
+    for(const i of [desde,hasta]){
+      if(i===campo){i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby',aviso.id);}
+      else{i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby');}
+    }
+    c.dataset.vt23Invalid=String(Boolean(campo));
+    if(campo){aviso.hidden=false;aviso.dataset.kind='error';aviso.dataset.i18n=clave;aviso.textContent=t(clave);}
+    else if(activo&&(previo||aviso.dataset.kind==='success')){aviso.hidden=false;aviso.dataset.kind='success';aviso.dataset.i18n='vol.micro23.corrected';aviso.textContent=t('vol.micro23.corrected');}
+    else{aviso.hidden=true;aviso.textContent='';delete aviso.dataset.kind;delete aviso.dataset.i18n;}
+    return campo;
+  }
+  function validarTodo(){return campos.map(validarCampo).filter((i):i is HTMLInputElement=>i!==null);}
+  function actualizarValidacion(){
+    if(!revisarErrores)return;
+    const errores=validarTodo();
+    if(msg?.dataset.i18n==='vol.micro23.reviewErrors'&&!errores.length){
+      mensajeEmocional(msg,'vol.micro23.allValid');
+    }else if(msg?.dataset.i18n==='vol.micro23.allValid'&&errores.length){mensajeEmocional(msg,'vol.micro23.reviewErrors','error');}
+  }
+  campos.forEach(c=>{
+    c.querySelector('.dia-habilitado')?.addEventListener('change',()=>{activar(c);actualizarContador();actualizarValidacion();});
+    c.querySelectorAll('input[type="time"]').forEach(i=>i.addEventListener('input',actualizarValidacion));
+  });
+  actualizarContador();
+  document.addEventListener('volunturno:idioma',()=>{actualizarContador();actualizarValidacion();});
   function leer():Horario[]{return campos.filter(c=>c.querySelector<HTMLInputElement>('.dia-habilitado')!.checked).map(c=>({
     dia_semana:Number(c.dataset.dia),
     hora_inicio:c.querySelector<HTMLInputElement>('.dia-desde')!.value,
@@ -63,23 +108,27 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
         if(h){c.querySelector<HTMLInputElement>('.dia-desde')!.value=h.hora_inicio;c.querySelector<HTMLInputElement>('.dia-hasta')!.value=h.hora_fin;}
         activar(c);
       }
+      actualizarContador();
       variosIntervalos=r.horarios.some(h=>r.horarios.filter(o=>o.dia_semana===h.dia_semana).length>1);
       const guardar=form.querySelector<HTMLButtonElement>('button[type="submit"]');
       cargado=true;
       if(guardar)guardar.disabled=variosIntervalos;
       if(variosIntervalos){
-        ponerMensaje(msg,t('vol.multipleRanges'),true);
+        mensajeEmocional(msg,'vol.multipleRanges','error');
       }
-    }catch(e){ponerMensaje(msg,e instanceof Error?e.message:t('vol.connectionError'),true);}
+    }catch(e){console.warn(e);mensajeEmocional(msg,'vol.connectionError','error');}
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();if(!cargado||variosIntervalos||guardando)return;pendiente=leer();
     if(msg){msg.textContent='';delete msg.dataset.i18n;delete msg.dataset.vt21Feedback;msg.className='';}
-    if(pendiente.some(h=>!h.hora_inicio||!h.hora_fin||h.hora_fin<=h.hora_inicio)){
-      ponerMensaje(msg,t('vol.invalidHours'),true);return;
+    revisarErrores=true;
+    const errores=validarTodo();
+    if(errores.length){
+      mensajeEmocional(msg,'vol.micro23.reviewErrors','error');
+      errores[0].focus();return;
     }
     const lista=document.getElementById('resumen-dias')!;lista.replaceChildren();
-    if(!pendiente.length){const li=document.createElement('li');li.textContent=t('vol.emptyAvailability');lista.append(li);}
+    if(!pendiente.length){const li=document.createElement('li');li.textContent=t('vol.micro23.emptyReview');lista.append(li);}
     for(const h of pendiente){const li=document.createElement('li');li.textContent=`${t(nombres[h.dia_semana])}: ${h.hora_inicio}–${h.hora_fin}`;lista.append(li);}
     if(progreso){progreso.textContent='';delete progreso.dataset.i18n;delete progreso.dataset.vt21Feedback;progreso.className='';}
     delete dialogo.dataset.vt22Handoff;

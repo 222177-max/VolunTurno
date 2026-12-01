@@ -48,7 +48,7 @@ import PortalShell from '../components/PortalShell.astro';
       }
       if(!data.disponibilidad.length)horarios.append(texto('li','',t('vol.emptyAvailability')));
       for(const h of data.disponibilidad)horarios.append(texto('li','',`${t(dias[h.dia_semana])} · ${h.hora_inicio}–${h.hora_fin}`));
-    }catch(error){lista.replaceChildren(texto('p','text-sm text-red-700 dark:text-red-300',error instanceof Error?error.message:t('vol.connectionError')));}
+    }catch(error){console.warn(error);lista.replaceChildren(texto('p','text-sm text-red-700 dark:text-red-300',t('vol.connectionError')));}
   }
   document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
   document.addEventListener('volunturno:idioma',()=>void cargar());
