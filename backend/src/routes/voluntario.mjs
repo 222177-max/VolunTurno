@@ -108,7 +108,7 @@ router.get('/disponibilidad',async(req,res)=>{
 
 router.put('/disponibilidad',async(req,res)=>{
   const horarios=req.body?.horarios;
-  if(!Array.isArray(horarios)||horarios.length>21||horarios.some(h=>!Number.isInteger(h.dia_semana)
+  if(!Array.isArray(horarios)||horarios.length>21||horarios.some(h=>!h||!Number.isInteger(h.dia_semana)
     ||h.dia_semana<1||h.dia_semana>7||!hora(h.hora_inicio)||!hora(h.hora_fin)||h.hora_fin<=h.hora_inicio)){
     return res.status(400).json({mensaje:'Los días y horarios son inválidos.'});
   }
@@ -116,17 +116,24 @@ router.put('/disponibilidad',async(req,res)=>{
     const dia=horarios.filter(h=>h.dia_semana===d).sort((a,b)=>a.hora_inicio.localeCompare(b.hora_inicio));
     if(dia.some((h,i)=>i&&h.hora_inicio<dia[i-1].hora_fin))return res.status(400).json({mensaje:'Hay horarios superpuestos.'});
   }
-  const conn=await db.getConnection();
+  const inicio=Date.now();let conn, fase='pool', transaccion=false, descartar=false;
+  const trace=(estado)=>{if(process.env.VT25_TRACE==='1')console.info('[VT25] PUT disponibilidad',estado,'fase='+fase,'ms='+(Date.now()-inicio));};
   try{
-    await conn.beginTransaction();
+    trace('inicio');conn=await db.getConnection();trace('conexion');
+    fase='transaccion';await conn.beginTransaction();transaccion=true;
     // Bloquear registro del usuario para serializar ediciones concurrentes.
     await conn.execute('SELECT id_usuario FROM usuarios WHERE id_usuario=? FOR UPDATE',[uid(req)]);
     await conn.execute('DELETE FROM disponibilidades WHERE id_usuario=?',[uid(req)]);
     for(const h of horarios)await conn.execute('INSERT INTO disponibilidades (id_usuario,dia_semana,hora_inicio,hora_fin) VALUES (?,?,?,?)',
       [uid(req),h.dia_semana,h.hora_inicio,h.hora_fin]);
-    await conn.commit();res.json({mensaje:'Disponibilidad guardada. Los turnos confirmados permanecen vigentes.'});
-  }catch(e){await conn.rollback();console.error('Disponibilidad PUT:',e.message);res.status(500).json({mensaje:'No se pudo guardar.'});}
-  finally{conn.release();}
+    fase='commit';await conn.commit();transaccion=false;trace('confirmado');
+    res.json({guardado:true,mensaje:'Disponibilidad guardada. Los turnos confirmados permanecen vigentes.'});
+  }catch(e){
+    if(conn&&fase==='transaccion'&&!transaccion)descartar=true;
+    if(conn&&transaccion){try{await conn.rollback();}catch(rollbackError){descartar=true;console.error('Disponibilidad rollback:',rollbackError.message);}}
+    trace('error');console.error('Disponibilidad PUT:',e.message);
+    if(!res.headersSent)res.status(500).json({guardado:false,mensaje:'No se pudo confirmar el guardado.'});
+  }finally{if(conn){if(descartar)conn.destroy();else conn.release();}}
 });
 
 router.get('/notificaciones',async(req,res)=>{

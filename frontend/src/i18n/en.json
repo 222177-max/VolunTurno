@@ -451,6 +451,22 @@
       "saveUnknown": "Saving could not be confirmed. The form is retained. Check server state before retrying.",
       "shiftMissing": "Shift not found",
       "shiftUnavailable": "We could not load the shift"
+    },
+    "sync25": {
+      "waitAuth": "Checking your session before loading your schedule…",
+      "retryLoad": "Retry loading",
+      "loading": "Loading your availability…",
+      "loadingSlow": "The request is still pending. Your schedule will be enabled when the service responds.",
+      "loadFailed": "We could not load your schedule. Check your connection and retry.",
+      "savingButton": "Saving…",
+      "saving": "We are saving your schedule. You do not need to repeat the action.",
+      "savingSlow": "We have not received a response yet. Please wait; do not close this window.",
+      "unknown": "Saving could not be confirmed. Check the schedule on the server before sending again.",
+      "verify": "Check saved schedule on server",
+      "verifying": "Checking the saved schedule…",
+      "verified": "The schedule on the server matches your changes.",
+      "different": "The saved schedule differs. Your draft is kept. Close this review and check your changes before deciding to save again.",
+      "verifyFailed": "We could not check the schedule. Check your connection and try again."
     }
   },
   "staff": {

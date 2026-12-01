@@ -451,6 +451,22 @@
       "saveUnknown": "No pudimos confirmar el guardado. Conservamos el formulario. Revisa el estado en el servidor antes de repetir la acción.",
       "shiftMissing": "Turno no encontrado",
       "shiftUnavailable": "No pudimos cargar el turno"
+    },
+    "sync25": {
+      "waitAuth": "Verificando tu sesión antes de cargar los horarios…",
+      "retryLoad": "Reintentar carga",
+      "loading": "Estamos cargando tu disponibilidad…",
+      "loadingSlow": "La consulta sigue en curso. Los horarios se habilitarán cuando responda el servicio.",
+      "loadFailed": "No pudimos cargar tus horarios. Revisa la conexión y reintenta la carga.",
+      "savingButton": "Guardando…",
+      "saving": "Estamos guardando tus horarios. No necesitas repetir la acción.",
+      "savingSlow": "Aún no recibimos la respuesta del servicio. Espera; no cierres esta ventana.",
+      "unknown": "No pudimos confirmar el guardado. Comprueba los horarios registrados en el servidor antes de volver a enviar.",
+      "verify": "Comprobar horarios en el servidor",
+      "verifying": "Consultando los horarios registrados…",
+      "verified": "Los horarios registrados en el servidor coinciden con tus cambios.",
+      "different": "Los horarios consultados son diferentes. Tu borrador se conserva. Cierra esta revisión y revisa los cambios antes de decidir si vuelves a guardar.",
+      "verifyFailed": "No pudimos consultar los horarios. Revisa la conexión y vuelve a comprobarlos."
     }
   },
   "staff": {
