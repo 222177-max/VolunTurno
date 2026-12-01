@@ -82,6 +82,7 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
     if(!pendiente.length){const li=document.createElement('li');li.textContent=t('vol.emptyAvailability');lista.append(li);}
     for(const h of pendiente){const li=document.createElement('li');li.textContent=`${t(nombres[h.dia_semana])}: ${h.hora_inicio}–${h.hora_fin}`;lista.append(li);}
     if(progreso){progreso.textContent='';delete progreso.dataset.i18n;delete progreso.dataset.vt21Feedback;progreso.className='';}
+    delete dialogo.dataset.vt22Handoff;
     dialogo.showModal();
   });
   document.getElementById('cancelar-disp')?.addEventListener('click',()=>dialogo.close());
@@ -92,7 +93,9 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
     mensajeEmocional(progreso,'vol.emotional.saving','progreso');
     try{
       await portalApi('/api/voluntario/disponibilidad',{method:'PUT',body:JSON.stringify({horarios:pendiente})});
-      mensajeEmocional(msg,'vol.emotional.saved');dialogo.close();
+      mensajeEmocional(msg,'vol.emotional.saved');
+      // Cierre inmediato al transferir el foco a SAM, sin superponer modales.
+      dialogo.dataset.vt22Handoff='true';dialogo.close();
       document.dispatchEvent(new CustomEvent('volunturno:sam-completado',{detail:{flujo:'B'}}));
     }catch(e){errorEmocional(progreso,e);}
     finally{guardando=false;btn.disabled=false;cancelar.disabled=false;}

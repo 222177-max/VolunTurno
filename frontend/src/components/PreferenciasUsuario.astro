@@ -143,8 +143,12 @@
   aplicarPaleta(document.documentElement.dataset.vtPaleta || 'normal');
   seleccionarPaleta?.addEventListener('change', () => aplicarPaleta(seleccionarPaleta.value));
 
+  // Actividad 22: sólo el portal voluntario anima el menú de preferencias.
+  const motionPortal = Boolean(panel?.closest('.vt-emotional-portal'));
+  if (motionPortal && panel) panel.inert = panel.hidden;
   function abrirMenu(visible: boolean) {
     if (!panel || !abrir) return;
+    if (motionPortal) panel.inert = !visible;
     panel.hidden = !visible;
     abrir.setAttribute('aria-expanded', String(visible));
     if (visible) botonTema?.focus({ preventScroll: true });

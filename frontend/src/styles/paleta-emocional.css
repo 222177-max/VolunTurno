@@ -79,10 +79,7 @@ html.dark[data-vt-paleta] .vt-emotional-portal {
   transition: background-color var(--vt21-state-time) var(--vt21-ease),
               border-color var(--vt21-state-time) var(--vt21-ease);
 }
-/* Diálogos: entrada breve; cierre nativo inmediato para preservar foco y Escape. */
-.vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open] {
-  animation: vt21-enter var(--vt21-dialog-time) var(--vt21-ease) both;
-}
+/* Actividad 22: los diálogos se especifican en motion-spec.css. */
 @keyframes vt21-enter { from { transform: translateY(5px); } to { transform: translateY(0); } }
 /* Mensajes: texto visible desde el primer instante, sin retrasar la acción. */
 .vt-emotional-portal [data-vt21-feedback="success"]:not(:empty),

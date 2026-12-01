@@ -1,0 +1,97 @@
+/* ACTIVIDAD 22 — Motion Spec. Solo portal voluntario. */
+.vt-emotional-portal {
+  --vt22-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --vt22-exit: cubic-bezier(0.4, 0, 1, 1);
+  --vt22-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --vt22-dialog-in: 200ms;
+  --vt22-dialog-out: 150ms;
+  --vt22-menu-in: 180ms;
+  --vt22-menu-out: 120ms;
+  --vt21-ease: var(--vt22-state);
+}
+/* El feedback de éxito conserva texto visible desde el primer instante. */
+.vt-emotional-portal [data-vt21-feedback="success"]:not(:empty),
+.vt-emotional-portal #detalle-reconocimiento[data-vt21-reveal]:not([hidden]) {
+  animation-timing-function: var(--vt22-enter);
+}
+/* Fallback: entrada breve; cierre nativo inmediato en navegadores antiguos. */
+@keyframes vt22-dialog-enter { from { opacity: .75; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes vt22-menu-enter { from { opacity: .75; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open] {
+  animation: vt22-dialog-enter var(--vt22-dialog-in) var(--vt22-enter) both;
+}
+.vt-emotional-portal #preferencias-panel:not([hidden]) {
+  animation: vt22-menu-enter var(--vt22-menu-in) var(--vt22-enter) both;
+}
+/* Transiciones discretas nativas: el diálogo cambia su estado y foco sin temporizadores JS. */
+@supports (transition-behavior: allow-discrete) and (overlay: auto) {
+  .vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog]) {
+    opacity: 0;
+    transform: translateY(5px);
+    pointer-events: none;
+    transition: opacity var(--vt22-dialog-out) var(--vt22-exit),
+                transform var(--vt22-dialog-out) var(--vt22-exit),
+                display var(--vt22-dialog-out) allow-discrete,
+                overlay var(--vt22-dialog-out) allow-discrete;
+  }
+  .vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open] {
+    animation: none;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity var(--vt22-dialog-in) var(--vt22-enter),
+                transform var(--vt22-dialog-in) var(--vt22-enter),
+                display var(--vt22-dialog-in) allow-discrete,
+                overlay var(--vt22-dialog-in) allow-discrete;
+  }
+  @starting-style {
+    .vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open] {
+      opacity: .75; transform: translateY(5px);
+    }
+  }
+  .vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])::backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--vt22-dialog-out) var(--vt22-exit), display var(--vt22-dialog-out) allow-discrete, overlay var(--vt22-dialog-out) allow-discrete;
+  }
+  .vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open]::backdrop {
+    opacity: 1; pointer-events: auto;
+    transition: opacity var(--vt22-dialog-in) var(--vt22-enter), display var(--vt22-dialog-in) allow-discrete, overlay var(--vt22-dialog-in) allow-discrete;
+  }
+  @starting-style {
+    .vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open]::backdrop { opacity: 0; }
+  }
+  /* Guardar disponibilidad puede abrir SAM en el mismo ciclo: sin dos fondos superpuestos. */
+  .vt-emotional-portal #revisar-disponibilidad[data-vt22-handoff]:not([open]),
+  .vt-emotional-portal #revisar-disponibilidad[data-vt22-handoff]:not([open])::backdrop { transition: none; }
+  .vt-emotional-portal #preferencias-panel {
+    opacity: 0; transform: translateY(-6px); pointer-events: none;
+    transition: opacity var(--vt22-menu-out) var(--vt22-exit), transform var(--vt22-menu-out) var(--vt22-exit), display var(--vt22-menu-out) allow-discrete;
+  }
+  .vt-emotional-portal #preferencias-panel:not([hidden]) {
+    animation: none; opacity: 1; transform: translateY(0); pointer-events: auto;
+    transition: opacity var(--vt22-menu-in) var(--vt22-enter), transform var(--vt22-menu-in) var(--vt22-enter), display var(--vt22-menu-in) allow-discrete;
+  }
+  @starting-style { .vt-emotional-portal #preferencias-panel:not([hidden]) { opacity: .75; transform: translateY(-6px); } }
+}
+/* Alto contraste tiene prioridad sobre tema oscuro y paletas alternativas.
+   Se conserva la casilla/radio, y un contorno doble sin cambiar el box model. */
+html.vt-alto-contraste .vt-emotional-portal { --vt21-selection: #fff; --vt21-selection-border: #111; --vt21-focus: #111; }
+html.vt-alto-contraste body .vt-emotional-portal [data-dia],
+html.vt-alto-contraste body .vt-emotional-portal [data-sam-form] label:has(input[type=radio]) {
+  background-color: #fff !important; color: #111 !important; border-color: #111 !important;
+}
+html.vt-alto-contraste body .vt-emotional-portal [data-dia]:has(.dia-habilitado:checked),
+html.vt-alto-contraste body .vt-emotional-portal [data-sam-form] label:has(input[type=radio]:checked) {
+  background-color: #fff !important; color: #111 !important; border-color: #111 !important;
+  outline: 3px double #111 !important; outline-offset: -3px; box-shadow: none !important;
+}
+html.vt-alto-contraste body .vt-emotional-portal :is([data-dia], [data-sam-form]) :is(input[type=checkbox],input[type=radio]) { accent-color: #111 !important; }
+html.vt-alto-contraste .vt-emotional-portal *,
+html.vt-alto-contraste .vt-emotional-portal *::before,
+html.vt-alto-contraste .vt-emotional-portal *::after,
+html.vt-alto-contraste .vt-emotional-portal dialog::backdrop { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .vt-emotional-portal *, .vt-emotional-portal *::before, .vt-emotional-portal *::after,
+  .vt-emotional-portal dialog::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
