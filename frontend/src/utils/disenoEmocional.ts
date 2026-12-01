@@ -9,12 +9,13 @@ export function estadoVisual(estado: string) {
     cancelado: ['—','bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-slate-200']
   };
   const [icono, color] = estilos[estado] || ['•','bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-200'];
-  return { clase: 'inline-flex w-fit items-center gap-2 rounded-md border border-transparent px-3 py-1 text-sm font-semibold '+color, texto: icono+' '+t('vol.status.'+estado) };
+  return { clase: 'vt21-status inline-flex w-fit items-center gap-2 rounded-md border border-transparent px-3 py-1 text-sm font-semibold '+color, texto: icono+' '+t('vol.status.'+estado) };
 }
 export function mensajeEmocional(el: HTMLElement | null, clave: string, tipo: 'progreso'|'exito'|'error' = 'exito') {
   if (!el) return;
   ponerMensaje(el,t(clave),tipo==='error');
   el.dataset.i18n=clave;
+  el.dataset.vt21Feedback=tipo==='progreso'?'pending':tipo==='error'?'error':'success';
   if(tipo==='progreso') el.className='mt-3 rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100';
 }
 export function errorEmocional(el: HTMLElement | null, error: unknown) {

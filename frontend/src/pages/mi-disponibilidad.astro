@@ -74,14 +74,14 @@ const dias=[['Lunes','mon'],['Martes','tue'],['Miércoles','wed'],['Jueves','thu
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();if(!cargado||variosIntervalos||guardando)return;pendiente=leer();
-    if(msg){msg.textContent='';delete msg.dataset.i18n;msg.className='';}
+    if(msg){msg.textContent='';delete msg.dataset.i18n;delete msg.dataset.vt21Feedback;msg.className='';}
     if(pendiente.some(h=>!h.hora_inicio||!h.hora_fin||h.hora_fin<=h.hora_inicio)){
       ponerMensaje(msg,t('vol.invalidHours'),true);return;
     }
     const lista=document.getElementById('resumen-dias')!;lista.replaceChildren();
     if(!pendiente.length){const li=document.createElement('li');li.textContent=t('vol.emptyAvailability');lista.append(li);}
     for(const h of pendiente){const li=document.createElement('li');li.textContent=`${t(nombres[h.dia_semana])}: ${h.hora_inicio}–${h.hora_fin}`;lista.append(li);}
-    if(progreso){progreso.textContent='';delete progreso.dataset.i18n;progreso.className='';}
+    if(progreso){progreso.textContent='';delete progreso.dataset.i18n;delete progreso.dataset.vt21Feedback;progreso.className='';}
     dialogo.showModal();
   });
   document.getElementById('cancelar-disp')?.addEventListener('click',()=>dialogo.close());

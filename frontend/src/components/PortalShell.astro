@@ -1,5 +1,6 @@
 ---
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
+import '../styles/paleta-emocional.css';
 interface Props {titulo:string; descripcion?:string; pagina:string}
 const {titulo,descripcion='',pagina}=Astro.props;
 const iconos: Record<string,string> = {
@@ -15,9 +16,9 @@ const menu=[
   {id:'notificaciones',ruta:'/mis-notificaciones',clave:'vol.notifications',texto:'Notificaciones',icono:'♧'}
 ];
 ---
-<div class="min-h-dvh bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+<div class="vt-emotional-portal min-h-dvh bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
   <div class="mx-auto flex min-h-dvh max-w-[1600px] items-start gap-4 p-3 md:p-4">
-    <aside class="vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl bg-[#103D32] p-4 text-white shadow-sm md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start" aria-label="Navegación de voluntarios">
+    <aside class="vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl vt21-institution bg-[#103D32] p-4 text-white shadow-sm md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start" aria-label="Navegación de voluntarios">
       <a href="/portal" class="mb-1 text-base font-bold">🌱 VolunTurno</a>
       <p id="portal-org-lateral" class="mb-7 text-xs text-emerald-100" data-i18n="vol.volunteer">Voluntariado</p>
       <nav aria-label="Secciones del voluntario" class="min-h-0 flex-1 overflow-y-auto">

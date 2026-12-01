@@ -9,10 +9,10 @@ import PortalShell from '../components/PortalShell.astro';
         <h2 id="mis-turnos-h" class="mb-4 text-lg font-semibold" data-i18n="vol.myShifts">Mis turnos</h2>
         <div id="portal-lista-turnos" aria-live="polite"><p data-i18n="vol.loading">Cargando turnos...</p></div>
       </section>
-      <section class="h-fit rounded-xl border border-slate-200 bg-[#f1f8f5] p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="disp-h">
+      <section class="h-fit rounded-xl border border-slate-200 vt21-surface bg-[#f1f8f5] p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="disp-h">
         <h2 id="disp-h" class="mb-4 font-semibold" data-i18n="vol.availability">Mi disponibilidad</h2>
         <ul id="portal-horarios" class="space-y-2 text-sm text-slate-600 dark:text-slate-300"></ul>
-        <a href="/mi-disponibilidad" class="mt-4 block min-h-11 rounded-lg border border-emerald-200 bg-[#e7f6ee] px-4 py-3 text-center text-sm font-medium text-emerald-800 focus-visible:outline-2 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100" data-i18n="vol.editAvailability">Editar disponibilidad</a>
+        <a href="/mi-disponibilidad" class="mt-4 block min-h-11 rounded-lg border border-emerald-200 vt21-soft bg-[#e7f6ee] px-4 py-3 text-center text-sm font-medium text-emerald-800 focus-visible:outline-2 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100" data-i18n="vol.editAvailability">Editar disponibilidad</a>
       </section>
     </div>
   </PortalShell>
@@ -43,7 +43,7 @@ import PortalShell from '../components/PortalShell.astro';
           texto('p','text-sm text-slate-600 dark:text-slate-300',`${t('vol.place')}: ${turno.ubicacion||'—'}`),
           texto('p','text-sm text-slate-600 dark:text-slate-300',`${t('vol.responsible')}: ${turno.responsable}`));
         const enlace=document.createElement('a');enlace.href=`/detalle-mi-turno?id=${encodeURIComponent(turno.id_turno)}`;
-        enlace.className='mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#047857] px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2';
+        enlace.className='mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-lg vt21-primary bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2';
         enlace.textContent=t('vol.viewDetail');card.append(enlace);lista.append(card);
       }
       if(!data.disponibilidad.length)horarios.append(texto('li','',t('vol.emptyAvailability')));

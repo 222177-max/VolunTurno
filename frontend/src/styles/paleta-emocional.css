@@ -1,0 +1,113 @@
+/* ACTIVIDAD 21 — Confianza, claridad y calma.
+   Alcance: PortalShell. Los estados, textos, datos y preferencias se conservan. */
+.vt-emotional-portal {
+  --vt21-institution: #103d32;
+  --vt21-primary: #047857;
+  --vt21-surface: #f1f8f5;
+  --vt21-soft: #e7f6ee;
+  --vt21-selection: #d1fae5;
+  --vt21-selection-border: #047857;
+  --vt21-focus: #047857;
+  --vt21-fast: 120ms;
+  --vt21-selection-time: 160ms;
+  --vt21-state-time: 200ms;
+  --vt21-dialog-time: 200ms;
+  --vt21-success-time: 240ms;
+  --vt21-error-time: 150ms;
+  --vt21-ease: ease-out;
+}
+.dark .vt-emotional-portal {
+  --vt21-selection: #052e23;
+  --vt21-selection-border: #6ee7b7;
+  --vt21-focus: #6ee7b7;
+}
+/* Mantener la paleta de daltonismo como prioridad sobre el acento habitual. */
+html[data-vt-paleta] .vt-emotional-portal {
+  --vt21-selection: var(--vt-acento-claro);
+  --vt21-selection-border: var(--vt-acento-oscuro);
+  --vt21-focus: var(--vt-acento-oscuro);
+}
+html.dark[data-vt-paleta] .vt-emotional-portal {
+  --vt21-selection: #1e293b;
+  --vt21-selection-border: var(--vt-acento-texto);
+  --vt21-focus: var(--vt-acento-texto);
+}
+/* Las superficies mantienen los valores ya utilizados por el portal. */
+.vt-emotional-portal .vt21-institution { background-color: var(--vt21-institution); }
+.vt-emotional-portal .vt21-primary { background-color: var(--vt21-primary); }
+.vt-emotional-portal .vt21-primary:hover { background-color: #065f46; }
+.vt-emotional-portal .vt21-surface { background-color: var(--vt21-surface); }
+.vt-emotional-portal .vt21-soft { background-color: var(--vt21-soft); }
+.dark .vt-emotional-portal .vt21-surface { background-color: #0f172a; }
+.dark .vt-emotional-portal .vt21-soft { background-color: #022c22; }
+/* Botones y navegación: respuesta directa, sin desplazamiento del layout. */
+.vt-emotional-portal :is(button, a[href]) {
+  transition: background-color var(--vt21-fast) var(--vt21-ease),
+              border-color var(--vt21-fast) var(--vt21-ease),
+              box-shadow var(--vt21-fast) var(--vt21-ease);
+}
+.vt-emotional-portal button:not(:disabled):active { box-shadow: inset 0 0 0 2px currentColor; }
+.vt-emotional-portal :is(button,a[href],input,select,textarea):focus-visible {
+  outline: 2px solid var(--vt21-focus);
+  outline-offset: 3px;
+}
+.vt-emotional-portal .vt-nav-lateral :is(button,a[href]):focus-visible { outline-color: white; }
+/* Selección de días: el check sigue siendo la señal no cromática. */
+.vt-emotional-portal [data-dia] {
+  transition: background-color var(--vt21-selection-time) var(--vt21-ease),
+              border-color var(--vt21-selection-time) var(--vt21-ease);
+}
+.vt-emotional-portal [data-dia]:has(.dia-habilitado:checked) {
+  background-color: var(--vt21-selection);
+  border-color: var(--vt21-selection-border);
+  box-shadow: inset 3px 0 0 var(--vt21-selection-border);
+}
+.vt-emotional-portal [data-sam-form] label:has(input[type=radio]) {
+  transition: background-color var(--vt21-selection-time) var(--vt21-ease),
+              border-color var(--vt21-selection-time) var(--vt21-ease);
+}
+.vt-emotional-portal [data-sam-form] label:has(input[type=radio]:checked) {
+  outline: 2px solid var(--vt21-selection-border);
+  outline-offset: -2px;
+}
+.vt-emotional-portal [data-sam-form] label:has(input[type=radio]:focus-visible) {
+  outline: 2px solid var(--vt21-focus);
+  outline-offset: 2px;
+}
+/* Estado de turno: transición de colores en el mismo elemento, sin ocultar texto. */
+.vt-emotional-portal .vt21-status {
+  transition: background-color var(--vt21-state-time) var(--vt21-ease),
+              border-color var(--vt21-state-time) var(--vt21-ease);
+}
+/* Diálogos: entrada breve; cierre nativo inmediato para preservar foco y Escape. */
+.vt-emotional-portal :is(#aviso-inasistencia,#revisar-disponibilidad,[data-sam-dialog])[open] {
+  animation: vt21-enter var(--vt21-dialog-time) var(--vt21-ease) both;
+}
+@keyframes vt21-enter { from { transform: translateY(5px); } to { transform: translateY(0); } }
+/* Mensajes: texto visible desde el primer instante, sin retrasar la acción. */
+.vt-emotional-portal [data-vt21-feedback="success"]:not(:empty),
+.vt-emotional-portal #detalle-reconocimiento[data-vt21-reveal]:not([hidden]) {
+  animation: vt21-enter var(--vt21-success-time) var(--vt21-ease) both;
+}
+.vt-emotional-portal [data-vt21-feedback="error"]:not(:empty) {
+  animation: vt21-error var(--vt21-error-time) var(--vt21-ease) both;
+}
+@keyframes vt21-error { from { outline: 1px solid currentColor; } to { outline: 2px solid currentColor; } }
+.vt-emotional-portal [data-vt21-feedback="pending"]:not(:empty) { border-style: solid; }
+/* Alto contraste: no interpolar colores y marcar selección de forma inequívoca. */
+html.vt-alto-contraste .vt-emotional-portal [data-dia]:has(.dia-habilitado:checked),
+html.vt-alto-contraste .vt-emotional-portal [data-sam-form] label:has(input[type=radio]:checked) {
+  outline: 3px double #111 !important;
+  outline-offset: -3px;
+}
+html.vt-alto-contraste .vt-emotional-portal *,
+html.vt-alto-contraste .vt-emotional-portal *::before,
+html.vt-alto-contraste .vt-emotional-portal *::after {
+  transition: none !important; animation: none !important;
+}
+/* Preferencia del sistema: quitar movimiento no esencial, no el feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .vt-emotional-portal *, .vt-emotional-portal *::before, .vt-emotional-portal *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}

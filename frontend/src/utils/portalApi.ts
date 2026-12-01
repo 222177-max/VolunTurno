@@ -21,5 +21,6 @@ export function formatoTurno(fecha:string,horaInicio:string,horaFin:string):stri
 export function ponerMensaje(el:HTMLElement|null,texto:string,error=false){
   if(!el)return;
   el.textContent=texto;
+  el.dataset.vt21Feedback=error?'error':'success';
   el.className=`mt-3 rounded-lg p-3 text-sm ${error?'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-100':'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'}`;
 }

@@ -50,7 +50,10 @@ import EvaluacionSAM from '../components/EvaluacionSAM.astro';
   function actualizarEstado(estado:string){
     estadoActual=estado;
     const visual=estadoVisual(estado);est.className='mb-3 '+visual.clase;est.textContent=visual.texto;
-    document.getElementById('detalle-reconocimiento')!.hidden=estado!=='confirmado';
+    const reconocimiento=document.getElementById('detalle-reconocimiento')!;
+    if(estado==='confirmado' && reconocimiento.hidden) reconocimiento.dataset.vt21Reveal='true';
+    if(estado!=='confirmado') delete reconocimiento.dataset.vt21Reveal;
+    reconocimiento.hidden=estado!=='confirmado';
     confirmar.disabled=enviando||estado!=='pendiente';
     rechazar.disabled=enviando||!['pendiente','confirmado'].includes(estado);
   }
