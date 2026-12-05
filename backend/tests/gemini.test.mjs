@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {accionesPermitidas,validarInterpretacion,validarEntrada,interpretarGemini,ErrorIA} from '../src/services/gemini.mjs';
+const base={accion:'crear_turno',actividad:'Reforestación',lugar:'Maucacalle',fecha:'2026-12-05',inicio:'08:00',fin:'12:00',cupos:15,funciones:null};
+const vacio={actividad:null,lugar:null,fecha:null,inicio:null,fin:null,cupos:null,funciones:null};
+test('interpretación completa y campos ausentes',()=>{assert.deepEqual(validarInterpretacion(base,'coordinador'),base);assert.deepEqual(validarInterpretacion({accion:'crear_turno',...vacio},'coordinador'),{accion:'crear_turno',...vacio});});
+for(const [nombre,rol,x] of [
+ ['rol voluntario','voluntario',base],['rol admin','admin',base],['rol inexistente','constructor',base],['acción arbitraria','coordinador',{...base,accion:'ejecutar_sql'}],['fecha imposible','coordinador',{...base,fecha:'2026-02-30'}],['hora inválida','coordinador',{...base,inicio:'24:00'}],['horario invertido','coordinador',{...base,fin:'07:00'}],['cupos fuera de rango','coordinador',{...base,cupos:501}],['cupos texto','coordinador',{...base,cupos:'15'}],['campo adicional','coordinador',{...base,url:'https://example.com'}],['texto excesivo','coordinador',{...base,lugar:'x'.repeat(201)}],['datos en navegación','coordinador',{...base,accion:'abrir_calendario'}]
+])test('rechaza '+nombre,()=>assert.throws(()=>validarInterpretacion(x,rol),ErrorIA));
+test('navegación por rol y compatibilidad personal',()=>{assert.ok(accionesPermitidas('admin').includes('abrir_usuarios'));assert.ok(accionesPermitidas('personal').includes('abrir_mis_turnos'));assert.deepEqual(validarInterpretacion({accion:'abrir_mis_turnos',...vacio},'personal'),{accion:'abrir_mis_turnos',...vacio});});
+test('entrada válida',()=>assert.deepEqual(validarEntrada({instruccion:' Abrir calendario '}),{instruccion:'Abrir calendario',idioma:'es'}));
+for(const [nombre,body] of [['vacío',{}],['largo',{instruccion:'x'.repeat(601)}],['rol inyectado',{instruccion:'abrir',rol:'admin'}],['contraseña',{instruccion:'mi contraseña es prueba'}],['correo',{instruccion:'prueba@example.com'}],['idioma no admitido',{instruccion:'abrir',idioma:'fr'}]])test('entrada rechazada: '+nombre,()=>assert.throws(()=>validarEntrada(body),ErrorIA));
+process.env.GEMINI_API_KEY='dummy-test-key';process.env.GEMINI_MODEL='gemini-3.5-flash-lite';
+const entrada={instruccion:'Organiza una reforestación',idioma:'es'};
+const mock=(x,finishReason='STOP')=>async()=>({ok:true,json:async()=>({candidates:[{finishReason,content:{parts:[{thought:true,text:'ignorar'},{text:JSON.stringify(x)}]}}]})});
+test('adaptador: salida estructurada, esquema y secreto solo en cabecera',async()=>{const r=await interpretarGemini(entrada,'coordinador',async(url,opts)=>{assert.ok(url.endsWith('/gemini-3.5-flash-lite:generateContent'));assert.equal(opts.headers['x-goog-api-key'],'dummy-test-key');assert.ok(!opts.body.includes('dummy-test-key'));const p=JSON.parse(opts.body);assert.ok(p.generationConfig.responseJsonSchema.properties.accion.enum.includes('crear_turno'));assert.ok(!p.generationConfig.responseJsonSchema.properties.accion.enum.includes('abrir_usuarios'));return mock(base)();});assert.deepEqual(r.interpretacion,base);});
+test('adaptador: rechaza acción no autorizada',async()=>assert.rejects(interpretarGemini(entrada,'voluntario',mock(base)),{codigo:'respuesta_invalida'}));
+test('adaptador: rechaza salida truncada',async()=>assert.rejects(interpretarGemini(entrada,'coordinador',mock(base,'MAX_TOKENS')),{codigo:'respuesta_invalida'}));
+for(const [status,codigo] of [[429,'ia_cuota'],[503,'ia_ocupada'],[403,'ia_no_disponible']])test('adaptador: HTTP '+status,async()=>assert.rejects(interpretarGemini(entrada,'coordinador',async()=>({ok:false,status})),{codigo}));
+test('adaptador: tiempo agotado',async()=>assert.rejects(interpretarGemini(entrada,'coordinador',async()=>{throw new DOMException('timeout','TimeoutError')}),{codigo:'ia_tiempo'}));

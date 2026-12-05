@@ -1,410 +1,72 @@
-
 ---
 import Layout from '../layouts/Layout.astro';
+import MarcoAcceso from '../components/MarcoAcceso.astro';
+import IconoPublico from '../components/IconoPublico.astro';
 ---
-
-<Layout>
-  <main id="contenido-principal" tabindex="-1" class="vt-auth grid min-h-dvh lg:grid-cols-2">
-
-    <!-- ========================================= -->
-    <!-- PANEL IZQUIERDO: PRESENTACIÓN DE VOLUNTURNO -->
-    <!-- ========================================= -->
-    <section
-      class="hidden flex-col justify-between
-             bg-emerald-800 p-8 text-white lg:flex"
-    >
-
-      <!-- Identificación textual directa, sin icono decorativo. -->
-      <div class="text-xl font-bold">VolunTurno</div>
-
-      <!-- PRESENTACIÓN -->
-      <div class="my-6">
-
-        <h1
-          class="mt-5 max-w-xl text-3xl font-bold
-                 leading-tight xl:text-4xl"
-        >
-          Organiza equipos.
-          Gestiona turnos.
-          Genera impacto.
-        </h1>
-
-        <p
-          class="mt-4 max-w-md text-sm
-                 leading-relaxed text-emerald-100"
-        >
-          Una plataforma para coordinar voluntarios,
-          personal y actividades de manera sencilla.
-        </p>
-
-      </div>
-
-      <!-- PIE DEL PANEL -->
-      <p class="text-xs text-emerald-200">
-        © 2026 VolunTurno
-      </p>
-
-    </section>
-
-    <!-- ========================================= -->
-    <!-- PANEL DERECHO: FORMULARIO DE INICIO DE SESIÓN -->
-    <!-- ========================================= -->
-    <section
-      class="flex items-center justify-center
-             bg-slate-50 px-6 py-6"
-    >
-
-      <div class="w-full max-w-md">
-
-        <!-- TÍTULO -->
-        <div class="mb-5 text-center lg:text-left">
-
-          <!-- LOGOTIPO PARA PANTALLAS PEQUEÑAS -->
-          <div
-            class="mb-4 text-2xl font-bold
-                   text-emerald-800 lg:hidden"
-          >
-            VolunTurno
-          </div>
-
-          <h2
-            class="text-2xl font-bold text-slate-900
-                   xl:text-3xl"
-          >
-            Bienvenido de nuevo
-          </h2>
-
-          <p class="mt-2 text-sm text-slate-500">
-            Ingresa tus credenciales para acceder al sistema.
-          </p>
-
-        </div>
-
-        <!-- TARJETA DEL LOGIN -->
-        <div
-          class="rounded-xl border border-slate-200
-                 bg-white p-6 shadow-sm"
-        >
-
-          <form id="login-form" class="space-y-4">
-
-            <!-- CAMPO: CORREO ELECTRÓNICO -->
-            <div>
-
-              <label
-                for="email"
-                class="mb-2 block text-sm font-medium
-                       text-slate-900"
-              >
-                Correo electrónico
-              </label>
-
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autocomplete="username"
-                required
-                placeholder="correo@ejemplo.com"
-                class="w-full rounded-md border border-slate-300
-                       px-4 py-2.5 text-sm
-                       outline-none transition
-                       focus:border-emerald-600
-                       focus:ring-2 focus:ring-emerald-100"
-              />
-
-            </div>
-
-            <!-- CAMPO: CONTRASEÑA -->
-            <div>
-
-              <label
-                for="password"
-                class="mb-2 block text-sm font-medium
-                       text-slate-900"
-              >
-                Contraseña
-              </label>
-
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                placeholder="Ingresa tu contraseña"
-                class="w-full rounded-md border border-slate-300
-                       px-4 py-2.5 text-sm
-                       outline-none transition
-                       focus:border-emerald-600
-                       focus:ring-2 focus:ring-emerald-100"
-              />
-
-            </div>
-
-            <!-- OPCIÓN: MOSTRAR CONTRASEÑA -->
-            <label
-              class="flex cursor-pointer items-center gap-2
-                     text-sm text-slate-600"
-            >
-
-              <input
-                id="mostrar-password"
-                type="checkbox"
-                class="accent-emerald-700"
-              />
-
-              Mostrar contraseña
-
-            </label>
-
-            <!-- MENSAJES DE ERROR Y CONFIRMACIÓN -->
-            <p
-              id="mensaje"
-              class="hidden rounded-md p-3 text-sm"
-              role="status"
-              aria-live="polite"
-            ></p>
-
-            <!-- BOTÓN: INICIAR SESIÓN -->
-            <button
-              id="login-button"
-              type="submit"
-              class="w-full rounded-md bg-emerald-700
-                     px-5 py-2.5 text-sm font-semibold
-                     text-white transition-all duration-150
-                     hover:bg-emerald-600
-                     active:scale-[0.98]
-                     active:bg-emerald-900
-                     focus-visible:outline-2
-                     focus-visible:outline-offset-2
-                     focus-visible:outline-emerald-600
-                     disabled:cursor-wait
-                     disabled:opacity-70"
-            >
-              Iniciar sesión
-            </button>
-
-          </form>
-
-        </div>
-
-        <!-- PIE DEL FORMULARIO -->
-        <p class="mt-4 text-center text-xs text-slate-500">
-          Plataforma de gestión de turnos y voluntarios
-        </p>
-
-      </div>
-
-    </section>
-
-  </main>
+<Layout title="Iniciar sesión · VolunTurno">
+  <MarcoAcceso>
+      <section class="login-card vt-ui-card" aria-labelledby="login-title">
+        <div class="login-card-heading"><div><h1 id="login-title" data-i18n="publicLogin.title">Bienvenido de nuevo</h1><p class="login-muted" data-i18n="publicLogin.subtitle">Ingresa tus credenciales para acceder a tu espacio.</p></div></div>
+        <form id="login-form" method="post" action="/login" novalidate aria-busy="false">
+          <fieldset id="login-fields" disabled>
+            <div class="login-field"><label for="email" data-i18n="publicLogin.email">Correo electrónico</label><input class="vt-ui-input" id="email" name="email" type="email" autocomplete="username" required placeholder="correo@ejemplo.com" data-i18n-placeholder="publicLogin.emailPlaceholder" aria-describedby="login-email-error"/><p class="vt-ui-field-error" id="login-email-error" hidden></p></div>
+            <div class="login-field"><label for="password" data-i18n="publicLogin.password">Contraseña</label><input class="vt-ui-input" id="password" name="password" type="password" autocomplete="current-password" required data-i18n-placeholder="publicLogin.passwordPlaceholder" placeholder="Ingresa tu contraseña" aria-describedby="login-password-error"/><p class="vt-ui-field-error" id="login-password-error" hidden></p></div>
+            <label class="login-check"><input type="checkbox" id="mostrar-password"/><span data-i18n="publicLogin.showPassword">Mostrar contraseña</span></label>
+            <div id="mensaje" class="vt-ui-alert" hidden role="status" aria-live="polite" aria-atomic="true"><span id="login-msg-icon" aria-hidden="true"></span><span id="login-msg-text"></span></div>
+            <button id="login-button" class="vt-ui-button vt-ui-button--primary" type="submit"><span class="login-spinner" aria-hidden="true" hidden></span><span id="login-button-label" data-i18n="publicSite.login">Iniciar sesión</span></button>
+          </fieldset>
+          <noscript><p>Activa JavaScript para iniciar sesión. Enable JavaScript to sign in.</p></noscript>
+        </form>
+        <a href="/registro" class="vt-ui-button vt-ui-button--outline" data-i18n="publicV4.create">Crear cuenta</a>
+        <div class="login-help"><IconoPublico nombre="shield" size={20}/><p data-i18n="publicLogin.help">Si no tienes acceso, solicita tus credenciales a tu organización o al administrador.</p></div>
+        <a href="/" class="login-back"><span aria-hidden="true">←</span><span data-i18n="publicLogin.back">Volver al inicio</span></a>
+      </section>
+  </MarcoAcceso>
 </Layout>
-
-<!-- ========================================= -->
-<!-- JAVASCRIPT: FUNCIONAMIENTO DEL LOGIN -->
-<!-- ========================================= -->
 <script>
-
-  // 1. OBTENER LOS ELEMENTOS DEL FORMULARIO
-
-  // Buscar el formulario de inicio de sesión.
-  const form = document.querySelector<HTMLFormElement>(
-    '#login-form'
-  );
-
-  // Buscar el botón de iniciar sesión.
-  const boton = document.querySelector<HTMLButtonElement>(
-    '#login-button'
-  );
-
-  // Buscar el elemento donde se mostrarán mensajes.
-  const mensaje = document.querySelector<HTMLParagraphElement>(
-    '#mensaje'
-  );
-
-  // Buscar el campo de contraseña.
-  const password = document.querySelector<HTMLInputElement>(
-    '#password'
-  );
-
-  // Buscar la casilla "Mostrar contraseña".
-  const mostrar = document.querySelector<HTMLInputElement>(
-    '#mostrar-password'
-  );
-
-
-  // 2. MOSTRAR U OCULTAR LA CONTRASEÑA
-
-  mostrar?.addEventListener('change', () => {
-
-    // Comprobar que exista el campo de contraseña.
-    if (password) {
-
-      // Si la casilla está marcada, mostrar la contraseña.
-      // Si no está marcada, ocultarla.
-      password.type = mostrar.checked
-        ? 'text'
-        : 'password';
-
-    }
-
-  });
-
-
-  // 3. COMPROBAR SI EL USUARIO CAMBIÓ SU CONTRASEÑA
-
-  // Leer los parámetros de la dirección web.
-  const parametros = new URLSearchParams(
-    window.location.search
-  );
-
-  // Comprobar si el usuario viene del cambio de contraseña.
-  if (parametros.get('cambio') === 'ok' && mensaje) {
-
-    // Mostrar confirmación.
-    mensaje.textContent =
-      'Contraseña actualizada. Inicia sesión con tu nueva contraseña.';
-
-    // Aplicar colores verdes al mensaje.
-    mensaje.className =
-      'rounded-md bg-green-50 p-3 text-sm text-green-700';
-
+  import { iniciarSesion } from '../utils/login.mjs';
+  import { marcarTexto, textoOriginal, traducir } from '../utils/i18n';
+  import { retroalimentar } from '../utils/feedback.mjs';
+  const form = document.querySelector<HTMLFormElement>('#login-form')!;
+  const fields = document.querySelector<HTMLFieldSetElement>('#login-fields')!;
+  const email = document.querySelector<HTMLInputElement>('#email')!;
+  const password = document.querySelector<HTMLInputElement>('#password')!;
+  const mostrar = document.querySelector<HTMLInputElement>('#mostrar-password')!;
+  const mensaje = document.querySelector<HTMLElement>('#mensaje')!;
+  const etiqueta = document.querySelector<HTMLElement>('#login-button-label')!;
+  const spinner = document.querySelector<HTMLElement>('.login-spinner')!;
+  let ocupado = false;
+  function aviso(clave:string, tipo:'error'|'success'|'info') {
+    mensaje.className = 'vt-ui-alert vt-ui-alert--'+tipo;
+    document.getElementById('login-msg-icon')!.textContent = tipo==='error'?'!':tipo==='success'?'✓':'i';
+    marcarTexto(document.getElementById('login-msg-text')!,clave);
+    mensaje.hidden=false;
+    if(tipo==='error') retroalimentar('error');
   }
-
-
-  // 4. ENVIAR EL FORMULARIO AL BACKEND
-
-  form?.addEventListener('submit', async (evento) => {
-
-    // Evitar que el navegador recargue la página.
-    evento.preventDefault();
-
-    // Verificar que los campos sean válidos.
-    if (!form.reportValidity() || !boton || !mensaje) {
-      return;
-    }
-
-    // Obtener los datos del formulario.
-    const datos = new FormData(form);
-
-    // Obtener el correo ingresado.
-    const email = String(
-      datos.get('email') || ''
-    ).trim();
-
-    // Obtener la contraseña ingresada.
-    const clave = String(
-      datos.get('password') || ''
-    );
-
-    // Desactivar el botón para evitar varios envíos.
-    boton.disabled = true;
-
-    // Cambiar temporalmente el texto del botón.
-    boton.textContent = 'Verificando credenciales...';
-
-    // Ocultar los mensajes anteriores.
-    mensaje.classList.add('hidden');
-
-    try {
-
-      // 5. CONECTAR CON EL BACKEND NODE.JS + EXPRESS
-
-      // Enviar los datos a la API de autenticación.
-      const respuesta = await fetch(
-        'http://localhost:3006/api/auth/login',
-        {
-          // POST se utiliza para enviar credenciales.
-          method: 'POST',
-
-          // Permitir las cookies de sesión.
-          credentials: 'include',
-
-          // Indicar que los datos son JSON.
-          headers: {
-            'Content-Type': 'application/json'
-          },
-
-          // Convertir correo y contraseña a JSON.
-          body: JSON.stringify({
-            email: email,
-            password: clave
-          })
-        }
-      );
-
-      // Leer la respuesta del servidor.
-      const resultado = await respuesta.json();
-
-
-      // 6. COMPROBAR SI EL LOGIN FUE CORRECTO
-
-      // Si el backend devolvió un error, mostrar su mensaje.
-      if (!respuesta.ok) {
-        throw new Error(
-          resultado.mensaje ||
-          'No se pudo iniciar sesión.'
-        );
-      }
-
-      // Comprobar que la respuesta tenga los datos del usuario.
-      if (!resultado.usuario) {
-        throw new Error(
-          'El servidor no devolvió los datos del usuario.'
-        );
-      }
-
-
-      // 7. VERIFICAR SI DEBE CAMBIAR SU CONTRASEÑA
-
-      // Las cuentas nuevas deben reemplazar su clave temporal.
-      if (resultado.usuario.requiereCambio) {
-
-        // Redirigir al formulario de cambio de contraseña.
-        window.location.href = '/cambiar-password';
-
-        return;
-      }
-
-
-
-      // ==========================================
-      // 8. REDIRIGIR SEGÚN EL ROL DEL USUARIO
-      // ==========================================
-
-      if (resultado.usuario.rol === 'admin') {
-        window.location.href = '/admin';
-
-      } else if (resultado.usuario.rol === 'coordinador') {
-        window.location.href = '/dashboard';
-
-      } else if (resultado.usuario.rol === 'voluntario') {
-        window.location.href = '/portal';
-
-      } else {
-        throw new Error('El usuario no tiene un rol válido.');
-      }
-
-    } catch (error) {
-
-      // Mostrar el error al usuario.
-      mensaje.textContent =
-        error instanceof Error
-          ? error.message
-          : 'Ocurrió un error al iniciar sesión.';
-
-      mensaje.className =
-        'rounded-md bg-red-50 p-3 text-sm text-red-700';
-
-    } finally {
-
-      // Habilitar nuevamente el botón.
-      boton.disabled = false;
-      boton.textContent = 'Iniciar sesión';
-
-    }
-
+  function campo(n:HTMLInputElement, clave:string|null) {
+    const error=document.getElementById('login-'+n.id+'-error')!;
+    n.setAttribute('aria-invalid', String(!!clave));error.hidden=!clave;
+    if(clave) marcarTexto(error,clave); else textoOriginal(error,'');
+  }
+  function validar() {
+    const e=!email.value.trim()?'publicLogin.emailRequired':email.validity.typeMismatch?'publicLogin.emailInvalid':null;
+    const p=!password.value?'publicLogin.passwordRequired':null;
+    campo(email,e);campo(password,p);
+    if(e||p){(e?email:password).focus();retroalimentar('advertencia');return false;}
+    return true;
+  }
+  function carga(activo:boolean) {ocupado=activo;fields.disabled=activo;form.setAttribute('aria-busy',String(activo));spinner.hidden=!activo;marcarTexto(etiqueta,activo?'publicLogin.loading':'publicSite.login');}
+  mostrar.addEventListener('change',()=>{password.type=mostrar.checked?'text':'password';});
+  for(const n of [email,password])n.addEventListener('input',()=>{campo(n,null);mensaje.hidden=true;});
+  if(new URLSearchParams(location.search).get('cambio')==='ok') aviso('publicLogin.passwordChanged','success');
+  form.addEventListener('submit',async evento=>{
+    evento.preventDefault();if(ocupado)return;mensaje.hidden=true;if(!validar())return;
+    const correo=email.value, clave=password.value; carga(true);
+    const r=await iniciarSesion(correo,clave);
+    if(r.destino){password.value='';password.type='password';mostrar.checked=false;aviso('publicLogin.success','success');retroalimentar('exito');location.replace(r.destino);return;}
+    carga(false);aviso(r.clave||'publicLogin.server','error');
+    if(r.clave==='publicLogin.invalid'){password.focus();password.select();}else document.getElementById('login-button')?.focus();
   });
-
+  function titulo(){document.title=traducir('publicLogin.pageTitle');const skip=document.querySelector<HTMLElement>('.vt-saltar');if(skip)marcarTexto(skip,'publicSite.skip');}
+  titulo();document.addEventListener('volunturno:idioma',titulo);fields.disabled=false;
 </script>

@@ -1,0 +1,60 @@
+---
+import InvitacionesOrganizacion from './InvitacionesOrganizacion.astro';
+interface Props { modo: 'voluntario'|'coordinador'|'admin' }
+const {modo}=Astro.props;
+---
+<section id="solicitudes-organizacion" data-modo={modo} class="sol-panel" aria-labelledby="sol-titulo">
+  <div class="sol-heading"><div><h2 id="sol-titulo" data-i18n="membership.title">Organizaciones y solicitudes</h2><p data-i18n={`membership.intro.${modo}`}></p></div><button id="sol-actualizar" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.refresh">Actualizar</button></div>
+  <div id="sol-estado" role="status" aria-live="polite" class="vt-ui-alert vt-ui-alert--info" data-i18n="membership.loading">Cargando…</div>
+  <div id="sol-contenido" aria-busy="true">
+    <div id="sol-cuentas" class="sol-grid" hidden></div>
+    {modo==='voluntario'&&<section aria-labelledby="sol-catalogo-titulo"><h3 id="sol-catalogo-titulo" data-i18n="membership.explore">Explorar organizaciones</h3><p id="sol-vinculo" class="sol-note"></p><div id="sol-catalogo" class="sol-grid"></div></section>}
+    <section aria-labelledby="sol-historial-titulo"><h3 id="sol-historial-titulo" data-i18n="membership.history">Solicitudes</h3><div id="sol-historial" class="sol-list"></div></section>
+  </div>
+</section>
+<InvitacionesOrganizacion modo={modo}/>
+<style>
+.sol-panel{display:grid;gap:1rem;padding:clamp(1rem,2vw,1.5rem);border:1px solid var(--vt-border);border-radius:1rem;background:var(--vt-card);color:var(--vt-card-foreground);min-width:0;scroll-margin-top:1rem}
+.sol-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}.sol-heading h2{font-size:1.3rem;font-weight:700}.sol-heading p,.sol-note{color:var(--vt-muted-foreground);font-size:.875rem;line-height:1.5;margin-top:.35rem}.sol-panel h3{font-size:1.05rem;font-weight:650;margin:.8rem 0}.sol-grid{display:grid;gap:.85rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));margin:.75rem 0}.sol-list{display:grid;gap:.75rem}.sol-panel :global(.sol-card){border:1px solid var(--vt-border);border-radius:.75rem;padding:1rem;display:grid;gap:.65rem;min-width:0;overflow-wrap:anywhere}.sol-panel :global(.sol-name){font-weight:650;font-size:1rem}.sol-panel :global(.sol-meta){color:var(--vt-muted-foreground);font-size:.875rem}.sol-panel :global(.sol-actions){display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.sol-panel :global(.sol-actions button){min-height:44px}.sol-panel :global(.sol-state){font-weight:650;font-size:.82rem}.sol-panel :global(.sol-number){font-size:1.65rem;font-weight:700}.sol-panel :global(.sol-skeleton){min-height:80px;border-radius:.75rem}.sol-panel [hidden]{display:none!important}
+</style>
+<script>
+import { traducir as t, marcarTexto } from '../utils/i18n';
+import { confirmarDialogo } from '../utils/dialogos';
+import { notificar } from '../utils/feedback.mjs';
+import { validarResumen, puedeSolicitar, puedeResponder, estadoVista, respuestaValida } from '../utils/solicitudes.mjs';
+const root=document.getElementById('solicitudes-organizacion')!;
+const modo=root.dataset.modo!;
+const $=(id:string)=>document.getElementById(id)!;
+const refresh=$('sol-actualizar') as HTMLButtonElement, contenido=$('sol-contenido'), historial=$('sol-historial'), catalogo=document.getElementById('sol-catalogo'), cuentas=$('sol-cuentas');
+const API=(import.meta.env.PUBLIC_API_URL||'http://localhost:3006').replace(/\/$/,'')+'/api/solicitudes';
+let datos:any=null, ocupado=false, incierto=false, listo=false;
+const clave=(k:string)=>'membership.'+k;
+const errores=new Set(['sesion','permiso','datos','cuenta','membresia','organizacion','duplicada','pendiente','solicitud','resuelta','limite','origen','servidor','network','uncertain','invalid']);
+function elem(tag:string,clase:string,valor:string,trad=false){const n=document.createElement(tag);n.className=clase;if(trad)marcarTexto(n,clave(valor));else n.textContent=valor;return n;}
+function estado(tipo:string,k:string){const n=$('sol-estado');n.dataset.estadoUi=tipo;n.className='vt-ui-alert vt-ui-alert--'+(tipo==='error'?'error':tipo==='partial'?'warning':tipo==='ideal'?'success':'info');marcarTexto(n,clave(k));}
+function controles(){refresh.disabled=ocupado;contenido.setAttribute('aria-busy',String(ocupado));contenido.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=ocupado||!listo||incierto||b.dataset.bloqueado==='true');}
+function accion(k:string,fn:()=>void,outline=false){const b=elem('button','vt-ui-button vt-ui-button--'+(outline?'outline':'primary'),k,true) as HTMLButtonElement;b.type='button';b.addEventListener('click',fn);return b;}
+async function api(method='GET',id?:number,body?:object){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(API+(id?'/'+id:''),{method,credentials:'include',cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:c.signal});const d=await r.json().catch(()=>null);if(r.status===401){location.replace('/login');throw new Error('sesion');}if(!r.ok){if(method!=='GET'&&r.status>=500)throw new Error('uncertain');throw new Error(errores.has(d?.codigo)?d.codigo:r.status===403?'permiso':r.status===429?'limite':'servidor');}if(!d||d.estado!=='ok')throw new Error(method==='GET'?'invalid':'uncertain');return d;}catch(e){if(e instanceof Error&&errores.has(e.message))throw e;throw new Error(method==='GET'?'network':'uncertain');}finally{clearTimeout(timer);}}
+function render(){
+ historial.replaceChildren();catalogo?.replaceChildren();cuentas.replaceChildren();cuentas.hidden=true;
+ if(modo==='voluntario'){
+  const v=$('sol-vinculo');v.replaceChildren();delete v.dataset.i18n;if(datos.membresias.length){v.append(elem('span','','member',true),document.createTextNode(' '+datos.membresias.map((o:any)=>o.nombre).join(', ')));const activa=datos.membresias.find((o:any)=>Number(o.activo)===1);document.dispatchEvent(new CustomEvent('volunturno:organizacion-actualizada',{detail:activa||null}));}else v.append(elem('span','','noMember',true));
+  if(!datos.habilitado)v.append(document.createTextNode(' '),elem('span','','legacy',true));
+  if(datos.solicitudes.some((s:any)=>s.estado==='pendiente')){v.append(document.createTextNode(' '),elem('span','','pendingHint',true));}
+  if(!datos.organizaciones.length)catalogo?.append(elem('p','sol-meta','noOrgs',true));
+  for(const o of datos.organizaciones){const card=elem('article','sol-card','');card.append(elem('h4','sol-name',o.nombre),elem('p','sol-meta',[o.tipo,o.ciudad].filter(Boolean).join(' · ')));if(typeof o.descripcion==='string'&&o.descripcion)card.append(elem('p','sol-meta',o.descripcion));if(o.solicitud)card.append(elem('p','sol-state','status.'+o.solicitud,true));if(puedeSolicitar(datos,o))card.append(accion('apply',()=>void solicitar(o)));catalogo?.append(card);}
+ }
+ if(modo==='admin'){cuentas.hidden=false;for(const [k,n] of [['withOrg',datos.cuentas.con_organizacion],['withoutOrg',datos.cuentas.total-datos.cuentas.con_organizacion]]){const c=elem('div','sol-card','');c.append(elem('p','sol-meta',String(k),true),elem('p','sol-number',String(n)));cuentas.append(c);}}
+ if(!datos.solicitudes.length)historial.append(elem('p','sol-meta','noRequests',true));
+ for(const s of datos.solicitudes){const card=elem('article','sol-card','');card.append(elem('h4','sol-name',modo==='voluntario'?s.organizacion:`${s.nombre} ${s.apellido}`));if(modo!=='voluntario')card.append(elem('p','sol-meta',s.organizacion));if(modo==='coordinador'&&typeof s.correo==='string')card.append(elem('p','sol-meta',s.correo));card.append(elem('p','sol-state','status.'+s.estado,true));if(s.fecha_solicitud)card.append(elem('p','sol-meta',String(s.fecha_solicitud)));if(puedeResponder(datos,s)){const a=elem('div','sol-actions','');a.append(accion('approve',()=>void responder(s,'aprobada')),accion('reject',()=>void responder(s,'rechazada'),true));card.append(a);}historial.append(card);}
+ controles();
+}
+async function cargar(manual=false){if(ocupado)return;ocupado=true;listo=false;controles();estado('loading','loading');for(const n of [historial,catalogo])if(n)n.replaceChildren(elem('div','vt-ui-skeleton sol-skeleton',''));cuentas.hidden=true;try{const d=await api();if(!validarResumen(d,modo))throw new Error('invalid');datos=d;incierto=false;listo=true;render();const e=estadoVista(d);estado(e,d.limitado?'limited':e);if(manual)notificar('exito',t(clave('updated')),t(clave('title')));}catch(e){datos=null;historial.replaceChildren();catalogo?.replaceChildren();if(catalogo) $('sol-vinculo').replaceChildren();estado('error',e instanceof Error?e.message:'network');}finally{ocupado=false;controles();}}
+async function guardar(method:string,id:number|undefined,body:object,esperado:string){if(ocupado||!listo||incierto)return;ocupado=true;controles();estado('loading','saving');let ok=false;try{const d=await api(method,id,body);if(!respuestaValida(d,esperado)||(id!==undefined&&d.id_solicitud!==id))throw new Error('uncertain');ok=true;notificar('exito',t(clave('saved')),t(clave('title')));}catch(e){const k=e instanceof Error?e.message:'uncertain';incierto=k==='uncertain';listo=false;estado('error',k);notificar('error',t(clave(k)),t(clave('title')));}finally{ocupado=false;controles();}if(ok){await cargar();document.dispatchEvent(new Event('volunturno:solicitudes-cambiadas'));}}
+async function solicitar(o:any){if(ocupado||!listo||!puedeSolicitar(datos,o))return;const actual=datos;if(!await confirmarDialogo(t(clave('applyQuestion')),{titulo:o.nombre,aceptar:t(clave('apply'))}))return;if(datos!==actual||!puedeSolicitar(datos,o))return;await guardar('POST',undefined,{id_organizacion:o.id_organizacion},'pendiente');}
+async function responder(s:any,decision:string){if(ocupado||!listo||!puedeResponder(datos,s))return;const actual=datos;const k=decision==='aprobada'?'approve':'reject';if(!await confirmarDialogo(t(clave(k+'Question')),{titulo:`${s.nombre} ${s.apellido}`,aceptar:t(clave(k)),tipo:decision==='aprobada'?'confirmacion':'advertencia'}))return;if(datos!==actual||!puedeResponder(datos,s))return;await guardar('PATCH',s.id_solicitud,{estado:decision},decision);}
+refresh.addEventListener('click',()=>void cargar(true));
+document.addEventListener('volunturno:invitaciones-cambiadas',()=>void cargar());
+// Endpoint autenticado: el rol y la organización se verifican en Express.
+if(modo==='voluntario'){document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar(),{once:true});if($('contenido-principal').dataset.volAutorizado==='true')void cargar();}else void cargar();
+</script>

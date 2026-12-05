@@ -19,13 +19,13 @@ import AppShell from '../components/AppShell.astro';
         <div>
           <h2 id="mes-calendario"
               class="text-base font-bold capitalize">
-            Octubre 2026
+            —
           </h2>
 
           <p id="rango-semana"
              class="mt-1 text-xs text-slate-600
                     dark:text-slate-300">
-            Semana del 19 al 25 de octubre
+            —
           </p>
         </div>
 
@@ -60,40 +60,10 @@ import AppShell from '../components/AppShell.astro';
       </div>
     </section>
 
-    <!-- ESTADOS DE IHC -->
-    <section
-      aria-label="Estados de la interfaz" data-i18n-aria-label="calendar.states"
-      class="mt-3 flex flex-wrap items-center gap-3"
-    >
-      <label for="estado-calendario" class="text-xs font-semibold" data-i18n="calendar.statesView">
-        Vista de estados:
-      </label>
-
-      <select
-        id="estado-calendario"
-        class="rounded-lg border border-slate-300 bg-white
-               px-3 py-2 text-xs
-               focus-visible:outline-2
-               focus-visible:outline-emerald-600
-               dark:border-slate-700 dark:bg-slate-900"
-      >
-        <option value="ideal" selected data-i18n="calendar.ideal">
-          Ideal · Ejemplo de Figma
-        </option>
-        <option value="real" data-i18n="calendar.real">Datos reales de MySQL</option>
-        <option value="empty" data-i18n="calendar.empty">Empty · Vacío</option>
-        <option value="loading" data-i18n="calendar.loading">Loading · Cargando</option>
-        <option value="partial" data-i18n="calendar.partial">Partial · Parcial</option>
-        <option value="error" data-i18n="calendar.error">Error · Fallo de carga</option>
-      </select>
-
-      <span id="origen-datos"
-            class="text-xs text-amber-800
-                   dark:text-amber-300"
-            aria-live="polite" data-i18n="calendar.demo">
-        Demostración: datos de ejemplo
-      </span>
-    </section>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <span class="text-xs text-emerald-700 dark:text-emerald-400" data-i18n="calendar.realOrigin">Origen: MySQL</span>
+      <button id="actualizar-calendario" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="calendarLive.refresh">Actualizar</button>
+    </div>
 
     <!-- CALENDARIO EN 7 COLUMNAS -->
     <section
@@ -119,8 +89,9 @@ import AppShell from '../components/AppShell.astro';
       class="mt-3 rounded-lg bg-emerald-50 px-4 py-3
              text-xs text-emerald-900
              dark:bg-emerald-950 dark:text-emerald-200"
-     data-i18n="calendar.selectActivity">
-      Selecciona una actividad para consultar sus detalles.
+     data-estado="loading">
+      <span id="texto-calendario">Consultando turnos...</span>
+      <button id="reintentar-calendario" type="button" hidden class="mt-2 rounded-lg border px-3 py-2 font-semibold" data-i18n="calendarLive.retry">Reintentar</button>
     </section>
 
     <!-- ACCIÓN PARA CREAR TURNO -->
@@ -163,11 +134,11 @@ import AppShell from '../components/AppShell.astro';
         <!-- Disponible solo para turnos reales y publicados. -->
         <a
           id="asignar-personal-turno"
-          href="/calendario?modo=real"
+          href="/calendario"
           hidden
           class="mt-5 hidden rounded-lg bg-emerald-700 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-800"
         >
-          Asignar personal
+          <span data-i18n="shell.page.asignar-personal.title">Asignar personal</span>
         </a>
 
         <form method="dialog" class="mt-3">
@@ -188,7 +159,7 @@ import AppShell from '../components/AppShell.astro';
 
 <!-- ESTILOS ESPECÍFICOS PARA EL CALENDARIO -->
 <style is:global>
-  /* Fuerza las 7 columnas del diseño Figma */
+  /* Mantener las 7 columnas del calendario */
   #vt-dias.vt-calendario-grid {
     display: grid !important;
     grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
@@ -230,7 +201,7 @@ import AppShell from '../components/AppShell.astro';
     text-align: center;
   }
 
-  /* Líneas horizontales de referencia, como en Figma */
+  /* Líneas horizontales de referencia */
   .vt-dia-contenido {
     min-height: 320px;
     padding: 11px 5px;
@@ -366,7 +337,9 @@ import AppShell from '../components/AppShell.astro';
 </style>
 
 <script>
-  import { traducir as t, formatoFecha, idiomaActual, aplicarTraducciones } from '../utils/i18n';
+  import { traducir as t, formatoFecha, idiomaActual, aplicarTraducciones, traducirConDatos, claveEstadoTurno } from '../utils/i18n';
+  import { determinarEstadoCalendario, type EstadoUI } from '../utils/ui-stack';
+  import { notificar, obtenerIcono } from '../utils/feedback.mjs';
 
   type Turno = {
     id_turno: number;
@@ -379,16 +352,11 @@ import AppShell from '../components/AppShell.astro';
     cupos: number;
     ocupados: number;
     estado: string;
-    color?: string;
-    desplazamiento?: number;
   };
 
   const dias = document.querySelector<HTMLElement>('#vt-dias');
   const mesTexto = document.querySelector<HTMLElement>('#mes-calendario');
   const rangoTexto = document.querySelector<HTMLElement>('#rango-semana');
-  const estadoSelector =
-    document.querySelector<HTMLSelectElement>('#estado-calendario');
-  const origenTexto = document.querySelector<HTMLElement>('#origen-datos');
   const mensaje = document.querySelector<HTMLElement>('#mensaje-calendario');
 
   const modal = document.querySelector<HTMLDialogElement>('#detalle-turno');
@@ -396,9 +364,6 @@ import AppShell from '../components/AppShell.astro';
     document.querySelector<HTMLElement>('#detalle-titulo');
   const datosDetalle =
     document.querySelector<HTMLElement>('#detalle-datos');
-
-  // Semana de referencia de la captura Figma
-  const lunesFigma = new Date(2026, 9, 19, 12);
 
   function obtenerLunes(fecha: Date) {
     const copia = new Date(
@@ -448,125 +413,45 @@ import AppShell from '../components/AppShell.astro';
     : null;
 
   // Mostrar la semana del turno publicado.
-  // Si no existe una fecha válida, mostrar la semana de Figma.
+  // Si no existe una fecha válida, mostrar la semana actual en Perú.
   let lunesActual =
     fechaEnlace && !Number.isNaN(fechaEnlace.getTime())
       ? obtenerLunes(fechaEnlace)
-      : new Date(lunesFigma);
+      : obtenerLunes(hoyPeruFecha());
 
-  // Si venimos de Crear turno, seleccionar datos reales
-  if (parametros.get('modo') === 'real' && estadoSelector) {
-    estadoSelector.value = 'real';
-  }
-
-  // Variables de control
-  let autorizado = false;
+  
   let solicitudActual = 0;
-
-
-  // ACTIVIDADES SIMULADAS PARA MOSTRAR EL DISEÑO FIGMA
-  function datosFigma(): Turno[] {
-    const actividades = [
-      {
-        dia: 0,
-        titulo: t('calendar.sample1'),
-        hora_inicio: '08:00',
-        hora_fin: '17:00',
-        ubicacion: t('calendar.location1'),
-        cupos: 20,
-        ocupados: 13,
-        color: 'verde',
-        desplazamiento: 0
-      },
-      {
-        dia: 1,
-        titulo: t('calendar.sample2'),
-        hora_inicio: '10:00',
-        hora_fin: '12:00',
-        ubicacion: t('calendar.location2'),
-        cupos: 8,
-        ocupados: 8,
-        color: 'azul',
-        desplazamiento: 0
-      },
-      {
-        dia: 2,
-        titulo: t('calendar.sample3'),
-        hora_inicio: '08:00',
-        hora_fin: '10:00',
-        ubicacion: t('calendar.location3'),
-        cupos: 12,
-        ocupados: 10,
-        color: 'amarillo',
-        desplazamiento: 0
-      },
-      {
-        dia: 3,
-        titulo: t('calendar.sample4'),
-        hora_inicio: '09:00',
-        hora_fin: '10:30',
-        ubicacion: t('calendar.location4'),
-        cupos: 15,
-        ocupados: 12,
-        color: 'morado',
-        desplazamiento: 1
-      },
-      {
-        dia: 4,
-        titulo: t('calendar.sample5'),
-        hora_inicio: '08:00',
-        hora_fin: '11:00',
-        ubicacion: t('calendar.location5'),
-        cupos: 6,
-        ocupados: 4,
-        color: 'verde',
-        desplazamiento: 0
-      }
-    ];
-
-    return actividades.map((item, indice) => ({
-      id_turno: -(indice + 1),
-      titulo: item.titulo,
-      descripcion: t('calendar.exampleDescription'),
-      fecha: fechaISO(sumarDias(lunesActual, item.dia)),
-      hora_inicio: item.hora_inicio,
-      hora_fin: item.hora_fin,
-      ubicacion: item.ubicacion,
-      cupos: item.cupos,
-      ocupados: item.ocupados,
-      estado: 'publicado',
-      color: item.color,
-      desplazamiento: item.desplazamiento
-    }));
+  let controlador: AbortController | null = null;
+  let estadoUI: EstadoUI = 'loading';
+  let turnosActuales: Turno[] = [];
+  let seleccionado: Turno | null = null;
+  let claveError = 'calendarLive.error';
+  let avisoNoEncontrado = false;
+  function hoyPeruFecha() {
+    const partes = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Lima', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+    const d = Object.fromEntries(partes.map(p => [p.type,p.value]));
+    return new Date(`${d.year}-${d.month}-${d.day}T12:00:00`);
   }
-
+  function vigente(turno: Turno) { return Date.parse(`${turno.fecha}T${turno.hora_inicio}:00-05:00`) > Date.now(); }
   function actualizarFechas() {
     const domingo = sumarDias(lunesActual, 6);
 
-    if (mesTexto) {
-      mesTexto.textContent = new Intl.DateTimeFormat(idiomaActual() === 'en' ? 'en-US' : 'es-PE', {
-        month: 'long',
-        year: 'numeric'
-      }).format(lunesActual);
-    }
-
-    if (rangoTexto) {
-      rangoTexto.textContent = t('calendar.weekOf')
-        .replace('{d1}', String(lunesActual.getDate()))
-        .replace('{d2}', String(domingo.getDate()))
-        .replace('{month}', new Intl.DateTimeFormat(idiomaActual() === 'en' ? 'en-US' : 'es-PE', { month: 'long', year: 'numeric' }).format(domingo));
-    }
+    const locale = idiomaActual() === 'en' ? 'en-US' : 'es-PE';
+    const mes = (d: Date) => idiomaActual() === 'qu' ? `${d.getMonth()+1}/${d.getFullYear()}` : new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(d);
+    if (mesTexto) mesTexto.textContent = lunesActual.getMonth() === domingo.getMonth() ? mes(lunesActual) : `${mes(lunesActual)} – ${mes(domingo)}`;
+    if (rangoTexto) rangoTexto.textContent = traducirConDatos('calendarLive.weekRange',{desde:formatoFecha(lunesActual),hasta:formatoFecha(domingo)});
   }
 
-  function mostrarMensaje(texto: string, esError = false) {
+  function mostrarEstado() {
     if (!mensaje) return;
-
-    mensaje.textContent = texto;
-    mensaje.className = esError
-      ? `mt-3 rounded-lg bg-red-50 px-4 py-3 text-xs text-red-900
-         dark:bg-red-950 dark:text-red-200`
-      : `mt-3 rounded-lg bg-emerald-50 px-4 py-3 text-xs text-emerald-900
-         dark:bg-emerald-950 dark:text-emerald-200`;
+    mensaje.dataset.estado = estadoUI;
+    const tipo = {loading:'informacion',empty:'informacion',ideal:'exito',partial:'advertencia',error:'error'}[estadoUI];
+    const clave = estadoUI === 'loading' ? 'calendar.loadingDb' : estadoUI === 'error' ? claveError : estadoUI === 'partial' && turnosActuales.length >= 200 ? 'calendarLive.limit' : `calendarLive.${estadoUI}`;
+    const texto = document.querySelector<HTMLElement>('#texto-calendario');
+    if (texto) { texto.replaceChildren(); const icono=document.createElement('span'); icono.className='vt42-icono'; icono.setAttribute('aria-hidden','true'); icono.innerHTML=obtenerIcono(tipo); texto.append(icono,document.createTextNode(t(clave)+(avisoNoEncontrado?' '+t('calendarLive.notFound'):''))); }
+    mensaje.className = `mt-3 rounded-lg px-4 py-3 text-xs vt42-estado vt42-${estadoUI}`;
+    document.getElementById('reintentar-calendario')!.hidden = estadoUI !== 'error';
+    dias?.setAttribute('aria-busy',String(estadoUI === 'loading'));
   }
 
   // CREAR LAS 7 COLUMNAS
@@ -576,7 +461,7 @@ import AppShell from '../components/AppShell.astro';
     dias.replaceChildren();
 
     const nombres = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
-    const nombresMostrar = idiomaActual() === 'en' ? ['MON','TUE','WED','THU','FRI','SAT','SUN'] : nombres;
+    const nombresMostrar = idiomaActual() === 'en' ? ['MON','TUE','WED','THU','FRI','SAT','SUN'] : idiomaActual() === 'qu' ? ['1','2','3','4','5','6','7'].map(n=>`${n} · ${t('calendar.date')}`) : nombres;
 
     for (let indice = 0; indice < 7; indice++) {
       const fecha = sumarDias(lunesActual, indice);
@@ -611,17 +496,8 @@ import AppShell from '../components/AppShell.astro';
           const tarjeta = document.createElement('button');
           tarjeta.type = 'button';
 
-          const colores = ['verde', 'azul', 'amarillo', 'morado'];
-          const color = turno.color ||
-            colores[(indice + posicion) % colores.length];
-
+          const color = turno.estado === 'borrador' ? 'morado' : turno.estado === 'publicado' && vigente(turno) && turno.ocupados < turno.cupos ? 'amarillo' : turno.estado === 'cancelado' ? 'gris' : 'verde';
           tarjeta.className = `vt-turno vt-turno-${color}`;
-
-          // En la captura Figma, capacitación aparece más abajo.
-          if (turno.desplazamiento) {
-            tarjeta.style.marginTop = '60px';
-          }
-
           const titulo = document.createElement('span');
           titulo.className = 'vt-turno-titulo';
           titulo.textContent = turno.titulo;
@@ -638,7 +514,8 @@ import AppShell from '../components/AppShell.astro';
             `${turno.hora_inicio}–${turno.hora_fin} · ` +
             (disponibles === 0
               ? t('calendar.full')
-              : `${disponibles} ${t('calendar.slots')}`);
+              : traducirConDatos('calendarLive.openSlots',{n:disponibles}));
+          horario.textContent += ` · ${t(claveEstadoTurno(turno.estado) || 'calendar.status')}`;
 
           tarjeta.setAttribute(
             'aria-label',
@@ -667,6 +544,7 @@ import AppShell from '../components/AppShell.astro';
   function abrirDetalle(turno: Turno) {
     if (!modal || !tituloDetalle || !datosDetalle) return;
 
+    seleccionado = turno;
     tituloDetalle.textContent = turno.titulo;
     datosDetalle.replaceChildren();
 
@@ -678,8 +556,8 @@ import AppShell from '../components/AppShell.astro';
       [t('calendar.available'), String(
         Math.max(0, Number(turno.cupos) - Number(turno.ocupados))
       )],
-      [t('calendar.status'), turno.estado === 'publicado' ? t('calendar.published') : turno.estado === 'borrador' ? t('calendar.draft') : turno.estado],
-      [t('calendar.description'), turno.descripcion || t('calendar.noDescription')]
+      [t('calendar.status'), claveEstadoTurno(turno.estado) ? t(claveEstadoTurno(turno.estado)!) : turno.estado],
+      [t('calendar.description'), turno.descripcion?.startsWith('Funciones y habilidades: ') ? traducirConDatos('calendarLive.functions',{texto:turno.descripcion.slice('Funciones y habilidades: '.length)}) : turno.descripcion || t('calendar.noDescription')]
     ];
 
     for (const [etiqueta, valor] of filas) {
@@ -698,11 +576,10 @@ import AppShell from '../components/AppShell.astro';
       datosDetalle.append(fila);
     }
 
-    // No permitir que un turno simulado de Figma genere asignaciones.
+    // Solo turnos publicados que aún no empiezan permiten nuevas asignaciones.
     const enlaceAsignar = document.querySelector<HTMLAnchorElement>('#asignar-personal-turno');
     if (enlaceAsignar) {
-      const esReal = estadoSelector?.value === 'real' && turno.id_turno > 0;
-      const sePuedeAsignar = esReal && turno.estado === 'publicado';
+      const sePuedeAsignar = turno.id_turno > 0 && turno.estado === 'publicado' && vigente(turno);
       enlaceAsignar.hidden = !sePuedeAsignar;
       enlaceAsignar.classList.toggle('hidden', !sePuedeAsignar);
       enlaceAsignar.classList.toggle('block', sePuedeAsignar);
@@ -711,172 +588,65 @@ import AppShell from '../components/AppShell.astro';
       }
     }
 
-    modal.showModal();
+    if (!modal.open) modal.showModal();
   }
 
-  // CONSULTAR TURNOS REALES
-  async function consultarMySQL() {
-    const identificador = ++solicitudActual;
-
-    dibujarCalendario([], true);
-    mostrarMensaje(t('calendar.loadingDb'));
-
-    const desde = fechaISO(lunesActual);
-    const hasta = fechaISO(sumarDias(lunesActual, 6));
-
+  // Validar la respuesta antes de presentar datos como reales.
+  function validarTurno(v: unknown): v is Turno {
+    if (!v || typeof v !== 'object') return false;
+    const x = v as Turno;
+    return Number.isSafeInteger(Number(x.id_turno)) && Number(x.id_turno)>0 && typeof x.titulo==='string' &&
+      typeof x.fecha==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha) && Number.isFinite(Date.parse(x.fecha)) && new Date(x.fecha+'T00:00:00Z').toISOString().slice(0,10)===x.fecha && typeof x.hora_inicio==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora_inicio) &&
+      typeof x.hora_fin==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora_fin) && typeof x.ubicacion==='string' &&
+      (x.descripcion===null || typeof x.descripcion==='string') && ['publicado','borrador','completado','cancelado'].includes(x.estado) &&
+      (typeof x.cupos==='number'||typeof x.cupos==='string'&&/^\d+$/.test(x.cupos)) && (typeof x.ocupados==='number'||typeof x.ocupados==='string'&&/^\d+$/.test(x.ocupados)) && Number.isInteger(Number(x.cupos)) && Number(x.cupos)>0 && Number.isInteger(Number(x.ocupados)) && Number(x.ocupados)>=0;
+  }
+  async function consultarMySQL(manual = false) {
+    const id = ++solicitudActual;
+    controlador?.abort();
+    const ctrl = new AbortController(); controlador=ctrl;
+    const timeout = window.setTimeout(()=>ctrl.abort(),15000);
+    if (modal?.open) modal.close();
+    seleccionado=null; avisoNoEncontrado=false; turnosActuales=[]; estadoUI='loading';
+    actualizarFechas(); dibujarCalendario([],true); mostrarEstado();
+    const desde=fechaISO(lunesActual), hasta=fechaISO(sumarDias(lunesActual,6));
     try {
-      const respuesta = await fetch(
-        `http://localhost:3006/api/turnos?desde=${desde}&hasta=${hasta}`,
-        { credentials: 'include' }
-      );
-
-      if (identificador !== solicitudActual) return;
-
-      if (respuesta.status === 401) {
-        window.location.replace('/login');
-        return;
+      const respuesta=await fetch(`http://localhost:3006/api/turnos?desde=${desde}&hasta=${hasta}`,{credentials:'include',signal:ctrl.signal});
+      if(id!==solicitudActual) return;
+      if(respuesta.status===401){ window.location.replace('/login'); return; }
+      if(!respuesta.ok){
+        const datos=await respuesta.json().catch(()=>null);
+        const claves: Record<string,string>={'No tienes permisos para esta operación.':'calendarLive.denied','Primero cambia tu contraseña temporal.':'coordModules.changePassword','No tienes una organización activa asignada.':'coordModules.noOrg','Fechas incorrectas. Usa YYYY-MM-DD.':'calendarLive.range','El intervalo debe tener entre 1 y 32 días.':'calendarLive.range'};
+        throw new Error(claves[datos?.mensaje] || 'calendarLive.error');
       }
-
-      if (!respuesta.ok) {
-        throw new Error(t('calendar.loadFailed'));
-      }
-
-      const resultado = await respuesta.json();
-
-      if (identificador !== solicitudActual) return;
-
-      const turnos: Turno[] = resultado.turnos ?? [];
-
-      dibujarCalendario(turnos);
-
-      // Si el usuario vino desde la pantalla de resultado, abrir el
-      // turno solicitado solo una vez y únicamente con datos de MySQL.
-      if (abrirTurnoDesdeURL) {
-        const turnoObjetivo = turnos.find(turno => turno.id_turno === abrirTurnoDesdeURL);
-        if (turnoObjetivo) {
-          abrirTurnoDesdeURL = null;
-          abrirDetalle(turnoObjetivo);
-        }
-      }
-
-      mostrarMensaje(
-        turnos.length === 0
-          ? t('calendar.none')
-          : t('calendar.found').replace('{count}', String(turnos.length))
-      );
-
-    } catch {
-      if (identificador !== solicitudActual) return;
-
-      dibujarCalendario([]);
-      mostrarMensaje(
-        t('calendar.backendError'),
-        true
-      );
-    }
+      const datos=await respuesta.json(); if(id!==solicitudActual) return;
+      if(datos?.estado!=='ok'||datos.origen!=='mysql'||!Array.isArray(datos.turnos)||datos.total!==datos.turnos.length||!datos.turnos.every(validarTurno)) throw new Error('calendarLive.invalid');
+      turnosActuales=datos.turnos.map((x:Turno)=>({...x,id_turno:Number(x.id_turno),cupos:Number(x.cupos),ocupados:Number(x.ocupados)}));
+      estadoUI=determinarEstadoCalendario(turnosActuales.map(x=>({...x,vigente:vigente(x)})));
+      dibujarCalendario(turnosActuales);
+      if(abrirTurnoDesdeURL){const objetivo=turnosActuales.find(x=>x.id_turno===abrirTurnoDesdeURL); abrirTurnoDesdeURL=null; if(objetivo) abrirDetalle(objetivo); else avisoNoEncontrado=true;}
+      mostrarEstado(); if(manual) notificar('exito',t('calendarLive.updated'),t('dashboardLive.stateIdeal'));
+    } catch(e){
+      if(id!==solicitudActual) return;
+      estadoUI='error'; claveError=e instanceof Error && t(e.message,'es')!==e.message ? e.message : 'calendarLive.error';
+      dibujarCalendario([]); mostrarEstado(); if(manual) notificar('error',t(claveError),t('shiftLive.errorTitle'));
+    } finally {window.clearTimeout(timeout);}
   }
-
-  // CAMBIAR ENTRE ESTADOS DE LA INTERFAZ
-  function actualizarEstado() {
-    if (!autorizado) return;
-
-    ++solicitudActual;
-    actualizarFechas();
-
-    const estado = estadoSelector?.value ?? 'ideal';
-
-    if (origenTexto) {
-      origenTexto.textContent = estado === 'real'
-        ? t('calendar.realOrigin')
-        : t('calendar.demoOrigin');
-
-      origenTexto.className = estado === 'real'
-        ? 'text-xs text-emerald-700 dark:text-emerald-400'
-        : 'text-xs text-amber-800 dark:text-amber-300';
-    }
-
-    if (estado === 'real') {
-      consultarMySQL();
-    } else if (estado === 'ideal') {
-      dibujarCalendario(datosFigma());
-      mostrarMensaje(
-        t('calendar.idealInfo')
-      );
-    } else if (estado === 'empty') {
-      dibujarCalendario([]);
-      mostrarMensaje(
-        t('calendar.emptyInfo')
-      );
-    } else if (estado === 'loading') {
-      dibujarCalendario([], true);
-      mostrarMensaje(
-        t('calendar.loadingInfo')
-      );
-    } else if (estado === 'partial') {
-      dibujarCalendario(datosFigma().slice(0, 2));
-      mostrarMensaje(
-        t('calendar.partialInfo')
-      );
-    } else if (estado === 'error') {
-      dibujarCalendario([]);
-      mostrarMensaje(
-        t('calendar.errorInfo'),
-        true
-      );
-    }
-  }
-
-  // NAVEGACIÓN ENTRE SEMANAS
-  document.querySelector('#anterior')?.addEventListener('click', () => {
-    lunesActual = sumarDias(lunesActual, -7);
-    actualizarEstado();
-  });
-
-  document.querySelector('#siguiente')?.addEventListener('click', () => {
-    lunesActual = sumarDias(lunesActual, 7);
-    actualizarEstado();
-  });
-
-  document.querySelector('#hoy')?.addEventListener('click', () => {
-    lunesActual = obtenerLunes(new Date());
-
-    if (estadoSelector) {
-      estadoSelector.value = 'real';
-    }
-
-    actualizarEstado();
-  });
-
-  estadoSelector?.addEventListener('change', () => {
-    if (estadoSelector.value === 'ideal') {
-      lunesActual = new Date(lunesFigma);
-    }
-
-    if (estadoSelector.value === 'real') {
-      lunesActual = obtenerLunes(new Date());
-    }
-
-    actualizarEstado();
-  });
-
-  // ESPERAR LA AUTENTICACIÓN DEL APP SHELL
-  document.addEventListener(
-    'volunturno:autorizado',
-    () => {
-      autorizado = true;
-      actualizarEstado();
-    },
-    { once: true }
-  );
-
-  // Redibujar textos y fechas en el idioma activo manteniendo el estado y la semana.
-  document.addEventListener('volunturno:idioma', () => {
-    aplicarTraducciones();
-    actualizarFechas();
-    if (autorizado) actualizarEstado();
-    else if (tituloDetalle && !modal?.open) tituloDetalle.textContent = t('calendar.detail');
-  });
-  aplicarTraducciones();
-  actualizarFechas();
-  dibujarCalendario([]);
+  function navegar(fecha: Date){lunesActual=fecha; abrirTurnoDesdeURL=null; void consultarMySQL();}
+  document.querySelector('#anterior')?.addEventListener('click',()=>navegar(sumarDias(lunesActual,-7)));
+  document.querySelector('#siguiente')?.addEventListener('click',()=>navegar(sumarDias(lunesActual,7)));
+  document.querySelector('#hoy')?.addEventListener('click',()=>navegar(obtenerLunes(hoyPeruFecha())));
+  document.querySelector('#actualizar-calendario')?.addEventListener('click',()=>void consultarMySQL(true));
+  document.querySelector('#reintentar-calendario')?.addEventListener('click',()=>void consultarMySQL(true));
+  modal?.addEventListener('close',()=>{if(!modal.open) seleccionado=null;});
+  document.addEventListener('volunturno:idioma',()=>{aplicarTraducciones();actualizarFechas();dibujarCalendario(turnosActuales,estadoUI==='loading');mostrarEstado();if(modal?.open&&seleccionado) abrirDetalle(seleccionado);});
+  aplicarTraducciones(); void consultarMySQL();
 </script>
+<style is:global>
+  .vt42-estado { border:1px solid var(--vt-border,#cbd5e1); background:var(--vt-card,#fff); color:var(--vt-foreground,#0f172a); }
+  .vt42-ideal { border-color:#15803d; } .vt42-partial { border-color:#b45309; } .vt42-error { border-color:#b91c1c; } .vt42-loading { border-color:#2563eb; }
+  .vt42-icono { display:inline-flex; vertical-align:middle; width:22px; height:22px; margin-inline-end:8px; }
+  .vt42-icono svg { width:100%; height:100%; }
+  .vt-turno-gris { background:#e2e8f0; color:#334155; } .dark .vt-turno-gris {background:#334155;color:#f1f5f9;}
+  [hidden] {display:none!important;}
+</style>

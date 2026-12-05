@@ -244,7 +244,7 @@ router.put('/:id', async (req, res) => {
     }
 
     const [usuarios] = await db.execute(
-      `SELECT u.id_usuario
+      `SELECT u.id_usuario, u.correo
        FROM usuarios u
        INNER JOIN miembros_organizacion m
          ON m.id_usuario = u.id_usuario
@@ -265,6 +265,10 @@ router.put('/:id', async (req, res) => {
     const nombreLimpio = nombre.trim();
     const apellidoLimpio = apellido.trim();
     const correoLimpio = correo.trim().toLowerCase();
+    // El correo es la identidad de Auth, no un dato editable por un tercero.
+    if (String(usuarios[0].correo).trim().toLowerCase() !== correoLimpio) {
+      return res.status(409).json({ mensaje: 'El correo de acceso no puede modificarse desde Personal.' });
+    }
     const telefonoLimpio = typeof telefono === 'string' && telefono.trim()
       ? telefono.trim() : null;
 
@@ -272,7 +276,7 @@ router.put('/:id', async (req, res) => {
     // editar una cuenta si su pertenencia cambió entre las dos consultas.
     await db.execute(
       `UPDATE usuarios u
-       SET u.nombre = ?, u.apellido = ?, u.correo = ?, u.telefono = ?
+       SET u.nombre = ?, u.apellido = ?, u.telefono = ?
        WHERE u.id_usuario = ?
          AND u.rol = 'voluntario'
          AND u.activo = 1
@@ -282,8 +286,7 @@ router.put('/:id', async (req, res) => {
              AND m.id_organizacion = ?
              AND m.rol_miembro = 'voluntario'
          )`,
-      [nombreLimpio, apellidoLimpio, correoLimpio,
-       telefonoLimpio, id, organizacion.id_organizacion]
+      [nombreLimpio, apellidoLimpio, telefonoLimpio, id, organizacion.id_organizacion]
     );
 
     return res.json({

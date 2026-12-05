@@ -1,0 +1,44 @@
+---
+import CabeceraPublica from './CabeceraPublica.astro';
+import '../styles/acceso-v4.css';
+const api = import.meta.env.PUBLIC_API_URL || 'http://localhost:3006';
+---
+<div class="vt-access-page">
+  <CabeceraPublica/>
+  <main id="contenido-principal" tabindex="-1" class="vt-access-main">
+    <div class="vt-access-frame">
+      <aside class="vt-access-story" aria-labelledby="vt-story-title" data-api={api}>
+        <div class="vt-access-photo" hidden><img id="vt-access-photo" alt="" decoding="async" referrerpolicy="no-referrer"/></div>
+        <div class="vt-access-story-copy">
+          <h2 id="vt-story-title" data-i18n="publicV4.authTitle">El cambio empieza con una acción.</h2>
+          <p data-i18n="publicV4.authIntro">Conecta con tu comunidad.</p>
+          <div id="vt-access-event" class="vt-access-event" hidden><strong id="vt-access-event-title"></strong><span id="vt-access-event-org"></span></div>
+        </div>
+      </aside>
+      <div class="vt-access-form"><slot/></div>
+    </div>
+  </main>
+</div>
+<script>
+  import { baseApi, consultarCatalogo, seleccionarFotoAcceso, rutaFoto, fechaPublica } from '../utils/catalogo-publico.mjs';
+  import { idiomaActual } from '../utils/i18n';
+  const panel=document.querySelector<HTMLElement>('.vt-access-story');
+  const desktop=window.matchMedia('(min-width: 801px)');
+  let cargado=false;
+  async function mostrarActividad(){
+    if(!panel||!desktop.matches||cargado)return;
+    cargado=true;
+    try{
+      const api=baseApi(panel.dataset.api);const {eventos}=await consultarCatalogo(api);const evento=seleccionarFotoAcceso(eventos);
+      if(!evento)return;
+      const foto=document.querySelector<HTMLImageElement>('#vt-access-photo')!, cont=foto.parentElement!;
+      const ficha=document.getElementById('vt-access-event')!;
+      foto.addEventListener('load',()=>{cont.hidden=false;},{once:true});foto.addEventListener('error',()=>{cont.hidden=true;},{once:true});
+      foto.src=api+rutaFoto(evento.id_turno);
+      document.getElementById('vt-access-event-title')!.textContent=evento.titulo;
+      const fecha=()=>{document.getElementById('vt-access-event-org')!.textContent=`${evento.organizacion} · ${fechaPublica(evento.fecha,idiomaActual())}`;};
+      fecha();document.addEventListener('volunturno:idioma',fecha);ficha.hidden=false;
+    }catch{/* El contenido contextual nunca bloquea el acceso. */}
+  }
+  mostrarActividad();desktop.addEventListener('change',mostrarActividad);
+</script>

@@ -1,12 +1,13 @@
-
     import { Router } from 'express';
     import bcrypt from 'bcryptjs';
     import jwt from 'jsonwebtoken';
     import { rateLimit } from 'express-rate-limit';
     import db from '../config/db.mjs';
+import registroRouter from './registro.mjs';
 
     // Crear las rutas de autenticación
     const router = Router();
+    router.use(registroRouter);
 
     // Nombre de la cookie que guardará la sesión
     const COOKIE = 'volunturno_sesion';
@@ -53,7 +54,7 @@
         `SELECT id_usuario, nombre, apellido, correo,
                 rol, requiere_cambio_password
         FROM usuarios
-        WHERE id_usuario = ? AND activo = 1
+        WHERE id_usuario = ? AND activo = 1 AND correo_verificado = 1
         LIMIT 1`,
         [datos.sub]
         );
@@ -96,7 +97,7 @@
         `SELECT id_usuario, nombre, apellido, correo,
                 password_hash, rol, requiere_cambio_password
         FROM usuarios
-        WHERE correo = ? AND activo = 1
+        WHERE correo = ? AND activo = 1 AND correo_verificado = 1
         LIMIT 1`,
         [email.trim().toLowerCase()]
         );

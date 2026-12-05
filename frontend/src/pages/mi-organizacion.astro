@@ -8,6 +8,9 @@ import PortalShell from '../components/PortalShell.astro';
     titulo="Mi organización"
     descripcion="Conoce el grupo al que perteneces."
   >
+    <div class="mb-4 flex flex-wrap items-center gap-3"><div id="vol-estado" class="flex-1" role="status" aria-live="polite"></div><button id="vol-actualizar" type="button" class="vt-ui-button vt-ui-button--outline min-h-10 rounded-lg border px-4 text-sm" data-i18n="volLive.refresh" disabled>Actualizar</button></div>
+    <div id="vol-skeleton" class="hidden mb-4 space-y-2" aria-hidden="true"><div class="vt-ui-skeleton h-10 rounded-lg"></div><div class="vt-ui-skeleton h-10 rounded-lg"></div></div>
+
     <!-- Vista de consulta fiel a volOrg · Mi organización (Figma).
          No administra miembros, contraseñas ni solicitudes. -->
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(280px,1fr)]">
@@ -22,7 +25,8 @@ import PortalShell from '../components/PortalShell.astro';
         </div>
         <p id="org-sin-vinculo" class="hidden text-sm leading-6 text-slate-600 dark:text-slate-300" data-i18n="volOrg.noMembership">Todavía no estás vinculado a una organización. Cuando tu coordinador te incorpore, sus datos aparecerán aquí.</p>
         <p id="org-error" role="alert" class="hidden rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-i18n="volOrg.loadError">No se pudo consultar tu organización. Revisa la conexión con el servidor.</p>
-        <a href="/portal" class="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-emerald-700 px-6 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" data-i18n="volOrg.backToShifts">Volver a mis turnos</a>
+        <a href="/explorar-organizaciones" class="vt-ui-button vt-ui-button--outline mt-4" data-i18n="membership.explore">Explorar organizaciones</a>
+         <a href="/portal" class="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-emerald-700 px-6 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" data-i18n="volOrg.backToShifts">Volver a mis turnos</a>
       </section>
 
       <aside class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="org-pertenencia-titulo">
@@ -39,66 +43,10 @@ import PortalShell from '../components/PortalShell.astro';
 </Layout>
 
 <script>
-  import { portalApi } from '../utils/portalApi';
-  import { traducir as t } from '../utils/i18n';
-
-  type Organizacion = {
-    id_organizacion: number;
-    nombre: string;
-    tipo: string;
-    ciudad: string;
-    descripcion?: string | null;
-    coordinador?: string | null;
-  };
-
-  let organizacion: Organizacion | null = null;
-  let cargado = false;
-  let errorCarga = false;
-
-  function mostrar(id: string, visible: boolean) {
-    document.getElementById(id)?.classList.toggle('hidden', !visible);
-  }
-
-  function escribir(id: string, valor: string) {
-    const nodo = document.getElementById(id);
-    if (nodo) nodo.textContent = valor;
-  }
-
-  function renderizar() {
-    mostrar('org-loading', !cargado);
-    mostrar('org-error', cargado && errorCarga);
-    mostrar('org-detalles', cargado && !errorCarga && Boolean(organizacion));
-    mostrar('org-sin-vinculo', cargado && !errorCarga && !organizacion);
-
-    if (cargado && !errorCarga && organizacion) {
-      escribir('org-nombre', organizacion.nombre);
-      escribir('org-tipo', organizacion.tipo || t('volOrg.unavailable'));
-      escribir('org-ciudad', organizacion.ciudad || t('volOrg.unavailable'));
-      escribir('org-coordinador', organizacion.coordinador || t('volOrg.unavailable'));
-      escribir('org-estado', organizacion.nombre);
-      escribir('org-resumen', [organizacion.tipo, organizacion.ciudad].filter(Boolean).join(' · '));
-    } else {
-      escribir('org-estado', t('volOrg.noOrganization'));
-      escribir('org-resumen', errorCarga ? t('volOrg.loadError') : t('volOrg.noMembership'));
-    }
-  }
-
-  async function cargarOrganizacion() {
-    cargado = false;
-    errorCarga = false;
-    renderizar();
-    try {
-      const datos = await portalApi<{ organizacion: Organizacion | null }>('/api/voluntario/organizacion');
-      organizacion = datos.organizacion ?? null;
-    } catch {
-      organizacion = null;
-      errorCarga = true;
-    } finally {
-      cargado = true;
-      renderizar();
-    }
-  }
-
-  document.addEventListener('volunturno:voluntario-autorizado', () => void cargarOrganizacion());
-  document.addEventListener('volunturno:idioma', () => renderizar());
+import {apiVol,nodo,boton,estado,exigir,orgValida,marcarTexto,textoOriginal,errorVol,limpiar,alAutorizar,avisoUI} from '../utils/vol-stack';
+const actualizar=boton('vol-actualizar');let ocupado=false;
+function mostrar(id:string,si:boolean){nodo(id).classList.toggle('hidden',!si);}
+function valor(id:string,v:string|null|undefined){if(v)textoOriginal(nodo(id),v);else marcarTexto(nodo(id),'volOrg.unavailable');}
+async function cargar(manual=false){if(ocupado)return;ocupado=true;actualizar.disabled=true;limpiar(nodo('org-error'));estado('loading');mostrar('org-loading',true);mostrar('org-detalles',false);mostrar('org-sin-vinculo',false);marcarTexto(nodo('org-estado'),'volOrg.loading');textoOriginal(nodo('org-resumen'),'');try{const d=await apiVol('/api/voluntario/organizacion');exigir(d.organizacion===null||orgValida(d.organizacion));const o=d.organizacion;document.dispatchEvent(new CustomEvent('volunturno:organizacion-actualizada',{detail:o}));if(o){valor('org-nombre',o.nombre);valor('org-tipo',o.tipo);valor('org-ciudad',o.ciudad);valor('org-coordinador',o.coordinador);textoOriginal(nodo('org-estado'),o.nombre);textoOriginal(nodo('org-resumen'),[o.tipo,o.ciudad].filter(Boolean).join(' · '));mostrar('org-detalles',true);const parcial=!o.tipo||!o.ciudad||!o.coordinador;estado(parcial?'partial':'ideal',parcial?'volLive.orgPartial':'volLive.ideal');}else{marcarTexto(nodo('org-estado'),'volOrg.noOrganization');marcarTexto(nodo('org-resumen'),'volOrg.noMembership');mostrar('org-sin-vinculo',true);estado('empty','volOrg.noMembership');}if(manual)avisoUI('exito','volLive.updated');}catch(e){estado('error');marcarTexto(nodo('org-estado'),'volLive.orgUnavailable');errorVol(nodo('org-error'),e,manual);}finally{mostrar('org-loading',false);ocupado=false;actualizar.disabled=false;}}
+actualizar.addEventListener('click',()=>void cargar(true));alAutorizar(()=>void cargar());
 </script>

@@ -12,50 +12,51 @@ import AppShell from '../components/AppShell.astro';
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Gestión de reemplazos · MySQL</p>
-          <h2 id="reemplazos-organizacion" class="mt-1 text-lg font-bold">Cargando organización...</h2>
-          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">La asignación rechazada se conserva en el historial.</p>
+          <p class="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-i18n="replacements.management">Gestión de reemplazos · MySQL</p>
+          <h2 id="reemplazos-organizacion" class="mt-1 text-lg font-bold" data-i18n="replacements.loadingOrg">Cargando organización...</h2>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300" data-i18n="replacements.preserve">La asignación rechazada se conserva en el historial.</p>
         </div>
-        <button id="reemplazos-actualizar" type="button" class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:hover:bg-slate-800">Actualizar</button>
+        <button id="reemplazos-actualizar" type="button" class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:hover:bg-slate-800" data-i18n="replacements.refresh">Actualizar</button>
       </div>
 
       <p id="reemplazos-mensaje" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></p>
+      <div id="coord-estado" role="status" aria-live="polite" class="rounded-lg border p-3 text-sm" data-i18n="coordLive.loading">Consultando información…</div>
 
       <div class="grid gap-3 sm:grid-cols-3">
         <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
-          <p class="text-sm text-slate-600 dark:text-slate-300">Rechazos por cubrir</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300" data-i18n="replacements.pending">Rechazos por cubrir</p>
           <p id="total-pendientes" class="mt-2 text-3xl font-bold text-amber-700 dark:text-amber-300">—</p>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Solo turnos que todavía no comienzan</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="replacements.future">Solo turnos que todavía no comienzan</p>
         </article>
         <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
-          <p class="text-sm text-slate-600 dark:text-slate-300">Reemplazos registrados</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300" data-i18n="replacements.registered">Reemplazos registrados</p>
           <p id="total-reemplazos" class="mt-2 text-3xl font-bold">—</p>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Conservados en el historial</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="replacements.historyNote">Conservados en el historial</p>
         </article>
         <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900">
-          <p class="text-sm text-slate-600 dark:text-slate-300">Reemplazos confirmados</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300" data-i18n="replacements.confirmed">Reemplazos confirmados</p>
           <p id="total-confirmados" class="mt-2 text-3xl font-bold text-emerald-700 dark:text-emerald-300">—</p>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Aceptados por el nuevo voluntario</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="replacements.accepted">Aceptados por el nuevo voluntario</p>
         </article>
       </div>
 
       <div class="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(260px,.85fr)_minmax(0,1.3fr)]">
         <section class="min-w-0 rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-rechazos">
-          <h2 id="titulo-rechazos" class="font-bold">Turnos que necesitan reemplazo</h2>
-          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Voluntarios que rechazaron turnos futuros.</p>
-          <label for="buscar-rechazo" class="mt-4 block text-sm font-medium">Buscar actividad o voluntario</label>
-          <input id="buscar-rechazo" type="search" placeholder="Nombre, actividad o fecha"
+          <h2 id="titulo-rechazos" class="font-bold" data-i18n="replacements.need">Turnos que necesitan reemplazo</h2>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300" data-i18n="replacements.futureDeclined">Voluntarios que rechazaron turnos futuros.</p>
+          <label for="buscar-rechazo" class="mt-4 block text-sm font-medium" data-i18n="replacements.search">Buscar actividad o voluntario</label>
+          <input id="buscar-rechazo" type="search" placeholder="Nombre, actividad o fecha" data-i18n-placeholder="replacements.searchPlaceholder"
             class="mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-slate-700 dark:bg-slate-800" />
           <div id="lista-rechazos" class="mt-3 space-y-2" aria-live="polite">
-            <p class="text-sm text-slate-500">Cargando reemplazos pendientes...</p>
+            <p class="text-sm text-slate-500" data-i18n="replacements.loadingPending">Cargando reemplazos pendientes...</p>
           </div>
         </section>
 
         <section class="min-w-0 rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-candidatos">
-          <h2 id="titulo-candidatos" class="font-bold">Asignar reemplazante</h2>
-          <p id="reemplazos-detalle" class="mt-1 text-sm text-slate-600 dark:text-slate-300">Selecciona un rechazo de la izquierda.</p>
+          <h2 id="titulo-candidatos" class="font-bold" data-i18n="replacements.assign">Asignar reemplazante</h2>
+          <p id="reemplazos-detalle" class="mt-1 text-sm text-slate-600 dark:text-slate-300" data-i18n="replacements.select">Selecciona un rechazo de la izquierda.</p>
           <div id="lista-candidatos" class="mt-4 space-y-3" aria-live="polite">
-            <p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">Cuando selecciones un turno, consultaremos los voluntarios disponibles de esa misma organización.</p>
+            <p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-i18n="replacements.selectHelp">Cuando selecciones un turno, consultaremos los voluntarios disponibles de esa misma organización.</p>
           </div>
         </section>
       </div>
@@ -63,12 +64,12 @@ import AppShell from '../components/AppShell.astro';
       <section class="min-w-0 rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-historial-reemplazos">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="titulo-historial-reemplazos" class="font-bold">Historial de reemplazos</h2>
-            <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Quién rechazó cada turno, quién lo reemplazó y el estado actual.</p>
+            <h2 id="titulo-historial-reemplazos" class="font-bold" data-i18n="replacements.history">Historial de reemplazos</h2>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-300" data-i18n="replacements.historyHelp">Quién rechazó cada turno, quién lo reemplazó y el estado actual.</p>
           </div>
         </div>
         <div id="lista-historial-reemplazos" class="mt-3 grid gap-3 md:grid-cols-2" aria-live="polite">
-          <p class="text-sm text-slate-500">Cargando historial...</p>
+          <p class="text-sm text-slate-500" data-i18n="replacements.loadingHistory">Cargando historial...</p>
         </div>
       </section>
     </section>
@@ -76,6 +77,10 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+  import { confirmarDialogo } from '../utils/dialogos';
+  import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
+  import { traducirConDatos, aplicarTraducciones } from '../utils/i18n';
+
   const API = 'http://localhost:3006/api/reemplazos';
   const API_ASIGNACIONES = 'http://localhost:3006/api/asignaciones';
 
@@ -116,6 +121,68 @@ import AppShell from '../components/AppShell.astro';
   let seleccionado: number | null = null;
   let secuenciaConsulta = 0;
   let registrando = false;
+  let cargando = false;
+  let listo = false;
+  const estado = (e: import('../utils/ui-stack').EstadoUI, clave?: string) => estadoCoord(elemento('coord-estado'),e,clave);
+
+
+  type DatosTexto = Record<string, string | number>;
+  type Mensaje = { clave: string; datos?: DatosTexto; detalle?: string };
+  const t = (clave: string, datos: DatosTexto = {}) => traducirConDatos('replacements.' + clave, datos);
+  function vincular(nodo: HTMLElement, clave: string, datos: DatosTexto = {}) {
+    nodo.dataset.i18n = 'replacements.' + clave;
+    nodo.dataset.i18nParams = JSON.stringify(datos);
+    nodo.textContent = t(clave, datos);
+  }
+  function desvincular(nodo: HTMLElement, valor: string) {
+    delete nodo.dataset.i18n;
+    delete nodo.dataset.i18nParams;
+    nodo.textContent = valor;
+  }
+  const erroresConocidos: Record<string, string> = {
+    "Solo los coordinadores pueden gestionar reemplazos.": "errors.role",
+    "Primero debes cambiar tu contraseña temporal.": "errors.password",
+    "No tienes una única organización activa asignada.": "errors.org",
+    "No se pudieron consultar los reemplazos pendientes.": "errors.pending",
+    "No se pudo consultar el historial de reemplazos.": "errors.history",
+    "Indica una asignación original y un reemplazante válidos.": "errors.invalid",
+    "La asignación original no existe.": "errors.missingOriginal",
+    "El turno ya no existe.": "errors.missingShift",
+    "Este turno no pertenece a tu organización.": "errors.otherOrg",
+    "Solo se pueden cubrir turnos publicados que todavía no comienzan.": "errors.futureOnly",
+    "La asignación original debe estar rechazada.": "errors.notDeclined",
+    "Este rechazo ya tiene un reemplazo registrado.": "errors.duplicate",
+    "El voluntario que rechazó el turno no puede reemplazarse a sí mismo.": "errors.same",
+    "No se encontró un voluntario activo válido.": "errors.missingVolunteer",
+    "El reemplazante no pertenece a tu organización.": "errors.otherVolunteer",
+    "El voluntario ya tiene un registro en ese turno.": "errors.existingAssignment",
+    "El turno ya no tiene cupos disponibles.": "errors.full",
+    "El reemplazante no tiene disponibilidad para todo el turno.": "errors.unavailable",
+    "El reemplazante tiene otro turno en ese horario.": "errors.overlap",
+    "Ya existe un reemplazo o una asignación para ese turno.": "errors.conflict",
+    "No puedes gestionar este turno.": "errors.assignDenied"
+};
+  class ErrorApi extends Error {
+    constructor(public clave: string, public datos: DatosTexto = {}, public detalle?: string) {
+      super(clave);
+    }
+  }
+  function mensajeError(error: unknown, respaldo: string): Mensaje {
+    if (error instanceof ErrorSolicitud) return { clave: respaldo, detalle: traducirConDatos(error.message,{}) };
+    if (error instanceof ErrorApi) return { clave: error.clave, datos: error.datos, detalle: error.detalle };
+    return { clave: respaldo };
+  }
+  function vincularMensaje(nodo: HTMLElement, mensaje: Mensaje) {
+    if (!mensaje.detalle) { vincular(nodo, mensaje.clave, mensaje.datos); return; }
+    // Los mensajes nuevos del servidor conservan el detalle original, sin traducir datos arbitrarios.
+    vincular(nodo, 'serverDetail', { mensaje: t(mensaje.clave, mensaje.datos), detalle: mensaje.detalle });
+    nodo.dataset.vtErrorOriginal = JSON.stringify(mensaje);
+  }
+  function actualizarDetallesError() {
+    document.querySelectorAll<HTMLElement>('[data-vt-error-original]').forEach(nodo => {
+      try { vincularMensaje(nodo, JSON.parse(nodo.dataset.vtErrorOriginal || '{}')); } catch { /* conservar aviso */ }
+    });
+  }
 
   function fechaLegible(fecha: string) {
     const [a, m, d] = fecha.split('-');
@@ -123,40 +190,34 @@ import AppShell from '../components/AppShell.astro';
   }
 
   async function solicitar(url: string, opciones: RequestInit = {}) {
-    const respuesta = await fetch(url, {
-      ...opciones,
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...(opciones.headers ?? {}) }
-    });
-    if (respuesta.status === 401) {
-      window.location.replace('/login');
-      throw new Error('Inicia sesión nuevamente.');
+    try { return await solicitarCoord(url,opciones); }
+    catch(e) {
+      if(e instanceof ErrorSolicitud && !e.incierto) {
+        const clave=erroresConocidos[e.message];
+        if(clave) throw new ErrorApi(clave);
+      }
+      throw e;
     }
-    const datos = await respuesta.json().catch(() => ({}));
-    if (!respuesta.ok) throw new Error(datos.mensaje || `Error HTTP ${respuesta.status}`);
-    return datos;
   }
 
-  function aviso(texto: string, tipo: 'exito' | 'error' | 'info' = 'info') {
+  function aviso(mensaje: Mensaje | null, tipo: 'exito' | 'error' | 'info' = 'info', persistente = false) {
     const caja = elemento('reemplazos-mensaje');
-    caja.textContent = texto;
-    caja.className = !texto ? 'hidden' : 'rounded-lg border p-3 text-sm ' + (
-      tipo === 'error'
-        ? 'border-red-300 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100'
-        : tipo === 'exito'
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100'
-          : 'border-slate-300 bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-    );
+    delete caja.dataset.vtErrorOriginal;
+    if (!mensaje) { avisoCoord(caja,''); return; }
+    if (!mensaje.detalle) { avisoCoord(caja,'replacements.'+mensaje.clave,tipo,mensaje.datos,persistente); return; }
+    avisoCoord(caja,t('serverDetail',{mensaje:t(mensaje.clave,mensaje.datos),detalle:mensaje.detalle}),tipo,{},persistente);
+    if(persistente) vincularMensaje(caja,mensaje);
   }
 
-  function textoVacio(texto: string) {
+  function textoVacio(clave: string, datos: DatosTexto = {}) {
     const p = document.createElement('p');
     p.className = 'rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-    p.textContent = texto;
+    vincular(p, clave, datos);
     return p;
   }
 
   function pintarPendientes() {
+    if (!listo) return;
     const contenedor = elemento('lista-rechazos');
     contenedor.replaceChildren();
     const filtro = buscador.value.trim().toLowerCase();
@@ -167,8 +228,8 @@ import AppShell from '../components/AppShell.astro';
     );
     if (!visibles.length) {
       contenedor.append(textoVacio(filtro
-        ? 'No se encontraron turnos con esa búsqueda.'
-        : 'No hay rechazos pendientes que puedan reemplazarse.'));
+        ? 'noSearch'
+        : 'nonePending'));
       return;
     }
     for (const p of visibles) {
@@ -187,10 +248,10 @@ import AppShell from '../components/AppShell.astro';
       detalle.textContent = `${fechaLegible(p.fecha)} · ${p.hora_inicio}–${p.hora_fin}`;
       const origen = document.createElement('span');
       origen.className = 'mt-1 block text-xs text-amber-800 dark:text-amber-300';
-      origen.textContent = `Rechazó: ${p.voluntario_original}`;
+      vincular(origen, 'declinedBy', { nombre: p.voluntario_original });
       const cupos = document.createElement('span');
       cupos.className = 'mt-1 block text-xs text-slate-500 dark:text-slate-400';
-      cupos.textContent = `${p.ocupados}/${p.cupos} cupos ocupados`;
+      vincular(cupos, 'occupied', { ocupados: p.ocupados, cupos: p.cupos });
       boton.append(titulo, detalle, origen, cupos);
       boton.addEventListener('click', () => { void seleccionar(Number(p.id_asignacion_origen)); });
       contenedor.append(boton);
@@ -199,32 +260,34 @@ import AppShell from '../components/AppShell.astro';
 
   async function seleccionar(idOrigen: number) {
     const pendiente = pendientes.find((p) => Number(p.id_asignacion_origen) === idOrigen);
-    if (!pendiente) return;
+    if (!pendiente || !listo || cargando || registrando) return false;
     seleccionado = idOrigen;
     pintarPendientes();
     const contenedor = elemento('lista-candidatos');
     const detalle = elemento('reemplazos-detalle');
-    detalle.textContent = `${pendiente.titulo} · ${fechaLegible(pendiente.fecha)} · Rechazó: ${pendiente.voluntario_original}`;
-    contenedor.replaceChildren(textoVacio('Consultando disponibilidad y conflictos de horario...'));
+    vincular(detalle, 'selectedDetail', { titulo: pendiente.titulo, fecha: fechaLegible(pendiente.fecha), nombre: pendiente.voluntario_original });
+    esqueleto(contenedor); estado('loading');
 
     const secuencia = ++secuenciaConsulta;
     try {
       const datos = await solicitar(`${API_ASIGNACIONES}/disponibles?id_turno=${pendiente.id_turno}`);
-      if (secuencia !== secuenciaConsulta || seleccionado !== idOrigen) return;
+      if (secuencia !== secuenciaConsulta || seleccionado !== idOrigen) return false;
       contenedor.replaceChildren();
-      const cuposLibres = Number(datos.cuposDisponibles ?? 0);
+      exigir(numero(datos.cuposDisponibles) && lista(datos.personal,p=>personaValida(p) && campos(p,['correo','disponible_desde','disponible_hasta'])));
+      const cuposLibres = Number(datos.cuposDisponibles);
+      estado('partial','coordLive.replacementsPartial');
       if (cuposLibres <= 0) {
-        contenedor.append(textoVacio('El turno no tiene cupos libres. No se puede registrar otro reemplazo.'));
-        return;
+        contenedor.append(textoVacio('noSlots'));
+        return true;
       }
       const candidatos = (datos.personal ?? []) as Candidato[];
       if (!candidatos.length) {
-        contenedor.append(textoVacio('No hay voluntarios con disponibilidad compatible. Puedes revisar los horarios en Personal y Mi disponibilidad.'));
-        return;
+        contenedor.append(textoVacio('noCandidates'));
+        return true;
       }
       const indicacion = document.createElement('p');
       indicacion.className = 'text-xs text-slate-600 dark:text-slate-300';
-      indicacion.textContent = `${cuposLibres} cupo(s) libre(s). La nueva asignación quedará pendiente hasta que el reemplazante la confirme.`;
+      vincular(indicacion, 'slotsHelp', { cantidad: cuposLibres });
       contenedor.append(indicacion);
       for (const persona of candidatos) {
         const tarjeta = document.createElement('div');
@@ -239,33 +302,41 @@ import AppShell from '../components/AppShell.astro';
         correo.textContent = persona.correo;
         const disponibilidad = document.createElement('p');
         disponibilidad.className = 'text-xs text-emerald-700 dark:text-emerald-300';
-        disponibilidad.textContent = `Disponible: ${persona.disponible_desde}–${persona.disponible_hasta}`;
+        vincular(disponibilidad, 'available', { desde: persona.disponible_desde, hasta: persona.disponible_hasta });
         datosPersona.append(nombre, correo, disponibilidad);
         const boton = document.createElement('button');
         boton.type = 'button';
         boton.className = 'min-h-10 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700';
-        boton.textContent = 'Asignar reemplazo';
+        vincular(boton, 'assignButton');
         boton.addEventListener('click', () => { void registrarReemplazo(pendiente, persona, boton); });
         tarjeta.append(datosPersona, boton);
         contenedor.append(tarjeta);
       }
+      return true;
     } catch (error) {
-      if (secuencia !== secuenciaConsulta) return;
-      contenedor.replaceChildren(textoVacio(error instanceof Error ? error.message : 'No se pudo consultar los disponibles.'));
+      if (secuencia !== secuenciaConsulta) return false;
+      const mensaje = mensajeError(error, 'candidatesFailed');
+      const nodo = textoVacio(mensaje.clave, mensaje.datos);
+      vincularMensaje(nodo, mensaje);
+      contenedor.replaceChildren(nodo); estado('partial','coordLive.detailError'); return false;
     }
   }
 
   async function registrarReemplazo(origen: Pendiente, persona: Candidato, boton: HTMLButtonElement) {
-    if (registrando) return;
-    const confirmado = window.confirm(
-      `¿Asignar a ${persona.nombre} ${persona.apellido} como reemplazo de ${origen.voluntario_original} en «${origen.titulo}»?`
+    if (registrando || cargando || !listo || seleccionado !== Number(origen.id_asignacion_origen)) return;
+    const secuenciaRevisada=secuenciaConsulta;
+    const confirmado = await confirmarDialogo(
+      t('confirmQuestion', { persona: `${persona.nombre} ${persona.apellido}`, original: origen.voluntario_original, titulo: origen.titulo }),
+      {titulo:t('assign'),aceptar:t('assignButton')}
     );
-    if (!confirmado) return;
+    if (!confirmado) { avisoUI('cancelacion','coordLive.cancelled'); return; }
+    if(registrando||cargando||!listo||seleccionado!==Number(origen.id_asignacion_origen)||secuenciaConsulta!==secuenciaRevisada||!boton.isConnected||boton.disabled)return;
     registrando = true;
     boton.disabled = true;
-    aviso('Registrando reemplazo en MySQL...', 'info');
+    estado('loading','coordLive.saving');
+    bloquear(['lista-rechazos','lista-candidatos','buscar-rechazo','reemplazos-actualizar'],true);
     try {
-      const datos = await solicitar(API, {
+      await solicitar(API, {
         method: 'POST',
         body: JSON.stringify({
           id_asignacion_origen: origen.id_asignacion_origen,
@@ -274,13 +345,17 @@ import AppShell from '../components/AppShell.astro';
       });
       seleccionado = null;
       secuenciaConsulta++;
-      aviso(datos.mensaje || 'Reemplazo registrado.', 'exito');
+      aviso({ clave: 'saved' }, 'exito');
       await cargar(true);
     } catch (error) {
-      aviso(error instanceof Error ? error.message : 'No se pudo registrar el reemplazo.', 'error');
+      estado('error'); listo=false;
+      if(error instanceof ErrorSolicitud && error.incierto) avisoCoord(elemento('reemplazos-mensaje'),'coordLive.uncertain','error',{},true);
+      else aviso(mensajeError(error,'saveFailed'),'error',true);
+      elemento('lista-candidatos').replaceChildren();
     } finally {
       registrando = false;
       boton.disabled = false;
+      bloquear(['lista-rechazos','lista-candidatos','buscar-rechazo','reemplazos-actualizar'],false);
     }
   }
 
@@ -288,13 +363,9 @@ import AppShell from '../components/AppShell.astro';
     const contenedor = elemento('lista-historial-reemplazos');
     contenedor.replaceChildren();
     if (!historial.length) {
-      contenedor.append(textoVacio('Todavía no se registraron reemplazos en tu organización.'));
+      contenedor.append(textoVacio('noHistory'));
       return;
     }
-    const etiquetas: Record<string, string> = {
-      pendiente: 'Pendiente de respuesta', confirmado: 'Confirmado',
-      rechazado: 'Rechazado nuevamente', cancelado: 'Cancelado'
-    };
     for (const r of historial) {
       const tarjeta = document.createElement('article');
       tarjeta.className = 'min-w-0 rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700';
@@ -303,13 +374,13 @@ import AppShell from '../components/AppShell.astro';
       titulo.textContent = r.titulo;
       const detalle = document.createElement('p');
       detalle.className = 'mt-1 text-xs text-slate-600 dark:text-slate-300';
-      detalle.textContent = `Turno: ${fechaLegible(r.fecha)} · Registro: ${r.fecha_registro}`;
+      vincular(detalle, 'historyDate', { fecha: fechaLegible(r.fecha), registro: r.fecha_registro });
       const antes = document.createElement('p');
       antes.className = 'mt-2 text-xs';
-      antes.textContent = `Rechazó: ${r.voluntario_original}`;
+      vincular(antes, 'declinedBy', { nombre: r.voluntario_original });
       const despues = document.createElement('p');
       despues.className = 'mt-1 text-xs';
-      despues.textContent = `Reemplazante: ${r.voluntario_reemplazo}`;
+      vincular(despues, 'replacementBy', { nombre: r.voluntario_reemplazo });
       const estado = document.createElement('span');
       estado.className = 'mt-2 inline-block rounded-md px-2 py-1 text-xs font-semibold ' + (
         r.estado_reemplazo === 'confirmado'
@@ -318,47 +389,49 @@ import AppShell from '../components/AppShell.astro';
             ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
             : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200'
       );
-      estado.textContent = etiquetas[r.estado_reemplazo] || r.estado_reemplazo;
+      vincular(estado, 'status.' + r.estado_reemplazo);
       tarjeta.append(titulo, detalle, antes, despues, estado);
       contenedor.append(tarjeta);
     }
   }
 
-  async function cargar(conservarAviso = false) {
-    if (!conservarAviso) aviso('');
+  async function cargar(conservarAviso = false, manual = false) {
+    if(cargando || (registrando && !conservarAviso)) return;
+    cargando=true; listo=false; secuenciaConsulta++;
+    if (!conservarAviso) aviso(null);
     const actualizar = elemento('reemplazos-actualizar') as HTMLButtonElement;
-    actualizar.disabled = true;
+    actualizar.disabled=true; estado('loading');
+    const listas=['lista-rechazos','lista-candidatos','lista-historial-reemplazos'];
+    listas.forEach(x=>esqueleto(elemento(x)));
+    limpiarCifras(['total-pendientes','total-reemplazos','total-confirmados']);
     try {
-      const [datosPendientes, datosHistorial] = await Promise.all([
-        solicitar(API), solicitar(`${API}/historial`)
-      ]);
-      pendientes = datosPendientes.pendientes ?? [];
-      historial = datosHistorial.historial ?? [];
-      elemento('reemplazos-organizacion').textContent = datosPendientes.organizacion?.nombre || 'Organización no disponible';
-      elemento('total-pendientes').textContent = String(pendientes.length);
-      elemento('total-reemplazos').textContent = String(historial.length);
-      elemento('total-confirmados').textContent = String(historial.filter((r) => r.estado_reemplazo === 'confirmado').length);
-      if (seleccionado !== null && !pendientes.some((p) => Number(p.id_asignacion_origen) === seleccionado)) {
-        seleccionado = null;
-        secuenciaConsulta++;
-      }
-      pintarPendientes();
-      pintarHistorial();
-      if (seleccionado === null) {
-        elemento('reemplazos-detalle').textContent = 'Selecciona un rechazo de la izquierda.';
-        elemento('lista-candidatos').replaceChildren(textoVacio('Selecciona un turno para consultar sus voluntarios disponibles.'));
-      }
-    } catch (error) {
-      aviso(error instanceof Error ? error.message : 'No se pudo cargar el módulo Reemplazos.', 'error');
-    } finally {
-      actualizar.disabled = false;
-    }
+      const [a,b]=await Promise.all([solicitar(API),solicitar(`${API}/historial`)]);
+      exigir(orgValida(a.organizacion) && orgValida(b.organizacion) && Number(a.organizacion.id_organizacion)===Number(b.organizacion.id_organizacion) && lista(a.pendientes,p=>campos(p,['titulo','fecha','hora_inicio','hora_fin','voluntario_original']) && idValido(p.id_asignacion_origen) && idValido(p.id_turno) && idValido(p.id_usuario_original) && numero(p.cupos) && numero(p.ocupados)) && lista(b.historial,r=>campos(r,['titulo','fecha','fecha_registro','voluntario_original','voluntario_reemplazo','estado_reemplazo']) && ['pendiente','confirmado','rechazado','cancelado'].includes(r.estado_reemplazo)));
+      pendientes=a.pendientes; historial=b.historial; listo=true;
+      desvincular(elemento('reemplazos-organizacion'),a.organizacion.nombre);
+      elemento('total-pendientes').textContent=String(pendientes.length);
+      elemento('total-reemplazos').textContent=String(historial.length);
+      elemento('total-confirmados').textContent=String(historial.filter(r=>r.estado_reemplazo==='confirmado').length);
+      if(!pendientes.some(p=>Number(p.id_asignacion_origen)===seleccionado)) seleccionado=null;
+      pintarPendientes(); pintarHistorial();
+      vincular(elemento('reemplazos-detalle'),'select');
+      elemento('lista-candidatos').replaceChildren(textoVacio('selectShift'));
+      const e=estadoReemplazos(pendientes,historial); estado(e,pendientes.length>=100 || historial.length>=100?'coordLive.limit':e==='partial'?'coordLive.replacementsPartial':undefined);
+      if(manual && seleccionado===null) avisoUI('exito','personalLive.updated');
+    } catch(error) {
+      listo=false; pendientes=[]; historial=[]; seleccionado=null; estado('error');
+      listas.forEach(x=>mensajeLista(elemento(x),'coordLive.detailError'));
+      if(conservarAviso) avisoCoord(elemento('reemplazos-mensaje'),'coordLive.savedRefreshError','error',{},true);
+      else aviso(mensajeError(error,'loadFailed'),'error',true);
+    } finally { cargando=false; actualizar.disabled=false; }
+    if(listo && seleccionado!==null && !registrando) { if(await seleccionar(seleccionado) && manual) avisoUI('exito','personalLive.updated'); }
   }
 
   buscador.addEventListener('input', pintarPendientes);
   elemento('reemplazos-actualizar').addEventListener('click', () => {
-    void cargar();
-    if (seleccionado !== null) void seleccionar(seleccionado);
+    void cargar(false,true);
   });
+  document.addEventListener('volunturno:idioma', actualizarDetallesError);
+  aplicarTraducciones();
   void cargar();
 </script>

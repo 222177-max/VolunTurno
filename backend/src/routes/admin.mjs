@@ -40,7 +40,7 @@ router.get('/resumen', async (req, res) => {
           COALESCE(SUM(rol = 'coordinador'), 0) AS coordinadores,
           COALESCE(SUM(rol = 'voluntario'), 0) AS voluntarios,
           COALESCE(SUM(rol = 'personal'), 0) AS roles_anteriores
-        FROM usuarios WHERE activo = 1`),
+        FROM usuarios WHERE activo = 1 AND correo_verificado = 1`),
       db.execute(`SELECT COUNT(*) AS total,
           COALESCE(SUM(estado = 'publicado'), 0) AS publicados
         FROM turnos`),
@@ -72,7 +72,7 @@ router.get('/resumen', async (req, res) => {
 router.get('/usuarios', async (_req, res) => {
   try {
     const [usuarios] = await db.execute(`
-      SELECT id_usuario, nombre, apellido, correo, rol, activo,
+      SELECT id_usuario, nombre, apellido, correo, rol, activo, correo_verificado,
              DATE_FORMAT(fecha_registro, '%Y-%m-%d') AS fecha_registro
       FROM usuarios
       ORDER BY fecha_registro DESC, id_usuario DESC

@@ -3,6 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import PortalShell from '../components/PortalShell.astro';
 ---
 <Layout><PortalShell pagina="detalle" titulo="Detalle de mi turno" descripcion="Revisa los datos y confirma tu participación.">
+    <div class="mb-4 flex flex-wrap items-center gap-3"><div id="vol-estado" class="flex-1" role="status" aria-live="polite"></div><button id="vol-actualizar" type="button" class="vt-ui-button vt-ui-button--outline min-h-10 rounded-lg border px-4 text-sm" data-i18n="volLive.refresh" disabled>Actualizar</button></div>
+    <div id="vol-skeleton" class="hidden mb-4 space-y-2" aria-hidden="true"><div class="vt-ui-skeleton h-10 rounded-lg"></div><div class="vt-ui-skeleton h-10 rounded-lg"></div></div>
+
   <section class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <p id="detalle-estado" class="mb-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300"></p>
     <h2 id="detalle-titulo" class="mb-3 text-2xl font-bold" data-i18n="vol.loading">Cargando turno...</h2>
@@ -14,51 +17,32 @@ import PortalShell from '../components/PortalShell.astro';
     </dl>
     <p id="detalle-mensaje" role="status" aria-live="polite"></p>
     <div class="mt-5 flex flex-wrap gap-3">
-      <button type="button" id="detalle-confirmar" class="min-h-11 rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white disabled:opacity-40" data-i18n="vol.confirm">Confirmar participación</button>
-      <button type="button" id="detalle-rechazar" class="min-h-11 rounded-lg border border-red-500 px-5 py-3 font-medium text-red-700 disabled:opacity-40 dark:text-red-300" data-i18n="vol.decline">No podré asistir</button>
+      <button type="button" id="detalle-confirmar" disabled class="min-h-11 rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white disabled:opacity-40" data-i18n="vol.confirm">Confirmar participación</button>
+      <button type="button" id="detalle-rechazar" disabled class="min-h-11 rounded-lg border border-red-500 px-5 py-3 font-medium text-red-700 disabled:opacity-40 dark:text-red-300" data-i18n="vol.decline">No podré asistir</button>
       <a href="/portal" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-5 py-3 text-sm" data-i18n="vol.back">Volver a mis turnos</a>
     </div>
   </section>
-  <dialog id="aviso-inasistencia" class="m-auto w-[min(92vw,460px)] rounded-xl border border-slate-300 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-black/40 dark:bg-slate-900 dark:text-white">
-    <h2 class="text-xl font-semibold" data-i18n="vol.decline">No podré asistir</h2>
-    <p class="my-3 text-sm" data-i18n="vol.declineWarning">Se notificará al coordinador para que busque reemplazo.</p>
-    <div class="flex gap-3"><button type="button" id="aviso-aceptar" class="min-h-11 rounded-lg bg-red-700 px-4 py-2 text-white" data-i18n="vol.sendNotice">Confirmar aviso</button><button type="button" id="aviso-cancelar" class="min-h-11 rounded-lg border px-4 py-2" data-i18n="vol.cancel">Cancelar</button></div>
-  </dialog>
 </PortalShell></Layout>
 <script>
-  import {portalApi,formatoTurno,ponerMensaje} from '../utils/portalApi';
-  import {traducir as t} from '../utils/i18n';
-  type Turno={id_turno:number;titulo:string;descripcion:string;fecha:string;hora_inicio:string;hora_fin:string;ubicacion:string;responsable:string;estado_asignacion:string};
-  const params=new URLSearchParams(location.search);
-  const id=params.get('id');
-  const est=document.getElementById('detalle-estado')!;
-  const confirmar=document.getElementById('detalle-confirmar') as HTMLButtonElement;
-  const rechazar=document.getElementById('detalle-rechazar') as HTMLButtonElement;
-  const mensaje=document.getElementById('detalle-mensaje');
-  const dialogo=document.getElementById('aviso-inasistencia') as HTMLDialogElement;
-  function poner(id:string,valor:string){const el=document.getElementById(id);if(el)el.textContent=valor;}
-  async function cargar(){
-    if(!id||!/^[1-9]\d*$/.test(id)){ponerMensaje(mensaje,t('vol.invalidShift'),true);return;}
-    try{
-      const {turno}=await portalApi<{turno:Turno}>(`/api/voluntario/turnos/${id}`);
-      poner('detalle-titulo',turno.titulo);
-      poner('detalle-fecha',formatoTurno(turno.fecha,turno.hora_inicio,turno.hora_fin));
-      poner('detalle-lugar',turno.ubicacion||'—');poner('detalle-responsable',turno.responsable);poner('detalle-desc',turno.descripcion||'—');
-      est.textContent=t(`vol.status.${turno.estado_asignacion}`);
-      confirmar.disabled=turno.estado_asignacion!=='pendiente'||turno.estado_asignacion==='cancelado'||turno.estado_asignacion==='rechazado';
-      rechazar.disabled=!['pendiente','confirmado'].includes(turno.estado_asignacion);
-    }catch(err){ponerMensaje(mensaje,err instanceof Error?err.message:t('vol.connectionError'),true);confirmar.disabled=true;rechazar.disabled=true;}
-  }
-  async function responder(estado:string){
-    confirmar.disabled=true;rechazar.disabled=true;
-    try{const r=await portalApi<{mensaje:string}>(`/api/voluntario/turnos/${id}/respuesta`,{method:'PATCH',body:JSON.stringify({estado})});
-      ponerMensaje(mensaje,r.mensaje);dialogo.close();await cargar();
-    }catch(err){ponerMensaje(mensaje,err instanceof Error?err.message:t('vol.connectionError'),true);await cargar();}
-  }
-  confirmar.addEventListener('click',()=>void responder('confirmado'));
-  rechazar.addEventListener('click',()=>dialogo.showModal());
-  document.getElementById('aviso-aceptar')?.addEventListener('click',()=>void responder('rechazado'));
-  document.getElementById('aviso-cancelar')?.addEventListener('click',()=>dialogo.close());
-  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
-  document.addEventListener('volunturno:idioma',()=>void cargar());
+  import { confirmarDialogo } from '../utils/dialogos';
+import {apiVol,nodo,boton,estado,exigir,turnoValido,fechaTurno,marcarTexto,textoOriginal,errorVol,limpiar,alAutorizar,avisoUI,t,ErrorSolicitud,type Turno} from '../utils/vol-stack';
+const id=new URLSearchParams(location.search).get('id');const confirmar=boton('detalle-confirmar'),rechazar=boton('detalle-rechazar'),actualizar=boton('vol-actualizar'),msg=nodo('detalle-mensaje');let turno:Turno|null=null,ocupado=false;
+function controles(){confirmar.disabled=ocupado||turno?.estado_turno!=='publicado'||turno?.estado_asignacion!=='pendiente';rechazar.disabled=ocupado||turno?.estado_turno!=='publicado'||!['pendiente','confirmado'].includes(turno?.estado_asignacion||'');actualizar.disabled=ocupado;}
+function render(){if(!turno)return;const x=turno;textoOriginal(nodo('detalle-titulo'),x.titulo);textoOriginal(nodo('detalle-fecha'),fechaTurno(x));textoOriginal(nodo('detalle-lugar'),x.ubicacion||'—');textoOriginal(nodo('detalle-responsable'),x.responsable);textoOriginal(nodo('detalle-desc'),x.descripcion||'—');marcarTexto(nodo('detalle-estado'),'vol.status.'+x.estado_asignacion);estado(x.estado_asignacion==='pendiente'&&x.estado_turno==='publicado'?'partial':'ideal',x.estado_turno!=='publicado'?'volLive.closedResponse':x.estado_asignacion==='pendiente'?'volLive.pendingResponse':'volLive.ideal');}
+async function consultar(){if(!id||!/^\d+$/.test(id)||!Number.isSafeInteger(Number(id))||Number(id)<=0)throw new ErrorSolicitud('vol.invalidShift');const r=await apiVol(`/api/voluntario/turnos/${id}`);exigir(turnoValido(r.turno)&&Number(r.turno.id_turno)===Number(id));turno=r.turno;render();}
+async function cargar(manual=false){if(ocupado)return;ocupado=true;turno=null;controles();limpiar(msg);estado('loading');marcarTexto(nodo('detalle-titulo'),'vol.loading');for(const k of ['detalle-fecha','detalle-lugar','detalle-responsable','detalle-desc','detalle-estado'])textoOriginal(nodo(k),'—');try{await consultar();if(manual)avisoUI('exito','volLive.updated');}catch(e){estado('error');errorVol(msg,e,manual);}finally{ocupado=false;controles();}}
+async function responder(valor:'confirmado'|'rechazado'){if(ocupado||!turno||turno.estado_turno!=='publicado'||(valor==='confirmado'?confirmar.disabled:rechazar.disabled))return;ocupado=true;controles();limpiar(msg);estado('loading','volLive.saving');try{const r=await apiVol(`/api/voluntario/turnos/${id}/respuesta`,{method:'PATCH',body:JSON.stringify({estado:valor})});exigir(r.estado===valor&&typeof r.mensaje==='string',true);avisoUI('exito',valor==='confirmado'?'volLive.confirmed':'volLive.declined');turno=null;try{await consultar();}catch(e){textoOriginal(nodo('detalle-estado'),'—');estado('error');errorVol(msg,new ErrorSolicitud('coordLive.savedRefreshError'),false);}}
+ catch(e){turno=null;textoOriginal(nodo('detalle-estado'),'—');estado('error');errorVol(msg,e);}finally{ocupado=false;controles();}}
+async function revisarRespuesta(valor:'confirmado'|'rechazado'){
+  const control=valor==='confirmado'?confirmar:rechazar;
+  if(ocupado||!turno||control.disabled)return;
+  const revisado=turno;const confirma=valor==='confirmado';
+  const ok=await confirmarDialogo(t(confirma?'volLive.confirmQuestion':'vol.declineWarning'),{tipo:confirma?'confirmacion':'advertencia',titulo:t(confirma?'vol.confirm':'vol.decline'),aceptar:t(confirma?'vol.confirm':'vol.sendNotice'),detalles:[revisado.titulo,fechaTurno(revisado)]});
+  if(!ok){avisoUI('cancelacion','volLive.cancelled');return;}
+  if(ocupado||turno!==revisado||control.disabled)return;
+  await responder(valor);
+}
+confirmar.addEventListener('click',()=>void revisarRespuesta('confirmado'));
+rechazar.addEventListener('click',()=>void revisarRespuesta('rechazado'));
+actualizar.addEventListener('click',()=>void cargar(true));alAutorizar(()=>void cargar());
 </script>

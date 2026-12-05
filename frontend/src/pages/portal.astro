@@ -4,6 +4,9 @@ import PortalShell from '../components/PortalShell.astro';
 ---
 <Layout>
   <PortalShell pagina="portal" titulo="Mis turnos" descripcion="Consulta tus turnos asignados y responde antes de asistir.">
+    <section class="vt-ui-card mb-4 p-5"><h2 class="font-semibold" data-i18n="membership.explore">Explorar organizaciones</h2><p class="my-2 text-sm" data-i18n="membership.portalHint">Encuentra organizaciones y consulta tus solicitudes.</p><a href="/explorar-organizaciones" class="vt-ui-button vt-ui-button--primary" data-i18n="membership.explore">Explorar organizaciones</a></section>
+    <div class="mb-4 flex flex-wrap items-center gap-3"><div id="vol-estado" class="flex-1" role="status" aria-live="polite"></div><button id="vol-actualizar" type="button" class="vt-ui-button vt-ui-button--outline min-h-10 rounded-lg border px-4 text-sm" data-i18n="volLive.refresh" disabled>Actualizar</button></div>
+
     <div class="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
       <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="mis-turnos-h">
         <h2 id="mis-turnos-h" class="mb-4 text-lg font-semibold" data-i18n="vol.myShifts">Mis turnos</h2>
@@ -18,36 +21,13 @@ import PortalShell from '../components/PortalShell.astro';
   </PortalShell>
 </Layout>
 <script>
-  import {portalApi,formatoTurno} from '../utils/portalApi';
-  import {traducir as t} from '../utils/i18n';
-  type Turno={id_turno:number;titulo:string;ubicacion:string;fecha:string;hora_inicio:string;hora_fin:string;descripcion:string;responsable:string;estado_asignacion:string};
-  type Horario={dia_semana:number;hora_inicio:string;hora_fin:string};
-  const dias=['', 'vol.days.mon','vol.days.tue','vol.days.wed','vol.days.thu','vol.days.fri','vol.days.sat','vol.days.sun'];
-  const texto=(tag:string,clase:string,contenido:string)=>{const el=document.createElement(tag);el.className=clase;el.textContent=contenido;return el;};
-  async function cargar(){
-    const lista=document.getElementById('portal-lista-turnos');
-    const horarios=document.getElementById('portal-horarios');
-    if(!lista||!horarios)return;
-    try{
-      const data=await portalApi<{turnos:Turno[];disponibilidad:Horario[]}>('/api/voluntario/resumen');
-      lista.replaceChildren();horarios.replaceChildren();
-      if(!data.turnos.length)lista.append(texto('p','rounded-lg bg-slate-50 p-5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-200',t('vol.emptyShifts')));
-      for(const turno of data.turnos){
-        const card=document.createElement('article');card.className='mb-4 space-y-2 rounded-lg border border-slate-200 p-4 dark:border-slate-700';
-        const estado=turno.estado_asignacion;
-        card.append(texto('p','inline-block rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800 dark:bg-slate-700 dark:text-white',t(`vol.status.${estado}`)),
-          texto('h3','text-xl font-semibold',turno.titulo),
-          texto('p','text-sm text-slate-600 dark:text-slate-300',formatoTurno(turno.fecha,turno.hora_inicio,turno.hora_fin)),
-          texto('p','text-sm text-slate-600 dark:text-slate-300',`${t('vol.place')}: ${turno.ubicacion||'—'}`),
-          texto('p','text-sm text-slate-600 dark:text-slate-300',`${t('vol.responsible')}: ${turno.responsable}`));
-        const enlace=document.createElement('a');enlace.href=`/detalle-mi-turno?id=${encodeURIComponent(turno.id_turno)}`;
-        enlace.className='mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#047857] px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2';
-        enlace.textContent=t('vol.viewDetail');card.append(enlace);lista.append(card);
-      }
-      if(!data.disponibilidad.length)horarios.append(texto('li','',t('vol.emptyAvailability')));
-      for(const h of data.disponibilidad)horarios.append(texto('li','',`${t(dias[h.dia_semana])} · ${h.hora_inicio}–${h.hora_fin}`));
-    }catch(error){lista.replaceChildren(texto('p','text-sm text-red-700 dark:text-red-300',error instanceof Error?error.message:t('vol.connectionError')));}
-  }
-  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
-  document.addEventListener('volunturno:idioma',()=>void cargar());
+import {apiVol,nodo,boton,estado,elemento,esqueleto,exigir,listaValida,turnoValido,horarioValido,estadoTurnos,horarioTexto,fechaTurno,errorVol,alAutorizar,avisoUI,type Turno,type Horario} from '../utils/vol-stack';
+const lista=nodo('portal-lista-turnos'), horarios=nodo('portal-horarios'), actualizar=boton('vol-actualizar');let ocupado=false;
+async function cargar(manual=false){if(ocupado)return;ocupado=true;actualizar.disabled=true;estado('loading');esqueleto(lista);esqueleto(horarios);
+ try{const d=await apiVol('/api/voluntario/resumen');exigir(listaValida(d.turnos,turnoValido)&&listaValida(d.disponibilidad,horarioValido));const turnos:Turno[]=d.turnos,hs:Horario[]=d.disponibilidad;document.dispatchEvent(new CustomEvent('volunturno:organizacion-actualizada',{detail:d.organizacion}));lista.replaceChildren();horarios.replaceChildren();
+ if(!turnos.length)lista.append(elemento('p','rounded-lg bg-slate-50 p-5 text-sm dark:bg-slate-800','vol.emptyShifts',true));
+ for(const x of turnos){const card=elemento('article','mb-4 space-y-2 rounded-lg border border-slate-200 p-4 dark:border-slate-700','');card.append(elemento('p','inline-block rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800 dark:bg-slate-700 dark:text-white',`vol.status.${x.estado_asignacion}`,true),elemento('h3','text-xl font-semibold',x.titulo),elemento('p','text-sm text-slate-600 dark:text-slate-300',fechaTurno(x)),elemento('p','text-sm','volLive.placeValue',true,{valor:x.ubicacion||'—'}),elemento('p','text-sm','volLive.responsibleValue',true,{valor:x.responsable}));const a=elemento('a','mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white','vol.viewDetail',true) as HTMLAnchorElement;a.href=`/detalle-mi-turno?id=${encodeURIComponent(x.id_turno)}`;card.append(a);lista.append(card);}
+ if(!hs.length)horarios.append(elemento('li','','vol.emptyAvailability',true));for(const h of hs)horarios.append(horarioTexto(h));const e=estadoTurnos(turnos,hs);estado(e,turnos.length>=150?'volLive.shiftLimit':e==='partial'?'volLive.shiftsPending':'volLive.'+e);if(manual)avisoUI('exito','volLive.updated');
+ }catch(e){lista.replaceChildren();horarios.replaceChildren();const p=elemento('p','','');lista.append(p);errorVol(p,e,manual);estado('error');}finally{ocupado=false;actualizar.disabled=false;lista.setAttribute('aria-busy','false');horarios.setAttribute('aria-busy','false');}}
+alAutorizar(()=>void cargar());actualizar.addEventListener('click',()=>void cargar(true));
 </script>

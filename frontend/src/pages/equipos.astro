@@ -12,74 +12,75 @@ import AppShell from '../components/AppShell.astro';
     <div class="space-y-4">
       <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Gestión de equipos</p>
-          <h2 id="organizacion-equipos" class="mt-1 text-lg font-bold">Cargando organización...</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Los equipos y sus integrantes pertenecen exclusivamente a tu organización.</p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-i18n="coordModules.managementTeams">Gestión de equipos</p>
+          <h2 id="organizacion-equipos" class="mt-1 text-lg font-bold" data-i18n="coordModules.loadingOrg">Cargando organización...</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.teamsScope">Los equipos y sus integrantes pertenecen exclusivamente a tu organización.</p>
         </div>
-        <button id="refrescar-equipos" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Actualizar</button>
+        <button id="refrescar-equipos" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" data-i18n="coordModules.refresh">Actualizar</button>
       </section>
 
       <p id="mensaje-equipos" role="status" aria-live="polite" hidden class="rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-900"></p>
+      <div id="coord-estado" role="status" aria-live="polite" class="rounded-lg border p-3 text-sm" data-i18n="coordLive.loading">Consultando información…</div>
 
       <div class="grid gap-3 sm:grid-cols-3">
-        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400">Equipos activos</p><p id="conteo-equipos" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
-        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400">Integrantes en equipos</p><p id="conteo-integrantes" class="mt-2 text-3xl font-bold tabular-nums">—</p><p class="mt-1 text-xs text-slate-500">Una persona puede participar en más de un equipo</p></article>
-        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400">Voluntarios disponibles</p><p id="conteo-disponibles" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.activeTeams">Equipos activos</p><p id="conteo-equipos" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.membersInTeams">Integrantes en equipos</p><p id="conteo-integrantes" class="mt-2 text-3xl font-bold tabular-nums">—</p><p class="mt-1 text-xs text-slate-500" data-i18n="coordModules.multipleTeams">Una persona puede participar en más de un equipo</p></article>
+        <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.availableVolunteers">Voluntarios disponibles</p><p id="conteo-disponibles" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
       </div>
 
       <div class="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-lista-equipos">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="titulo-lista-equipos" class="text-lg font-bold">Mis equipos</h2>
-            <span id="estado-lista" class="text-xs text-slate-500 dark:text-slate-400">Cargando...</span>
+            <h2 id="titulo-lista-equipos" class="text-lg font-bold" data-i18n="coordModules.myTeams">Mis equipos</h2>
+            <span id="estado-lista" class="text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.loading">Cargando...</span>
           </div>
           <div id="lista-equipos" class="mt-4 space-y-2" aria-live="polite"></div>
 
           <form id="form-crear-equipo" class="mt-6 space-y-3 border-t border-slate-200 pt-5 dark:border-slate-700">
-            <h3 class="font-semibold">Crear equipo</h3>
+            <h3 class="font-semibold" data-i18n="coordModules.createTeam">Crear equipo</h3>
             <div>
-              <label for="nuevo-nombre" class="mb-1 block text-sm font-medium">Nombre del equipo *</label>
-              <input id="nuevo-nombre" name="nombre" required minlength="3" maxlength="100" placeholder="Ej. Brigada de reforestación" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+              <label for="nuevo-nombre" class="mb-1 block text-sm font-medium" data-i18n="coordModules.teamNameRequired">Nombre del equipo *</label>
+              <input id="nuevo-nombre" name="nombre" required minlength="3" maxlength="100" placeholder="Ej. Brigada de reforestación" data-i18n-placeholder="coordModules.teamExample" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label for="nueva-descripcion" class="mb-1 block text-sm font-medium">Descripción</label>
-              <textarea id="nueva-descripcion" name="descripcion" maxlength="1000" rows="3" placeholder="Objetivo y actividades del equipo" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"></textarea>
+              <label for="nueva-descripcion" class="mb-1 block text-sm font-medium" data-i18n="coordModules.description">Descripción</label>
+              <textarea id="nueva-descripcion" name="descripcion" maxlength="1000" rows="3" placeholder="Objetivo y actividades del equipo" data-i18n-placeholder="coordModules.teamPurpose" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"></textarea>
             </div>
-            <button id="crear-equipo" type="submit" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">+ Crear equipo</button>
+            <button id="crear-equipo" type="submit" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50" data-i18n="coordModules.createTeamButton">+ Crear equipo</button>
           </form>
         </section>
 
         <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-detalle">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 id="titulo-detalle" class="break-words text-lg font-bold">Integrantes del equipo</h2>
-              <p id="descripcion-detalle" class="mt-1 break-words text-sm text-slate-500 dark:text-slate-400">Selecciona un equipo de la izquierda.</p>
+              <h2 id="titulo-detalle" class="break-words text-lg font-bold" data-i18n="coordModules.teamMembers">Integrantes del equipo</h2>
+              <p id="descripcion-detalle" class="mt-1 break-words text-sm text-slate-500 dark:text-slate-400" data-i18n="coordModules.selectTeam">Selecciona un equipo de la izquierda.</p>
             </div>
-            <button id="archivar-equipo" type="button" hidden class="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300">Archivar equipo</button>
+            <button id="archivar-equipo" type="button" hidden class="min-h-9 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300" data-i18n="coordModules.archiveTeam">Archivar equipo</button>
           </div>
 
-          <div id="detalle-vacio" class="mt-6 rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">Crea o selecciona un equipo para administrar sus integrantes.</div>
+          <div id="detalle-vacio" class="mt-6 rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-i18n="coordModules.teamEmptyDetail">Crea o selecciona un equipo para administrar sus integrantes.</div>
 
           <div id="detalle-activo" hidden>
             <form id="form-editar-equipo" class="mt-5 grid gap-2 border-t border-slate-200 pt-4 dark:border-slate-700">
-              <label for="editar-nombre" class="text-sm font-medium">Nombre</label>
+              <label for="editar-nombre" class="text-sm font-medium" data-i18n="coordModules.name">Nombre</label>
               <input id="editar-nombre" required minlength="3" maxlength="100" class="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800" />
-              <label for="editar-descripcion" class="text-sm font-medium">Descripción</label>
+              <label for="editar-descripcion" class="text-sm font-medium" data-i18n="coordModules.description">Descripción</label>
               <textarea id="editar-descripcion" rows="2" maxlength="1000" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
-              <div><button type="submit" class="min-h-9 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">Guardar cambios</button></div>
+              <div><button type="submit" class="min-h-9 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300" data-i18n="coordModules.saveChanges">Guardar cambios</button></div>
             </form>
 
             <div class="mt-5 border-t border-slate-200 pt-4 dark:border-slate-700">
-              <h3 class="font-semibold">Voluntarios asignados</h3>
+              <h3 class="font-semibold" data-i18n="coordModules.assignedVolunteers">Voluntarios asignados</h3>
               <ul id="lista-integrantes" class="mt-3 space-y-2" aria-live="polite"></ul>
             </div>
 
             <form id="form-agregar-integrante" class="mt-5 rounded-lg bg-emerald-50 p-4 dark:bg-emerald-950/30">
-              <label for="seleccionar-voluntario" class="block text-sm font-semibold">Agregar voluntario a este equipo</label>
+              <label for="seleccionar-voluntario" class="block text-sm font-semibold" data-i18n="coordModules.addVolunteer">Agregar voluntario a este equipo</label>
               <select id="seleccionar-voluntario" required class="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-                <option value="">Seleccionar voluntario</option>
+                <option value="" data-i18n="coordModules.selectVolunteer">Seleccionar voluntario</option>
               </select>
-              <button id="agregar-integrante" type="submit" class="mt-3 min-h-10 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">+ Agregar al equipo</button>
+              <button id="agregar-integrante" type="submit" class="mt-3 min-h-10 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50" data-i18n="coordModules.addTeam">+ Agregar al equipo</button>
             </form>
           </div>
         </section>
@@ -89,6 +90,10 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+  import { confirmarDialogo } from '../utils/dialogos';
+  import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
+  import { traducir, marcarTexto, textoOriginal, marcarAria, marcarPlaceholder, marcarAviso, claveEstadoTurno } from '../utils/i18n';
+
   type Equipo = {
     id_equipo: number;
     nombre: string;
@@ -106,30 +111,18 @@ import AppShell from '../components/AppShell.astro';
   let integrantes: Integrante[] = [];
   let equipoActual: number | null = null;
   let procesando = false;
+  let cargando = false;
+  let detalleCargando = false;
+  let listo = false;
+  let detalleListo = false;
+  const estado = (e: import('../utils/ui-stack').EstadoUI, clave?: string) => estadoCoord(el('coord-estado'),e,clave);
+  const controles=['form-crear-equipo','lista-equipos','detalle-activo','archivar-equipo','refrescar-equipos'];
+  function bloquearAcciones(){ bloquear(controles,procesando || cargando || detalleCargando); bloquear(['form-crear-equipo'],!listo || procesando || cargando || detalleCargando); bloquear(['detalle-activo','archivar-equipo'],!detalleListo || procesando || cargando || detalleCargando); }
+  function estadoActual(){ const e=estadoEquipos(equipos); estado(e,e==='partial'?'coordLive.teamsPartial':undefined); }
 
-  function mensaje(texto: string, error = false) {
-    const salida = el('mensaje-equipos');
-    salida.hidden = !texto;
-    salida.textContent = texto;
-    salida.className = error
-      ? 'rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200'
-      : 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200';
-  }
+  function mensaje(texto: string, error = false, persistente = false) { avisoCoord(el('mensaje-equipos'),texto,error?'error':'exito',{},persistente); }
 
-  async function solicitar(ruta: string, opciones: RequestInit = {}) {
-    const respuesta = await fetch(`${API}${ruta}`, {
-      ...opciones,
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...(opciones.headers ?? {}) }
-    });
-    if (respuesta.status === 401) {
-      window.location.replace('/login');
-      throw new Error('Inicia sesión nuevamente.');
-    }
-    const datos = await respuesta.json().catch(() => ({}));
-    if (!respuesta.ok) throw new Error(datos.mensaje || `Error HTTP ${respuesta.status}`);
-    return datos;
-  }
+  async function solicitar(ruta: string, opciones: RequestInit = {}) { return solicitarCoord(`${API}${ruta}`,opciones); }
 
   function boton(texto: string, clase: string, accion: () => void) {
     const b = document.createElement('button');
@@ -146,14 +139,14 @@ import AppShell from '../components/AppShell.astro';
       equipos.reduce((total, equipo) => total + Number(equipo.integrantes || 0), 0)
     );
     el('conteo-disponibles').textContent = String(voluntarios.length);
-    el('estado-lista').textContent = `${equipos.length} equipos activos`;
+    marcarTexto(el('estado-lista'), 'coordModules.activeTeamCount', { n: equipos.length });
 
     const lista = el('lista-equipos');
     lista.replaceChildren();
     if (equipos.length === 0) {
       const vacio = document.createElement('p');
       vacio.className = 'rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-      vacio.textContent = 'Todavía no hay equipos. Crea el primero para organizar a tus voluntarios.';
+      marcarTexto(vacio, 'coordModules.noTeams');
       lista.append(vacio);
       return;
     }
@@ -169,7 +162,7 @@ import AppShell from '../components/AppShell.astro';
       titulo.textContent = equipo.nombre;
       const conteo = document.createElement('span');
       conteo.className = 'shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300';
-      conteo.textContent = `${equipo.integrantes} integrantes`;
+      marcarTexto(conteo, 'coordModules.memberCount', { n: equipo.integrantes });
       b.append(titulo, conteo);
       b.addEventListener('click', () => { void cargarDetalle(Number(equipo.id_equipo)); });
       lista.append(b);
@@ -182,7 +175,7 @@ import AppShell from '../components/AppShell.astro';
     if (!integrantes.length) {
       const p = document.createElement('li');
       p.className = 'rounded-lg bg-slate-50 p-3 text-sm text-slate-500 dark:bg-slate-800';
-      p.textContent = 'Todavía no hay integrantes en este equipo.';
+      marcarTexto(p, 'coordModules.noMembers');
       lista.append(p);
     }
     for (const integrante of integrantes) {
@@ -197,9 +190,10 @@ import AppShell from '../components/AppShell.astro';
       correo.className = 'break-all text-xs text-slate-500';
       correo.textContent = integrante.correo;
       info.append(nombre, correo);
-      const b = boton('Quitar', 'rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300', () => {
+      const b = boton(traducir('coordModules.remove'), 'rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300', () => {
         void quitarIntegrante(integrante.id_usuario);
       });
+      marcarTexto(b, 'coordModules.remove');
       li.append(info, b);
       lista.append(li);
     }
@@ -207,7 +201,7 @@ import AppShell from '../components/AppShell.astro';
     selector.replaceChildren();
     const inicial = document.createElement('option');
     inicial.value = '';
-    inicial.textContent = 'Seleccionar voluntario';
+    marcarTexto(inicial, 'coordModules.selectVolunteer');
     selector.append(inicial);
     const asignados = new Set(integrantes.map(x => Number(x.id_usuario)));
     for (const voluntario of voluntarios) {
@@ -220,123 +214,116 @@ import AppShell from '../components/AppShell.astro';
     (el('agregar-integrante') as HTMLButtonElement).disabled = selector.options.length < 2;
   }
 
-  async function cargarDetalle(id: number) {
+  async function cargarDetalle(id: number, interno = false) {
+    if(detalleCargando || (!interno && (!listo || cargando || procesando))) return;
+    detalleCargando=true; detalleListo=false; bloquearAcciones(); estado('loading');
+    el('detalle-activo').hidden=true; el('archivar-equipo').hidden=true; el('detalle-vacio').hidden=false; esqueleto(el('detalle-vacio'));
     try {
-      const datos = await solicitar(`/${id}`);
-      equipoActual = id;
-      integrantes = datos.integrantes || [];
-      el('detalle-vacio').hidden = true;
-      el('detalle-activo').hidden = false;
-      el('archivar-equipo').hidden = false;
-      el('titulo-detalle').textContent = datos.equipo.nombre;
-      el('descripcion-detalle').textContent = datos.equipo.descripcion || 'Sin descripción';
-      inp('editar-nombre').value = datos.equipo.nombre;
-      (el('editar-descripcion') as HTMLTextAreaElement).value = datos.equipo.descripcion || '';
-      pintarIntegrantes();
-      visualizarEquipos();
-    } catch (error) { mensaje((error as Error).message, true); }
+      const datos=await solicitar(`/${id}`);
+      exigir(campos(datos.equipo,['nombre']) && Number(datos.equipo.id_equipo)===id && lista(datos.integrantes,x=>personaValida(x)&&texto(x.correo)));
+      equipoActual=id; integrantes=datos.integrantes;
+      el('detalle-vacio').hidden=true; el('detalle-activo').hidden=false; el('archivar-equipo').hidden=false;
+      textoOriginal(el('titulo-detalle'),datos.equipo.nombre);
+      if(datos.equipo.descripcion) textoOriginal(el('descripcion-detalle'),datos.equipo.descripcion); else marcarTexto(el('descripcion-detalle'),'coordModules.noDescription');
+      inp('editar-nombre').value=datos.equipo.nombre; (el('editar-descripcion') as HTMLTextAreaElement).value=datos.equipo.descripcion || '';
+      pintarIntegrantes(); visualizarEquipos(); detalleListo=true; estadoActual();
+    } catch(error) { equipoActual=null; integrantes=[]; estado('partial','coordLive.detailError'); marcarTexto(el('detalle-vacio'),'coordLive.detailError'); mensaje((error as Error).message,true,true); }
+    finally { detalleCargando=false; bloquearAcciones(); }
   }
 
-  async function cargarTodo(idSeleccionar: number | null = equipoActual) {
+  async function cargarTodo(idSeleccionar: number | null = equipoActual, manual = false) {
+    if(cargando || detalleCargando || (manual && procesando)) return false;
+    cargando=true; listo=false; detalleListo=false; bloquearAcciones(); estado('loading');
+    limpiarCifras(['conteo-equipos','conteo-integrantes','conteo-disponibles']); esqueleto(el('lista-equipos')); marcarTexto(el('estado-lista'),'coordLive.loading');
+    el('detalle-activo').hidden=true; el('archivar-equipo').hidden=true; el('detalle-vacio').hidden=false; esqueleto(el('detalle-vacio'));
     try {
-      const [respuestaEquipos, respuestaVoluntarios] = await Promise.all([
-        solicitar('/'), solicitar('/disponibles')
-      ]);
-      equipos = respuestaEquipos.equipos || [];
-      voluntarios = respuestaVoluntarios.voluntarios || [];
-      el('organizacion-equipos').textContent = respuestaEquipos.organizacion?.nombre || 'Organización';
-      visualizarEquipos();
-      const encontrado = equipos.some(x => Number(x.id_equipo) === idSeleccionar);
-      if (encontrado && idSeleccionar !== null) {
-        await cargarDetalle(idSeleccionar);
-      } else {
-        equipoActual = null;
-        integrantes = [];
-        el('detalle-vacio').hidden = false;
-        el('detalle-activo').hidden = true;
-        el('archivar-equipo').hidden = true;
-        el('titulo-detalle').textContent = 'Integrantes del equipo';
-        el('descripcion-detalle').textContent = 'Selecciona un equipo de la izquierda.';
-        visualizarEquipos();
-      }
-    } catch (error) { mensaje((error as Error).message, true); }
+      const [a,b]=await Promise.all([solicitar('/'),solicitar('/disponibles')]);
+      exigir(orgValida(a.organizacion)&&orgValida(b.organizacion)&&Number(a.organizacion.id_organizacion)===Number(b.organizacion.id_organizacion)&&lista(a.equipos,x=>idValido(x.id_equipo)&&texto(x.nombre)&&numero(x.integrantes))&&lista(b.voluntarios,personaValida));
+      equipos=a.equipos; voluntarios=b.voluntarios; listo=true;
+      textoOriginal(el('organizacion-equipos'),a.organizacion.nombre); visualizarEquipos();
+      if(idSeleccionar!==null && equipos.some(x=>Number(x.id_equipo)===idSeleccionar)) { await cargarDetalle(idSeleccionar,true); if(!detalleListo) return false; }
+      else { equipoActual=null; integrantes=[]; marcarTexto(el('detalle-vacio'),'coordModules.teamEmptyDetail'); marcarTexto(el('titulo-detalle'),'coordModules.teamMembers'); marcarTexto(el('descripcion-detalle'),'coordModules.selectTeam'); visualizarEquipos(); }
+      estadoActual(); if(manual) avisoUI('exito','personalLive.updated'); return true;
+    } catch(error) { equipos=[]; voluntarios=[]; integrantes=[]; equipoActual=null; estado('error'); mensajeLista(el('lista-equipos'),'coordLive.detailError'); marcarTexto(el('detalle-vacio'),'coordLive.detailError'); marcarTexto(el('estado-lista'),'coordLive.error'); mensaje((error as Error).message,true,true); return false; }
+    finally { cargando=false; bloquearAcciones(); }
   }
 
   async function ejecutar(accion: () => Promise<void>) {
-    if (procesando) return;
-    procesando = true;
-    try {
-      mensaje('');
-      await accion();
-    } catch (error) {
-      mensaje((error as Error).message, true);
-    } finally { procesando = false; }
+    if(procesando || cargando || detalleCargando || !listo) return;
+    procesando=true; bloquearAcciones(); estado('loading','coordLive.saving');
+    try { mensaje(''); await accion(); }
+    catch(error) { estado('error'); if(error instanceof ErrorSolicitud && error.incierto) { listo=false; detalleListo=false; mensaje('coordLive.uncertain',true,true); } else mensaje((error as Error).message,true,true); }
+    finally { procesando=false; bloquearAcciones(); }
   }
 
-  el('refrescar-equipos').addEventListener('click', () => { void cargarTodo(); });
+  el('refrescar-equipos').addEventListener('click', () => { if(!procesando&&!cargando&&!detalleCargando){ mensaje(''); void cargarTodo(equipoActual,true); } });
 
   el('form-crear-equipo').addEventListener('submit', event => {
     event.preventDefault();
     void ejecutar(async () => {
       const nombre = inp('nuevo-nombre').value.trim();
       const descripcion = (el('nueva-descripcion') as HTMLTextAreaElement).value.trim();
+      if(nombre.length<3 || nombre.length>100 || descripcion.length>1000){ estado('error'); avisoCoord(el('mensaje-equipos'),'coordLive.teamValidation','advertencia',{},true); return; }
       const resultado = await solicitar('/', {
         method: 'POST', body: JSON.stringify({ nombre, descripcion })
       });
+      if(!idValido(resultado.id_equipo)) throw new ErrorSolicitud('coordLive.uncertain',true);
       (el('form-crear-equipo') as HTMLFormElement).reset();
-      await cargarTodo(Number(resultado.id_equipo));
-      mensaje('Equipo creado correctamente.');
+      if(await cargarTodo(Number(resultado.id_equipo))) mensaje('Equipo creado correctamente.'); else mensaje('coordLive.savedRefreshError',true,true);
     });
   });
 
   el('form-editar-equipo').addEventListener('submit', event => {
     event.preventDefault();
-    if (!equipoActual) return;
+    if (!equipoActual || !detalleListo) return;
     void ejecutar(async () => {
+      if(inp('editar-nombre').value.trim().length<3 || inp('editar-nombre').value.trim().length>100 || (el('editar-descripcion') as HTMLTextAreaElement).value.trim().length>1000){ estado('error'); avisoCoord(el('mensaje-equipos'),'coordLive.teamValidation','advertencia',{},true); return; }
       await solicitar(`/${equipoActual}`, {
         method: 'PUT', body: JSON.stringify({
           nombre: inp('editar-nombre').value.trim(),
           descripcion: (el('editar-descripcion') as HTMLTextAreaElement).value.trim()
         })
       });
-      await cargarTodo(equipoActual);
-      mensaje('Equipo actualizado.');
+      if(await cargarTodo(equipoActual)) mensaje('Equipo actualizado.'); else mensaje('coordLive.savedRefreshError',true,true);
     });
   });
 
   el('form-agregar-integrante').addEventListener('submit', event => {
     event.preventDefault();
-    if (!equipoActual) return;
+    if (!equipoActual || !detalleListo) return;
     const idUsuario = Number((el('seleccionar-voluntario') as HTMLSelectElement).value);
     if (!idUsuario) return;
     void ejecutar(async () => {
       await solicitar(`/${equipoActual}/integrantes`, {
         method: 'POST', body: JSON.stringify({ id_usuario: idUsuario })
       });
-      await cargarTodo(equipoActual);
-      mensaje('Voluntario agregado al equipo.');
+      if(await cargarTodo(equipoActual)) mensaje('Voluntario agregado al equipo.'); else mensaje('coordLive.savedRefreshError',true,true);
     });
   });
 
   async function quitarIntegrante(idUsuario: number) {
-    if (!equipoActual || !window.confirm('¿Quitar a este voluntario del equipo?')) return;
+    if (!equipoActual || !detalleListo || procesando || cargando || detalleCargando) return;
+    const idEquipo=equipoActual; const miembro=integrantes.find(i=>Number(i.id_usuario)===idUsuario); if(!miembro)return;
+    if(!await confirmarDialogo(traducir('coordModules.removeQuestion'),{tipo:'peligro',titulo:traducir('coordModules.remove'),aceptar:traducir('coordModules.remove'),detalles:[`${miembro.nombre} ${miembro.apellido}`]})) { avisoUI('cancelacion','coordLive.cancelled'); return; }
+    if(equipoActual!==idEquipo||!detalleListo||procesando||cargando||detalleCargando||!integrantes.includes(miembro))return;
     await ejecutar(async () => {
       await solicitar(`/${equipoActual}/integrantes/${idUsuario}`, { method: 'DELETE' });
-      await cargarTodo(equipoActual);
-      mensaje('Voluntario retirado del equipo.');
+      if(await cargarTodo(equipoActual)) mensaje('Voluntario retirado del equipo.'); else mensaje('coordLive.savedRefreshError',true,true);
     });
   }
 
-  el('archivar-equipo').addEventListener('click', () => {
-    if (!equipoActual || !window.confirm('¿Archivar este equipo? No se borrarán sus integrantes.')) return;
+  el('archivar-equipo').addEventListener('click', async () => {
+    if (!equipoActual || !detalleListo || procesando || cargando || detalleCargando) return;
+    const idEquipo=equipoActual;const equipo= equipos.find(e=>Number(e.id_equipo)===idEquipo);if(!equipo)return;
+    if(!await confirmarDialogo(traducir('coordModules.archiveQuestion'),{tipo:'peligro',titulo:traducir('coordModules.archiveTeam'),aceptar:traducir('coordModules.archiveTeam'),detalles:[equipo.nombre]})) { avisoUI('cancelacion','coordLive.cancelled'); return; }
+    if(equipoActual!==idEquipo||!detalleListo||procesando||cargando||detalleCargando||!equipos.includes(equipo))return;
     void ejecutar(async () => {
       await solicitar(`/${equipoActual}`, { method: 'DELETE' });
-      await cargarTodo(null);
-      mensaje('Equipo archivado.');
+      if(await cargarTodo(null)) mensaje('Equipo archivado.'); else mensaje('coordLive.savedRefreshError',true,true);
     });
   });
 
   // Esperar la autorización ya emitida por AppShell, sin depender del orden
   // en el que termina la petición de autenticación respecto a este script.
-  void cargarTodo();
+  bloquearAcciones(); void cargarTodo();
 </script>

@@ -49,7 +49,22 @@ html.dark:not(.vt-alto-contraste) .vt-auth input::placeholder { color: #cbd5e1; 
 /* Actividad 18 (corrección): modo contraste sin saltos en la geometría.
    NUNCA se modifican tamaños de fuente, font-weight, padding, altura,
    ancho, márgenes o grosor de borde al alternar la preferencia. */
-html.vt-alto-contraste { color-scheme: light; }
+html.vt-alto-contraste {
+  --vt-hc-bg: #ffffff;
+  --vt-hc-fg: #111111;
+  --vt-hc-muted: #444444;
+  --vt-hc-hover: #e5e5e5;
+  --vt-hc-active-hover: #303030;
+  color-scheme: light;
+}
+html.dark.vt-alto-contraste {
+  --vt-hc-bg: #000000;
+  --vt-hc-fg: #ffffff;
+  --vt-hc-muted: #dddddd;
+  --vt-hc-hover: #242424;
+  --vt-hc-active-hover: #dddddd;
+  color-scheme: dark;
+}
 html.vt-alto-contraste body,
 html.vt-alto-contraste body * {
   background-image: none !important;
@@ -59,51 +74,52 @@ html.vt-alto-contraste body * {
 }
 html.vt-alto-contraste body :is(div, header, aside, nav, main, article, section, footer,
   form, dialog, ul, ol, li, dl, dt, dd, .vt-dia, .vt-dia-contenido) {
-  background-color: #ffffff !important;
-  color: #111111 !important;
+  background-color: var(--vt-hc-bg) !important;
+  color: var(--vt-hc-fg) !important;
 }
+html.vt-alto-contraste body { background-color: var(--vt-hc-bg) !important; }
 html.vt-alto-contraste body,
 html.vt-alto-contraste body :is(h1, h2, h3, h4, p, span, strong, small, label, dt, dd, time) {
-  color: #111111 !important;
+  color: var(--vt-hc-fg) !important;
 }
 html.vt-alto-contraste body :is(button, a, input, textarea, select) {
   /* Sólo cambia el color del borde; outline no altera el box model. */
-  border-color: #111111 !important;
-  outline: 1px solid #111111;
+  border-color: var(--vt-hc-fg) !important;
+  outline: 1px solid var(--vt-hc-fg);
   outline-offset: -1px;
-  background-color: #ffffff !important;
-  color: #111111 !important;
+  background-color: var(--vt-hc-bg) !important;
+  color: var(--vt-hc-fg) !important;
   opacity: 1;
 }
 html.vt-alto-contraste body :is(input, textarea, select)::placeholder {
-  color: #444444 !important;
+  color: var(--vt-hc-muted) !important;
   opacity: 1;
 }
-html.vt-alto-contraste body :is(a, button):hover { background-color: #e5e5e5 !important; }
+html.vt-alto-contraste body :is(a, button):hover { background-color: var(--vt-hc-hover) !important; }
 html.vt-alto-contraste body :is(.boton-primario, button[type="submit"], [aria-current="page"], .indicador.activo) {
-  background-color: #111111 !important;
-  border-color: #111111 !important;
-  color: #ffffff !important;
+  background-color: var(--vt-hc-fg) !important;
+  border-color: var(--vt-hc-fg) !important;
+  color: var(--vt-hc-bg) !important;
 }
 html.vt-alto-contraste body :is(.boton-primario, button[type="submit"], [aria-current="page"], .indicador.activo) * {
-  color: #ffffff !important;
+  color: var(--vt-hc-bg) !important;
 }
 html.vt-alto-contraste body :is(.boton-primario, button[type="submit"], [aria-current="page"]):hover {
-  background-color: #303030 !important;
+  background-color: var(--vt-hc-active-hover) !important;
 }
 html.vt-alto-contraste body :is(button, a, input, textarea, select, [tabindex="0"]):focus-visible {
   outline: 3px solid #e69f00 !important;
   outline-offset: 2px !important;
 }
 html.vt-alto-contraste body :is(.vt-dia, .vt-dia-encabezado, .indicador, .fila-revision) {
-  border-color: #111111 !important;
-  outline: 1px solid #111111;
+  border-color: var(--vt-hc-fg) !important;
+  outline: 1px solid var(--vt-hc-fg);
   outline-offset: -1px;
 }
 html.vt-alto-contraste .vt-saltar,
 html.vt-alto-contraste .vt-saltar:focus-visible {
-  background: #111111 !important;
-  color: #ffffff !important;
+  background: var(--vt-hc-fg) !important;
+  color: var(--vt-hc-bg) !important;
 }
 html.vt-alto-contraste dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
 
@@ -132,10 +148,10 @@ html.vt-alto-contraste dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
 .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-thumb {
   transform: translateX(20px); background-color: #ffffff;
 }
-html.vt-alto-contraste body .vt-switch-track { background-color: #ffffff !important; border-color: #111111 !important; }
-html.vt-alto-contraste body .vt-switch-thumb { background-color: #111111 !important; }
-html.vt-alto-contraste body .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-track { background-color: #111111 !important; }
-html.vt-alto-contraste body .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-thumb { background-color: #ffffff !important; }
+html.vt-alto-contraste body .vt-switch-track { background-color: var(--vt-hc-bg) !important; border-color: var(--vt-hc-fg) !important; }
+html.vt-alto-contraste body .vt-switch-thumb { background-color: var(--vt-hc-fg) !important; }
+html.vt-alto-contraste body .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-track { background-color: var(--vt-hc-fg) !important; }
+html.vt-alto-contraste body .vt-accesibilidad-switch[aria-checked="true"] .vt-switch-thumb { background-color: var(--vt-hc-bg) !important; }
 
 /* Paletas alternativas de acento: un apoyo visual, NO una simulación clínica.
    El contraste tiene prioridad si ambos se activan. Los textos e iconos
@@ -169,9 +185,9 @@ html[data-vt-paleta]:not(.vt-alto-contraste) .vt-accesibilidad-switch[aria-check
 .vt-error-campo { margin-top: 5px; font-size: 12px; line-height: 1.4; font-weight: 600; color: #9f1239; }
 .dark .vt-error-campo { color: #fecdd3; }
 .campo[aria-invalid="true"] { border-color: #be123c !important; outline: 2px solid #be123c; outline-offset: 0; }
-html.vt-alto-contraste .vt-error-campo { color: #111111 !important; }
+html.vt-alto-contraste .vt-error-campo { color: var(--vt-hc-fg) !important; }
 html.vt-alto-contraste .campo[aria-invalid="true"] {
-  border-color: #111111 !important; outline: 2px dashed #111111 !important;
+  border-color: var(--vt-hc-fg) !important; outline: 2px dashed var(--vt-hc-fg) !important;
   outline-offset: 2px !important;
 }
 
@@ -182,3 +198,23 @@ html.vt-alto-contraste .campo[aria-invalid="true"] {
     scroll-behavior: auto !important;
   }
 }
+/* Preferencias compartidas: desplazamiento interno y texto ampliable. */
+.vt-preferencias-panel {
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#preferencias-tema-sistema[aria-pressed="true"] {
+  outline: 2px solid var(--vt-ring);
+  outline-offset: -2px;
+}
+html[data-vt-texto="large"] { font-size: 112.5%; }
+html[data-vt-texto="xlarge"] { font-size: 125%; }
+.vt-accesibilidad-switch { font-size: 0.875rem; }
+/* Los componentes nuevos también deben respetar la paleta alternativa. */
+html[data-vt-paleta]:not(.vt-alto-contraste) .vt-ui-button--primary {
+  background-color: var(--vt-acento-oscuro);
+  color: #ffffff;
+}
+/* Conservar geometría de los avisos al cambiar contraste. */
+html.vt-alto-contraste body .vt-toast { border-width: 1px; border-left-width: 4px; }

@@ -11,79 +11,81 @@ import AppShell from '../components/AppShell.astro';
   >
     <section class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
       <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-dash="realData">Información de MySQL</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-i18n="dashboardLive.realData">Información de MySQL</p>
         <h2 id="organizacion-dashboard" class="mt-1 break-words text-lg font-bold">Cargando organización...</h2>
         <p id="estado-dashboard" role="status" aria-live="polite" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Consultando estadísticas...</p>
       </div>
       <div class="flex flex-wrap items-end gap-2">
         <div>
-          <label for="estado-demo" class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300" data-dash="modeLabel">Vista de estados</label>
-          <select id="estado-demo" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-            <option value="real" data-dash="modeReal">Datos reales</option>
-            <option value="ideal" data-dash="modeIdeal">Ideal · Ejemplo</option>
-            <option value="empty" data-dash="modeEmpty">Vacío · Ejemplo</option>
-            <option value="partial" data-dash="modePartial">Parcial · Ejemplo</option>
-            <option value="loading" data-dash="modeLoading">Cargando · Ejemplo</option>
-            <option value="error" data-dash="modeError">Error · Ejemplo</option>
-          </select>
-        </div>
-        <div>
-          <label for="rango-meses" class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300" data-dash="period">Periodo de la gráfica</label>
+          <label for="rango-meses" class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300" data-i18n="dashboardLive.period">Periodo de la gráfica</label>
           <select id="rango-meses" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-            <option value="6" data-dash="last6">Últimos 6 meses</option>
-            <option value="12" data-dash="last12">Últimos 12 meses</option>
+            <option value="6" data-i18n="dashboardLive.last6">Últimos 6 meses</option>
+            <option value="12" data-i18n="dashboardLive.last12">Últimos 12 meses</option>
           </select>
         </div>
-        <button id="actualizar-dashboard" type="button" class="min-h-10 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" data-dash="update">
+        <button id="actualizar-dashboard" type="button" class="min-h-10 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" data-i18n="dashboardLive.update">
           Actualizar
         </button>
       </div>
     </section>
 
-    <section aria-label="Indicadores de la organización" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section id="dash-estado" class="vt-ui-alert vt-ui-alert--info mb-4" aria-labelledby="dash-estado-titulo" data-estado="loading">
+      <div id="dash-estado-icono" aria-hidden="true" class="shrink-0"></div>
+      <div class="min-w-0 flex-1">
+        <h2 id="dash-estado-titulo" class="font-semibold" data-i18n="dashboardLive.stateLoading">Cargando información</h2>
+        <p id="dash-estado-mensaje" class="mt-1 text-sm" data-i18n="dashboardLive.stateLoadingNote">Consultando las estadísticas de tu organización.</p>
+        <button id="dash-reintentar" type="button" class="vt-ui-button vt-ui-button--outline mt-3" hidden data-i18n="dashboardLive.retry">Reintentar</button>
+      </div>
+    </section>
+    <div id="dash-skeleton" aria-hidden="true" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: 4 }, () => <div class="vt-ui-card space-y-3"><div class="vt-ui-skeleton h-4 w-2/3"></div><div class="vt-ui-skeleton h-9 w-1/3"></div><div class="vt-ui-skeleton h-3 w-full"></div></div>)}
+      <div class="vt-ui-card sm:col-span-2 xl:col-span-4"><div class="vt-ui-skeleton h-52 w-full"></div></div>
+    </div>
+    <div id="dash-datos" hidden aria-busy="true">
+    <section aria-label="Indicadores de la organización" data-i18n-aria-label="dashboardLive.indicatorsAria" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-dash="shifts">Turnos próximos</h2><span aria-hidden="true" class="rounded-lg bg-emerald-50 px-2 py-1 text-emerald-700 dark:bg-emerald-950">▦</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.shifts">Turnos próximos</h2><span aria-hidden="true" class="rounded-lg bg-emerald-50 px-2 py-1 text-emerald-700 dark:bg-emerald-950">▦</span></div>
         <p id="total-turnos" class="mt-2 text-3xl font-bold tabular-nums">—</p>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-dash="shiftsNote">Actividades publicadas por realizar</p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.shiftsNote">Actividades publicadas por realizar</p>
       </article>
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-dash="slots">Cupos por cubrir</h2><span aria-hidden="true" class="rounded-lg bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950">◷</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.slots">Cupos por cubrir</h2><span aria-hidden="true" class="rounded-lg bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950">◷</span></div>
         <p id="total-cupos" class="mt-2 text-3xl font-bold tabular-nums">—</p>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-dash="slotsNote">Turnos próximos con vacantes</p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.slotsNote">Turnos próximos con vacantes</p>
       </article>
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-dash="volunteers">Voluntarios activos</h2><span aria-hidden="true" class="rounded-lg bg-sky-50 px-2 py-1 text-sky-700 dark:bg-sky-950">♙</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.volunteers">Voluntarios activos</h2><span aria-hidden="true" class="rounded-lg bg-sky-50 px-2 py-1 text-sky-700 dark:bg-sky-950">♙</span></div>
         <p id="total-personas" class="mt-2 text-3xl font-bold tabular-nums">—</p>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-dash="volunteersNote">Miembros de esta organización</p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.volunteersNote">Miembros de esta organización</p>
       </article>
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-dash="attendance">Asistencias pendientes</h2><span aria-hidden="true" class="rounded-lg bg-violet-50 px-2 py-1 text-violet-700 dark:bg-violet-950">✓</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.attendance">Asistencias pendientes</h2><span aria-hidden="true" class="rounded-lg bg-violet-50 px-2 py-1 text-violet-700 dark:bg-violet-950">✓</span></div>
         <p id="total-asistencias" class="mt-2 text-3xl font-bold tabular-nums">—</p>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-dash="attendanceNote">Turnos finalizados sin registro</p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.attendanceNote">Turnos finalizados sin registro</p>
       </article>
     </section>
 
     <div class="mt-5 grid min-w-0 gap-4 xl:grid-cols-[1.35fr_1fr]">
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-mensual">
         <div class="mb-4">
-          <h2 id="titulo-mensual" class="text-base font-bold" data-dash="monthly">Actividades por mes</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-dash="monthlyNote">Turnos no cancelados, según su fecha programada</p>
+          <h2 id="titulo-mensual" class="text-base font-bold" data-i18n="dashboardLive.monthly">Actividades por mes</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.monthlyNote">Turnos no cancelados, según su fecha programada</p>
         </div>
         <div id="grafica-mensual" class="flex min-h-52 items-end gap-2 overflow-x-auto pb-2" aria-label="Gráfica de barras de actividades por mes"></div>
         <p id="detalle-mes" role="status" aria-live="polite" class="mt-3 min-h-5 text-xs text-slate-600 dark:text-slate-300"></p>
       </section>
 
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-asignaciones">
-        <h2 id="titulo-asignaciones" class="text-base font-bold" data-dash="assignments">Estado de asignaciones</h2>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-dash="assignmentsNote">Todas las asignaciones de esta organización</p>
+        <h2 id="titulo-asignaciones" class="text-base font-bold" data-i18n="dashboardLive.assignments">Estado de asignaciones</h2>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.assignmentsNote">Todas las asignaciones de esta organización</p>
         <div class="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:justify-center xl:flex-col 2xl:flex-row">
           <div id="grafica-asignaciones" role="img" aria-label="Distribución de asignaciones" class="relative grid h-44 w-44 shrink-0 place-items-center rounded-full bg-slate-200 dark:bg-slate-700">
             <div class="grid h-28 w-28 place-content-center rounded-full bg-white text-center dark:bg-slate-900">
               <span id="total-asignaciones" class="text-3xl font-bold tabular-nums">—</span>
-              <span class="text-xs text-slate-500" data-dash="total">Total</span>
+              <span class="text-xs text-slate-500" data-i18n="dashboardLive.total">Total</span>
             </div>
           </div>
-          <ul id="leyenda-asignaciones" class="grid w-full max-w-64 gap-3 text-sm" aria-label="Leyenda de asignaciones"></ul>
+          <ul id="leyenda-asignaciones" class="grid w-full max-w-64 gap-3 text-sm" aria-label="Leyenda de asignaciones" data-i18n-aria-label="dashboardLive.legendAria"></ul>
         </div>
       </section>
     </div>
@@ -92,21 +94,21 @@ import AppShell from '../components/AppShell.astro';
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-cobertura">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="titulo-cobertura" class="text-base font-bold" data-dash="coverage">Cobertura de próximos turnos</h2>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-dash="coverageNote">Cupos ocupados: pendientes y confirmados</p>
+            <h2 id="titulo-cobertura" class="text-base font-bold" data-i18n="dashboardLive.coverage">Cobertura de próximos turnos</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.coverageNote">Cupos ocupados: pendientes y confirmados</p>
           </div>
-          <a href="/calendario" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400" data-dash="calendar">Ver calendario</a>
+          <a href="/calendario" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400" data-i18n="dashboardLive.calendar">Ver calendario</a>
         </div>
         <div id="lista-turnos" class="space-y-3" aria-live="polite">
-          <p class="text-sm text-slate-500">Cargando turnos...</p>
+          <p class="text-sm text-slate-500" data-i18n="dashboardLive.loadingShifts">Cargando turnos...</p>
         </div>
       </section>
 
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-tareas">
-        <h2 id="titulo-tareas" class="text-base font-bold" data-dash="tasks">Tareas prioritarias</h2>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-dash="tasksNote">Recomendaciones basadas en tus datos reales</p>
+        <h2 id="titulo-tareas" class="text-base font-bold" data-i18n="dashboardLive.tasks">Tareas prioritarias</h2>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.tasksNote">Recomendaciones basadas en tus datos reales</p>
         <div id="lista-tareas" class="mt-4 space-y-3" aria-live="polite">
-          <p class="text-sm text-slate-500">Cargando tareas...</p>
+          <p class="text-sm text-slate-500" data-i18n="dashboardLive.loadingTasks">Cargando tareas...</p>
         </div>
       </section>
     </div>
@@ -115,58 +117,64 @@ import AppShell from '../components/AppShell.astro';
     <section class="mt-4 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-asistencia-general">
       <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="titulo-asistencia-general" class="text-base font-bold">Asistencia de voluntarios</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Solo asignaciones confirmadas de turnos que ya comenzaron.</p>
+          <h2 id="titulo-asistencia-general" class="text-base font-bold" data-i18n="dashboardLive.attendanceTitle">Asistencia de voluntarios</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.attendanceScope">Solo asignaciones confirmadas de turnos que ya comenzaron.</p>
         </div>
-        <a href="/asistencia" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400">Gestionar asistencia</a>
+        <a href="/asistencia" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400" data-i18n="dashboardLive.manageAttendance">Gestionar asistencia</a>
       </div>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <div class="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950"><p class="text-xs text-emerald-800 dark:text-emerald-200">Tasa de asistencia</p><p id="dash-tasa-asistencia" class="mt-2 text-2xl font-bold tabular-nums">—</p><p class="text-xs text-slate-600 dark:text-slate-300">Presentes entre registros verificados</p></div>
-        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs">Presentes</p><p id="dash-presentes" class="mt-2 text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">—</p></div>
-        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs">Ausentes</p><p id="dash-ausentes" class="mt-2 text-2xl font-bold tabular-nums text-red-700 dark:text-red-300">—</p></div>
-        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs">Justificados</p><p id="dash-justificados" class="mt-2 text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-300">—</p></div>
-        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs">Sin verificar</p><p id="dash-sin-verificar" class="mt-2 text-2xl font-bold tabular-nums">—</p></div>
+        <div class="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950"><p class="text-xs text-emerald-800 dark:text-emerald-200" data-i18n="dashboardLive.attendanceRate">Tasa de asistencia</p><p id="dash-tasa-asistencia" class="mt-2 text-2xl font-bold tabular-nums">—</p><p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="dashboardLive.rateNote">Presentes entre registros verificados</p></div>
+        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs" data-i18n="dashboardLive.present">Presentes</p><p id="dash-presentes" class="mt-2 text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">—</p></div>
+        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs" data-i18n="dashboardLive.absent">Ausentes</p><p id="dash-ausentes" class="mt-2 text-2xl font-bold tabular-nums text-red-700 dark:text-red-300">—</p></div>
+        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs" data-i18n="dashboardLive.excused">Justificados</p><p id="dash-justificados" class="mt-2 text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-300">—</p></div>
+        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800"><p class="text-xs" data-i18n="dashboardLive.unchecked">Sin verificar</p><p id="dash-sin-verificar" class="mt-2 text-2xl font-bold tabular-nums">—</p></div>
       </div>
     </section>
 
     <div class="mt-4 grid min-w-0 gap-4 xl:grid-cols-[1.35fr_1fr]">
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-asistencia-mensual">
-        <h2 id="titulo-asistencia-mensual" class="text-base font-bold">Asistencia por mes</h2>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Distribución por fecha programada del turno. Solo asignaciones confirmadas.</p>
+        <h2 id="titulo-asistencia-mensual" class="text-base font-bold" data-i18n="dashboardLive.attendanceMonthly">Asistencia por mes</h2>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.attendanceMonthlyNote">Distribución por fecha programada del turno. Solo asignaciones confirmadas.</p>
         <div class="mt-3 flex flex-wrap gap-3 text-xs">
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>Presentes</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-red-500"></span>Ausentes</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-amber-500"></span>Justificados</span>
-          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-slate-300"></span>Sin verificar</span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-emerald-600"></span><span data-i18n="dashboardLive.present">Presentes</span></span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-red-500"></span><span data-i18n="dashboardLive.absent">Ausentes</span></span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-amber-500"></span><span data-i18n="dashboardLive.excused">Justificados</span></span>
+          <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-slate-300"></span><span data-i18n="dashboardLive.unchecked">Sin verificar</span></span>
         </div>
-        <div id="dash-asistencia-mensual" class="mt-4 space-y-3" role="group" aria-label="Asistencia mensual por estados"></div>
+        <div id="dash-asistencia-mensual" class="mt-4 space-y-3" role="group" aria-label="Asistencia mensual por estados" data-i18n-aria-label="dashboardLive.attendanceAria"></div>
       </section>
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-asistencia-turno">
-        <h2 id="titulo-asistencia-turno" class="text-base font-bold">Historial por actividad</h2>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Últimos 10 turnos iniciados.</p>
+        <h2 id="titulo-asistencia-turno" class="text-base font-bold" data-i18n="dashboardLive.activityHistory">Historial por actividad</h2>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.activityHistoryNote">Últimos 10 turnos iniciados.</p>
         <div id="dash-historial-turnos" class="mt-4 space-y-2" aria-live="polite"></div>
       </section>
     </div>
 
     <section class="mt-4 min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-historial-voluntarios">
-      <h2 id="titulo-historial-voluntarios" class="text-base font-bold">Historial por voluntario</h2>
-      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Resumen de registros por persona dentro de esta organización.</p>
+      <h2 id="titulo-historial-voluntarios" class="text-base font-bold" data-i18n="dashboardLive.volunteerHistory">Historial por voluntario</h2>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.volunteerHistoryNote">Resumen de registros por persona dentro de esta organización.</p>
       <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[650px] text-left text-sm">
           <thead class="border-b border-slate-200 bg-slate-50 text-xs dark:border-slate-700 dark:bg-slate-800">
-            <tr><th scope="col" class="p-3">Voluntario</th><th scope="col" class="p-3">Presentes</th><th scope="col" class="p-3">Ausentes</th><th scope="col" class="p-3">Justificados</th><th scope="col" class="p-3">Sin verificar</th><th scope="col" class="p-3">Tasa registrada</th></tr>
+            <tr><th scope="col" class="p-3" data-i18n="dashboardLive.volunteer">Voluntario</th><th scope="col" class="p-3" data-i18n="dashboardLive.present">Presentes</th><th scope="col" class="p-3" data-i18n="dashboardLive.absent">Ausentes</th><th scope="col" class="p-3" data-i18n="dashboardLive.excused">Justificados</th><th scope="col" class="p-3" data-i18n="dashboardLive.unchecked">Sin verificar</th><th scope="col" class="p-3" data-i18n="dashboardLive.recordedRate">Tasa registrada</th></tr>
           </thead>
           <tbody id="dash-historial-voluntarios" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
         </table>
       </div>
     </section>
+    </div>
   </AppShell>
 </Layout>
 
-<script>
-  import { idiomaActual } from '../utils/i18n';
+<style>
+  #dash-skeleton[hidden], #dash-datos[hidden], #dash-reintentar[hidden] { display: none !important; }
+</style>
 
-  type Clave = keyof typeof textos.es;
+<script>
+  import { idiomaActual, traducir, traducirConDatos, marcarTexto, marcarAria, aplicarTraducciones } from '../utils/i18n';
+  import { notificar, obtenerIcono } from '../utils/feedback.mjs';
+  import { determinarEstadoDashboard, esRespuestaDashboard, type EstadoUI } from '../utils/ui-stack';
+
   type Mes = { mes: string; total: number };
   type Asignaciones = {
     pendiente: number; confirmado: number; rechazado: number; cancelado: number
@@ -202,125 +210,25 @@ import AppShell from '../components/AppShell.astro';
     historial_voluntarios: HistorialVoluntario[];
   };
 
-  const textos = {
-    es: {
-      realData: 'Información de MySQL', period: 'Periodo de la gráfica',
-      modeLabel: 'Vista de estados', modeReal: 'Datos reales', modeIdeal: 'Ideal · Ejemplo',
-      modeEmpty: 'Vacío · Ejemplo', modePartial: 'Parcial · Ejemplo',
-      modeLoading: 'Cargando · Ejemplo', modeError: 'Error · Ejemplo',
-      demoNotice: 'Vista de demostración: no representa datos de MySQL.',
-      loadingDemo: 'Ejemplo del estado de carga.', errorDemo: 'Ejemplo del estado de error.',
-      last6: 'Últimos 6 meses', last12: 'Últimos 12 meses', update: 'Actualizar',
-      shifts: 'Turnos próximos', shiftsNote: 'Actividades publicadas por realizar',
-      slots: 'Cupos por cubrir', slotsNote: 'Turnos próximos con vacantes',
-      volunteers: 'Voluntarios activos', volunteersNote: 'Miembros de esta organización',
-      attendance: 'Asistencias pendientes', attendanceNote: 'Turnos finalizados sin registro',
-      monthly: 'Actividades por mes', monthlyNote: 'Turnos no cancelados, según su fecha programada',
-      assignments: 'Estado de asignaciones', assignmentsNote: 'Todas las asignaciones de esta organización',
-      total: 'Total', coverage: 'Cobertura de próximos turnos',
-      coverageNote: 'Cupos ocupados: pendientes y confirmados', calendar: 'Ver calendario',
-      tasks: 'Tareas prioritarias', tasksNote: 'Recomendaciones basadas en tus datos reales',
-      loading: 'Consultando estadísticas...', updated: 'Actualizado',
-      error: 'No se pudieron cargar las estadísticas. Verifica el backend y vuelve a intentar.',
-      noShifts: 'Todavía no hay turnos próximos. Crea tu primera actividad.',
-      createShift: 'Crear turno', noAssignments: 'Todavía no hay asignaciones.',
-      monthDetail: 'actividades programadas en', assignmentsCount: 'asignaciones', activitiesCount: 'actividades',
-      pending: 'Pendientes', confirmed: 'Confirmadas', rejected: 'Rechazadas', cancelled: 'Canceladas',
-      occupied: 'ocupados de', slotsUnit: 'cupos', free: 'disponibles',
-      taskNoPeople: 'Registra voluntarios para empezar a asignar turnos.',
-      taskNoShifts: 'Programa una actividad para comenzar a organizar turnos.',
-      taskVacancies: 'Revisa los turnos con cupos pendientes de cubrir.',
-      taskAttendance: 'Hay asistencias de turnos finalizados por registrar.',
-      taskAllGood: 'No hay tareas urgentes según los registros actuales.',
-      personalLink: 'Ir a Personal', shiftsLink: 'Ir al calendario',
-      organizationPrefix: 'Estadísticas de', noData: 'Aún no hay actividad registrada en este periodo.'
-    },
-    en: {
-      realData: 'Live MySQL data', period: 'Chart period',
-      modeLabel: 'Interface states', modeReal: 'Live data', modeIdeal: 'Ideal · Example',
-      modeEmpty: 'Empty · Example', modePartial: 'Partial · Example',
-      modeLoading: 'Loading · Example', modeError: 'Error · Example',
-      demoNotice: 'Demo view: these are not MySQL values.',
-      loadingDemo: 'Example of the loading state.', errorDemo: 'Example of the error state.',
-      last6: 'Last 6 months', last12: 'Last 12 months', update: 'Refresh',
-      shifts: 'Upcoming shifts', shiftsNote: 'Published activities yet to take place',
-      slots: 'Open slots', slotsNote: 'Upcoming shifts with vacancies',
-      volunteers: 'Active volunteers', volunteersNote: 'Members of this organization',
-      attendance: 'Attendance to review', attendanceNote: 'Finished shifts with no attendance record',
-      monthly: 'Activities by month', monthlyNote: 'Non-cancelled shifts by scheduled date',
-      assignments: 'Assignment status', assignmentsNote: 'All assignments for this organization',
-      total: 'Total', coverage: 'Upcoming shift coverage',
-      coverageNote: 'Filled slots: pending and confirmed', calendar: 'View calendar',
-      tasks: 'Priority tasks', tasksNote: 'Recommendations based on live data',
-      loading: 'Loading statistics...', updated: 'Updated',
-      error: 'Could not load statistics. Check the backend and try again.',
-      noShifts: 'No upcoming shifts yet. Create your first activity.',
-      createShift: 'Create shift', noAssignments: 'No assignments yet.',
-      monthDetail: 'activities scheduled in', assignmentsCount: 'assignments', activitiesCount: 'activities',
-      pending: 'Pending', confirmed: 'Confirmed', rejected: 'Rejected', cancelled: 'Cancelled',
-      occupied: 'filled of', slotsUnit: 'slots', free: 'available',
-      taskNoPeople: 'Register volunteers before assigning shifts.',
-      taskNoShifts: 'Schedule an activity to get started.',
-      taskVacancies: 'Review upcoming shifts with unfilled slots.',
-      taskAttendance: 'Some finished shifts still need attendance records.',
-      taskAllGood: 'No urgent tasks based on current records.',
-      personalLink: 'Go to volunteers', shiftsLink: 'Go to calendar',
-      organizationPrefix: 'Statistics for', noData: 'No activities recorded in this period.'
-    },
-    qu: {
-      realData: 'MySQL chiqap willakuy', period: 'Qhaway pachakuna',
-      modeLabel: 'Qhaway kayninkuna', modeReal: 'Chiqap willakuy', modeIdeal: 'Allin · Qhawachiy',
-      modeEmpty: 'Chusaq · Qhawachiy', modePartial: 'Wakin · Qhawachiy',
-      modeLoading: 'Suyachkan · Qhawachiy', modeError: 'Pantay · Qhawachiy',
-      demoNotice: 'Qhawachiylla: manam MySQL willakuychu.',
-      loadingDemo: 'Suyay kaynin qhawachiy.', errorDemo: 'Pantay kaynin qhawachiy.',
-      last6: 'Qhipa 6 killa', last12: 'Qhipa 12 killa', update: 'Musuqchay',
-      shifts: 'Hamunqa turnokuna', shiftsNote: 'Ruwanapaq willasqa llamkaykuna',
-      slots: 'Puchuq kitikuna', slotsNote: 'Hamuq turnokunapi kitikuna',
-      volunteers: 'Llamkaq yanapaqkuna', volunteersNote: 'Kay huñunakuypa runankuna',
-      attendance: 'Qhawana hamusqakuna', attendanceNote: 'Tukusqa turnokunapa qillqaynin',
-      monthly: 'Killapi ruwanakuna', monthlyNote: 'Mana qullusqa turnokuna',
-      assignments: 'Rakinakuykunapa kaynin', assignmentsNote: 'Kay huñunakuypa rakisqankuna',
-      total: 'Llapan', coverage: 'Hamuq turnokunapa huntaynin',
-      coverageNote: 'Rakiskuna: suyaq hinaspa takyachisqa', calendar: 'Pacha qhaway',
-      tasks: 'Ñawpaq ruwanapaq', tasksNote: 'Chiqap willakuywan yuyaychay',
-      loading: 'Willakuyta maskachkan...', updated: 'Musuqchasqa',
-      error: 'Willakuy mana hamunchu. Backend nisqata qhaway.',
-      noShifts: 'Manaraq turnokuna kanchu. Huk llamkayta kamariy.',
-      createShift: 'Turnota kamariy', noAssignments: 'Manaraq rakinakuy kanchu.',
-      monthDetail: 'ruwanakuna kay killapi', assignmentsCount: 'rakinakuykuna', activitiesCount: 'ruwanakuna',
-      pending: 'Suyaq', confirmed: 'Takyachisqa', rejected: 'Mana chaskisqa', cancelled: 'Qullusqa',
-      occupied: 'huntachisqa kaymanta', slotsUnit: 'kitikuna', free: 'kachkan',
-      taskNoPeople: 'Yanapaqkunata qillqay.',
-      taskNoShifts: 'Huk llamkayta kamariy.',
-      taskVacancies: 'Puchuq kitikunata qhaway.',
-      taskAttendance: 'Hamusqakunata qillqay.',
-      taskAllGood: 'Manam utqay ruwanapaq kanchu.',
-      personalLink: 'Yanapaqkunaman riy', shiftsLink: 'Pacha qhawanaman riy',
-      organizationPrefix: 'Huñunakuypa willakuynin', noData: 'Manaraq kay pachapi ruwanakuna kanchu.'
-    }
-  } as const;
-
-  function tr(clave: Clave): string {
-    return textos[idiomaActual()][clave];
+  function tr(clave: string): string { return traducir(`dashboardLive.${clave}`); }
+  function td(clave: string, datos: Record<string, string | number>): string {
+    return traducirConDatos(`dashboardLive.${clave}`, datos);
   }
 
   const buscar = (id: string) => document.getElementById(id);
   let datosActuales: Respuesta | null = null;
   let autorizado = false;
   let peticion: AbortController | null = null;
+  let mesSeleccionado: string | null = null;
+  let estadoUI: EstadoUI = 'loading';
+  let errorActual: { clave: string; datos?: Record<string, string | number> } | null = null;
 
   function cambiarTexto(id: string, valor: string) {
     const elemento = buscar(id);
     if (elemento) elemento.textContent = valor;
   }
 
-  function traducirPanel() {
-    document.querySelectorAll<HTMLElement>('[data-dash]').forEach(el => {
-      const clave = el.dataset.dash as Clave;
-      if (clave && textos.es[clave]) el.textContent = tr(clave);
-    });
-  }
+
 
   function crear(tag: string, clase = '', texto = ''): HTMLElement {
     const elemento = document.createElement(tag);
@@ -331,12 +239,14 @@ import AppShell from '../components/AppShell.astro';
 
   function formatoMes(mes: string) {
     const [anio, numMes] = mes.split('-').map(Number);
+    if (idiomaActual() === 'qu') return `${String(numMes).padStart(2, '0')}/${anio}`;
     const locale = idiomaActual() === 'en' ? 'en-US' : 'es-PE';
     return new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' })
       .format(new Date(Date.UTC(anio, numMes - 1, 1)));
   }
 
   function formatoDia(fecha: string) {
+    if (idiomaActual() === 'qu') return fecha.split('-').reverse().join('/');
     const locale = idiomaActual() === 'en' ? 'en-US' : 'es-PE';
     return new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' })
       .format(new Date(`${fecha}T12:00:00`));
@@ -362,13 +272,15 @@ import AppShell from '../components/AppShell.astro';
       barra.style.height = item.total > 0 ? `${Math.max(5, Number(item.total) / maximo * 100)}%` : '2px';
       boton.append(barra);
       boton.addEventListener('click', () => {
+        mesSeleccionado = item.mes;
         cambiarTexto('detalle-mes', `${item.total} ${tr('monthDetail')} ${formatoMes(item.mes)}`);
       });
       const etiqueta = crear('span', 'text-center text-[11px] text-slate-500 dark:text-slate-400', formatoMes(item.mes));
       columna.append(valor, boton, etiqueta);
       contenedor.append(columna);
     }
-    cambiarTexto('detalle-mes', total ? '' : tr('noData'));
+    const elegido = meses.find(item => item.mes === mesSeleccionado);
+    cambiarTexto('detalle-mes', elegido ? `${elegido.total} ${tr('monthDetail')} ${formatoMes(elegido.mes)}` : total ? '' : tr('noData'));
   }
 
   function renderDona(estados: Asignaciones) {
@@ -472,7 +384,7 @@ import AppShell from '../components/AppShell.astro';
       lista.push({ texto: `${resumen.cupos_por_cubrir}: ${tr('taskVacancies')}`, ruta: '/calendario', enlace: tr('shiftsLink') });
     }
     if (resumen.asistencias_pendientes > 0) {
-      lista.push({ texto: `${resumen.asistencias_pendientes}: ${tr('taskAttendance')}`, ruta: '/calendario', enlace: tr('shiftsLink') });
+      lista.push({ texto: `${resumen.asistencias_pendientes}: ${tr('taskAttendance')}`, ruta: '/asistencia', enlace: tr('manageAttendance') });
     }
     if (!lista.length) {
       contenedor.append(crear('p', 'rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200', tr('taskAllGood')));
@@ -487,76 +399,6 @@ import AppShell from '../components/AppShell.astro';
       enlace.textContent = tarea.enlace;
       item.append(enlace);
       contenedor.append(item);
-    }
-  }
-
-  function vistaActual(): string {
-    return (buscar('estado-demo') as HTMLSelectElement | null)?.value ?? 'real';
-  }
-
-  function ponerEstadoDeEjemplo(modo: string) {
-    peticion?.abort();
-    const boton = buscar('actualizar-dashboard') as HTMLButtonElement | null;
-    if (boton) boton.disabled = false;
-    const grafica = buscar('grafica-mensual');
-    const turnos = buscar('lista-turnos');
-    const tareas = buscar('lista-tareas');
-    cambiarTexto('organizacion-dashboard', tr('demoNotice'));
-
-    if (modo === 'loading' || modo === 'error') {
-      for (const id of ['total-turnos','total-cupos','total-personas','total-asistencias','total-asignaciones']) {
-        cambiarTexto(id, '—');
-      }
-      if (grafica) grafica.replaceChildren();
-      if (turnos) turnos.textContent = tr(modo === 'loading' ? 'loadingDemo' : 'errorDemo');
-      if (tareas) tareas.textContent = tr('demoNotice');
-      cambiarTexto('detalle-mes', '');
-      estadoAsistenciaVacio(tr('demoNotice'));
-      cambiarTexto('estado-dashboard', tr(modo === 'loading' ? 'loadingDemo' : 'errorDemo'));
-      return;
-    }
-    const fecha = new Date();
-    const mensual = Array.from({ length: 6 }, (_, i) => {
-      const mes = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth() - 5 + i, 1))
-        .toISOString().slice(0, 7);
-      return { mes, total: modo === 'empty' ? 0 : [2, 3, 1, 5, 4, 6][i] };
-    });
-    const ejemplo: Respuesta = {
-      estado: 'ejemplo', organizacion: { id_organizacion: 0, nombre: '' },
-      actualizado_en: new Date().toISOString(),
-      resumen: {
-        turnos_proximos: modo === 'empty' ? 0 : 3,
-        cupos_por_cubrir: modo === 'empty' ? 0 : 5,
-        voluntarios_activos: modo === 'empty' ? 0 : 12,
-        asistencias_pendientes: modo === 'empty' ? 0 : 1,
-        presentes: modo === 'empty' ? 0 : 6, ausentes: modo === 'empty' ? 0 : 2,
-        justificados: modo === 'empty' ? 0 : 1, sin_verificar: modo === 'empty' ? 0 : 1,
-        porcentaje_asistencia: modo === 'empty' ? 0 : 66.7
-      },
-      actividad_mensual: mensual,
-      asignaciones: modo === 'empty'
-        ? { pendiente: 0, confirmado: 0, rechazado: 0, cancelado: 0 }
-        : { pendiente: 4, confirmado: 8, rechazado: 2, cancelado: 1 },
-      proximos_turnos: [],
-      asistencia: modo === 'empty'
-        ? { confirmados: 0, presentes: 0, ausentes: 0, justificados: 0, sin_verificar: 0, registrados: 0, porcentaje_asistencia: 0 }
-        : { confirmados: 10, presentes: 6, ausentes: 2, justificados: 1, sin_verificar: 1, registrados: 9, porcentaje_asistencia: 66.7 },
-      asistencia_mensual: mensual.map((m, i) => ({
-        mes: m.mes, presentes: modo === 'empty' ? 0 : [0,1,0,2,1,2][i],
-        ausentes: modo === 'empty' ? 0 : [0,0,1,0,1,0][i],
-        justificados: modo === 'empty' ? 0 : (i === 5 ? 1 : 0),
-        sin_verificar: modo === 'empty' ? 0 : (i === 4 ? 1 : 0)
-      })),
-      asistencia_por_turno: [],
-      historial_voluntarios: []
-    };
-    renderTodo(ejemplo);
-    cambiarTexto('organizacion-dashboard', tr('demoNotice'));
-    cambiarTexto('estado-dashboard', tr('demoNotice'));
-    if (modo === 'partial') {
-      cambiarTexto('total-asistencias', '—');
-      if (tareas) tareas.textContent = tr('demoNotice');
-      estadoAsistenciaVacio(tr('demoNotice'));
     }
   }
 
@@ -578,7 +420,7 @@ import AppShell from '../components/AppShell.astro';
 
   function renderAsistencia(datos: Respuesta) {
     const a = datos.asistencia;
-    if (!a) { estadoAsistenciaVacio('No se recibieron indicadores de asistencia.'); return; }
+    if (!a) { estadoAsistenciaVacio(tr('noAttendanceData')); return; }
     cambiarTexto('dash-tasa-asistencia', a.registrados ? `${Number(a.porcentaje_asistencia || 0).toFixed(1)}%` : '—');
     cambiarTexto('dash-presentes', String(a.presentes));
     cambiarTexto('dash-ausentes', String(a.ausentes));
@@ -600,7 +442,7 @@ import AppShell from '../components/AppShell.astro';
         const mes = crear('span', 'text-xs text-slate-600 dark:text-slate-300', formatoMes(fila.mes));
         const barra = crear('div', 'flex h-4 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800');
         barra.setAttribute('role', 'img');
-        barra.setAttribute('aria-label', `${formatoMes(fila.mes)}: ${fila.presentes} presentes, ${fila.ausentes} ausentes, ${fila.justificados} justificados y ${fila.sin_verificar} sin verificar`);
+        barra.setAttribute('aria-label', `${formatoMes(fila.mes)}: ${td('attendanceValues', fila)}`);
         for (const seg of colores) {
           if (!fila[seg.clave] || total === 0) continue;
           const tramo = crear('span', 'h-full');
@@ -609,7 +451,7 @@ import AppShell from '../components/AppShell.astro';
           barra.append(tramo);
         }
         item.append(mes, barra, crear('span', 'text-right text-xs tabular-nums', String(total)));
-        mensual.append(item);
+        mensual.append(item, crear('p', 'text-xs text-slate-500 dark:text-slate-400', td('attendanceValues', fila)));
       }
     }
 
@@ -617,7 +459,7 @@ import AppShell from '../components/AppShell.astro';
     if (porTurno) {
       porTurno.replaceChildren();
       const turnos = datos.asistencia_por_turno || [];
-      if (!turnos.length) porTurno.append(crear('p', 'text-sm text-slate-500', 'Aún no hay turnos iniciados.'));
+      if (!turnos.length) porTurno.append(crear('p', 'text-sm text-slate-500', tr('noStarted')));
       for (const t of turnos) {
         const item = crear('article', 'rounded-lg border border-slate-200 p-3 dark:border-slate-700');
         const titulo = document.createElement('a');
@@ -625,7 +467,7 @@ import AppShell from '../components/AppShell.astro';
         titulo.className = 'font-semibold text-emerald-700 hover:underline dark:text-emerald-400';
         titulo.textContent = t.titulo;
         const sub = crear('p', 'mt-1 text-xs text-slate-500 dark:text-slate-400',
-          `${formatoDia(t.fecha)} · ${t.presentes} presentes · ${t.ausentes} ausentes · ${t.justificados} justificados · ${t.sin_verificar} sin verificar`);
+          `${formatoDia(t.fecha)} · ${td('attendanceValues', t)}`);
         item.append(titulo, sub);
         porTurno.append(item);
       }
@@ -640,7 +482,7 @@ import AppShell from '../components/AppShell.astro';
         const celda = document.createElement('td');
         celda.colSpan = 6;
         celda.className = 'p-4 text-sm text-slate-500';
-        celda.textContent = 'Todavía no existen asignaciones confirmadas de turnos iniciados.';
+        celda.textContent = tr('noConfirmedHistory');
         fila.append(celda);
         porVoluntario.append(fila);
       }
@@ -673,41 +515,116 @@ import AppShell from '../components/AppShell.astro';
     cambiarTexto('estado-dashboard', `${tr('updated')}: ${hora} · ${datos.organizacion.nombre}`);
   }
 
-  async function cargar() {
-    if (!autorizado || vistaActual() !== 'real') return;
+  const estados = {
+    loading: { titulo: 'stateLoading', nota: 'stateLoadingNote', tipo: 'informacion', clase: 'info' },
+    empty: { titulo: 'stateEmpty', nota: 'stateEmptyNote', tipo: 'informacion', clase: 'info' },
+    partial: { titulo: 'statePartial', nota: 'statePartialNote', tipo: 'advertencia', clase: 'warning' },
+    ideal: { titulo: 'stateIdeal', nota: 'stateIdealNote', tipo: 'exito', clase: 'success' },
+    error: { titulo: 'stateError', nota: 'stateErrorNote', tipo: 'error', clase: 'error' }
+  } as const;
+
+  function mostrarEstado(estado: EstadoUI) {
+    estadoUI = estado;
+    const config = estados[estado];
+    const panel = buscar('dash-estado');
+    if (panel) {
+      panel.dataset.estado = estado;
+      panel.className = `vt-ui-alert vt-ui-alert--${config.clase} mb-4`;
+    }
+    const titulo = buscar('dash-estado-titulo');
+    const nota = buscar('dash-estado-mensaje');
+    if (titulo) marcarTexto(titulo, `dashboardLive.${config.titulo}`);
+    if (nota) marcarTexto(nota, `dashboardLive.${config.nota}`);
+    const icono = buscar('dash-estado-icono');
+    if (icono) icono.innerHTML = obtenerIcono(config.tipo); // SVG fijo del sistema, nunca de la API.
+    const contenido = buscar('dash-datos');
+    if (contenido) {
+      contenido.hidden = estado === 'loading' || estado === 'error';
+      contenido.setAttribute('aria-busy', String(estado === 'loading'));
+    }
+    const skeleton = buscar('dash-skeleton');
+    if (skeleton) skeleton.hidden = estado !== 'loading';
+    const retry = buscar('dash-reintentar');
+    if (retry) retry.hidden = estado !== 'error';
+    if (estado === 'loading') {
+      cambiarTexto('organizacion-dashboard', datosActuales ? `${tr('organizationPrefix')} ${datosActuales.organizacion.nombre}` : tr('loadingOrg'));
+      cambiarTexto('estado-dashboard', tr('loading'));
+    } else if (estado === 'error') {
+      cambiarTexto('organizacion-dashboard', tr('noOrg'));
+      cambiarTexto('estado-dashboard', errorActual ? traducirConDatos(errorActual.clave, errorActual.datos ?? {}) : tr('error'));
+    }
+  }
+
+  function errorHTTP(codigo: number, mensaje: unknown) {
+    const conocidos: Record<string, string> = {
+      'Solo disponible para coordinadores.': 'dashboardLive.errorRole',
+      'Primero cambia tu contraseña temporal.': 'coordModules.changePassword',
+      'No tienes una única organización activa asignada.': 'coordModules.noSingleOrg',
+      'El intervalo debe ser de 6 o 12 meses.': 'dashboardLive.errorRange',
+      'No se pudieron consultar las estadísticas de la organización.': 'dashboardLive.errorServer'
+    };
+    const clave = typeof mensaje === 'string' && Object.prototype.hasOwnProperty.call(conocidos, mensaje) ? conocidos[mensaje] : 'dashboardLive.errorHttp';
+    return { clave, datos: { codigo } };
+  }
+
+  function avisoDashboard(tipo: 'exito' | 'error', clave: string, titulo: string, datos: Record<string, string | number> = {}) {
+    notificar(tipo, traducirConDatos(clave, datos), traducir(titulo));
+    const aviso = buscar('vt-notificaciones-globales')?.lastElementChild;
+    const encabezado = aviso?.querySelector<HTMLElement>('strong');
+    const mensaje = aviso?.querySelector<HTMLElement>('p');
+    const cerrar = aviso?.querySelector<HTMLElement>('button');
+    if (encabezado) marcarTexto(encabezado, titulo);
+    if (mensaje) marcarTexto(mensaje, clave, datos);
+    if (cerrar) marcarAria(cerrar, 'dashboardLive.closeNotice');
+  }
+
+  async function cargar(manual = false) {
+    if (!autorizado) return;
     peticion?.abort();
     const control = new AbortController();
     peticion = control;
     const boton = buscar('actualizar-dashboard') as HTMLButtonElement | null;
     if (boton) boton.disabled = true;
-    cambiarTexto('estado-dashboard', tr('loading'));
+    errorActual = null;
+    mostrarEstado('loading');
+    let agotado = false;
+    const timeout = window.setTimeout(() => { agotado = true; control.abort(); }, 15000);
     try {
       const meses = (buscar('rango-meses') as HTMLSelectElement).value;
       const respuesta = await fetch(
         `http://localhost:3006/api/dashboard/resumen?meses=${meses}`,
         { credentials: 'include', cache: 'no-store', signal: control.signal }
       );
+      if (peticion !== control) return;
       if (respuesta.status === 401) {
         window.location.replace('/login');
         return;
       }
       if (!respuesta.ok) {
         const error = await respuesta.json().catch(() => ({}));
-        throw new Error(error.mensaje || tr('error'));
+        if (peticion !== control) return;
+        errorActual = errorHTTP(respuesta.status, error?.mensaje);
+        throw new Error('HTTP');
       }
-      const datos = await respuesta.json() as Respuesta;
-      datosActuales = datos;
-      renderTodo(datos);
+      const datos: unknown = await respuesta.json();
+      if (peticion !== control) return;
+      if (!esRespuestaDashboard(datos, Number(meses))) {
+        errorActual = { clave: 'dashboardLive.errorInvalid' };
+        throw new Error('Invalid response');
+      }
+      datosActuales = datos as Respuesta;
+      renderTodo(datosActuales);
+      mostrarEstado(determinarEstadoDashboard(datosActuales));
+      if (manual) avisoDashboard('exito', 'dashboardLive.updatedNotice', 'dashboardLive.stateIdeal');
     } catch (error) {
-      if (control.signal.aborted) return;
-      cambiarTexto('estado-dashboard', error instanceof Error ? error.message : tr('error'));
-      if (!datosActuales) {
-        for (const id of ['total-turnos', 'total-cupos', 'total-personas', 'total-asistencias', 'total-asignaciones']) {
-          cambiarTexto(id, '—');
-        }
-        estadoAsistenciaVacio(tr('error'));
-      }
+      if (peticion !== control || (control.signal.aborted && !agotado)) return;
+      if (agotado) errorActual = { clave: 'dashboardLive.errorTimeout' };
+      else if (!errorActual) errorActual = { clave: error instanceof SyntaxError ? 'dashboardLive.errorInvalid' : 'dashboardLive.errorNetwork' };
+      datosActuales = null;
+      mostrarEstado('error');
+      if (manual) avisoDashboard('error', errorActual.clave, 'dashboardLive.stateError', errorActual.datos);
     } finally {
+      window.clearTimeout(timeout);
       if (peticion === control) {
         peticion = null;
         if (boton) boton.disabled = false;
@@ -715,33 +632,21 @@ import AppShell from '../components/AppShell.astro';
     }
   }
 
-  traducirPanel();
-  buscar('actualizar-dashboard')?.addEventListener('click', () => {
-    if (vistaActual() === 'real') void cargar();
-    else ponerEstadoDeEjemplo(vistaActual());
-  });
-  buscar('rango-meses')?.addEventListener('change', () => {
-    if (vistaActual() === 'real') void cargar();
-    else ponerEstadoDeEjemplo(vistaActual());
-  });
-  buscar('estado-demo')?.addEventListener('change', () => {
-    if (vistaActual() === 'real') void cargar();
-    else ponerEstadoDeEjemplo(vistaActual());
-  });
+  aplicarTraducciones();
+  mostrarEstado('loading');
+  buscar('actualizar-dashboard')?.addEventListener('click', () => void cargar(true));
+  buscar('dash-reintentar')?.addEventListener('click', () => void cargar(true));
+  buscar('rango-meses')?.addEventListener('change', () => { mesSeleccionado = null; void cargar(true); });
   document.addEventListener('volunturno:idioma', () => {
-    traducirPanel();
-    if (vistaActual() === 'real' && datosActuales) renderTodo(datosActuales);
-    else if (vistaActual() !== 'real') ponerEstadoDeEjemplo(vistaActual());
+    aplicarTraducciones();
+    if (estadoUI !== 'loading' && estadoUI !== 'error' && datosActuales) renderTodo(datosActuales);
+    mostrarEstado(estadoUI);
   });
   document.addEventListener('volunturno:autorizado', () => {
     autorizado = true;
     void cargar();
   }, { once: true });
-  // Actualización periódica mientras la página está visible; sin modificar datos.
   window.setInterval(() => {
-    if (autorizado && vistaActual() === 'real' &&
-        document.visibilityState === 'visible' && !peticion) {
-      void cargar();
-    }
+    if (autorizado && document.visibilityState === 'visible' && !peticion) void cargar();
   }, 120000);
 </script>

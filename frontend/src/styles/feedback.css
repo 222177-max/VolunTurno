@@ -1,0 +1,177 @@
+
+/* ==========================================
+   VOLUNTURNO — NOTIFICACIONES PERSONALIZADAS
+   ========================================== */
+
+.vt-toast-contenedor {
+  position: fixed;
+  top: 90px;
+  right: 24px;
+  z-index: 10000;
+
+  width: min(400px, calc(100vw - 32px));
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  pointer-events: none;
+}
+
+.vt-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 16px;
+
+  background: var(--vt-card);
+  color: var(--vt-card-foreground);
+
+  border: 1px solid var(--vt-border);
+  border-left: 4px solid var(--vt-toast-color);
+  border-radius: var(--vt-radius-lg);
+
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+
+  pointer-events: auto;
+
+  animation: vt-toast-entrada 200ms ease-out;
+}
+
+/* Tipos de notificación */
+
+.vt-toast--exito {
+  --vt-toast-color: var(--vt-success);
+  --vt-toast-bg: var(--vt-success-bg);
+}
+
+.vt-toast--error {
+  --vt-toast-color: var(--vt-error);
+  --vt-toast-bg: var(--vt-error-bg);
+}
+
+.vt-toast--advertencia {
+  --vt-toast-color: var(--vt-warning);
+  --vt-toast-bg: var(--vt-warning-bg);
+}
+
+.vt-toast--informacion {
+  --vt-toast-color: var(--vt-info);
+  --vt-toast-bg: var(--vt-info-bg);
+}
+
+.vt-toast--cancelacion {
+  --vt-toast-color: var(--vt-muted-foreground);
+  --vt-toast-bg: var(--vt-muted);
+}
+
+/* Iconos personalizados */
+
+.vt-toast-icono {
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--vt-toast-bg);
+  color: var(--vt-toast-color);
+
+  border-radius: 12px;
+}
+
+/* Contenido */
+
+.vt-toast-contenido {
+  flex: 1;
+  min-width: 0;
+}
+
+.vt-toast-contenido strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vt-card-foreground);
+}
+
+.vt-toast-contenido p {
+  margin: 5px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--vt-muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+/* Botón cerrar */
+
+.vt-toast-cerrar {
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--vt-muted-foreground);
+
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.vt-toast-cerrar:hover {
+  background: var(--vt-muted);
+}
+
+.vt-toast-cerrar:focus-visible {
+  outline: 3px solid var(--vt-ring);
+  outline-offset: 2px;
+}
+
+/* Animación de entrada */
+
+@keyframes vt-toast-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Alto contraste */
+
+html.vt-alto-contraste .vt-toast {
+  border-width: 2px;
+  border-left-width: 5px;
+  box-shadow: none;
+}
+
+/* Adaptación a celulares */
+
+@media (max-width: 640px) {
+  .vt-toast-contenedor {
+    top: 76px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
+
+/* Accesibilidad: reducción de movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-toast {
+    animation: none;
+  }
+}

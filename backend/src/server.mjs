@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -16,6 +15,8 @@ import equiposRouter from './routes/equipos.mjs';
 import asistenciaRouter from './routes/asistencia.mjs';
 import reemplazosRouter from './routes/reemplazos.mjs';
 import organizacionRouter from './routes/organizacion.mjs';
+import iaRouter from './routes/ia.mjs';
+import solicitudesRouter from './routes/solicitudes.mjs';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3006;
@@ -40,7 +41,12 @@ app.use(cors({
 }));
 
 // Leer JSON enviado por el frontend
-app.use(express.json({ limit: '100kb' }));
+const leerJSON = express.json({ limit: '100kb' });
+app.use((req,res,next)=>{
+  // Solo crear turno admite un cuerpo mayor, después de autenticar en su ruta.
+  if(req.method==='POST' && /^\/api\/turnos\/?$/i.test(req.path)) return next();
+  return leerJSON(req,res,next);
+});
 
 // Leer cookies de sesión
 app.use(cookieParser());
@@ -73,6 +79,8 @@ app.use('/api/equipos', equiposRouter);
 app.use('/api/asistencia', asistenciaRouter);
 app.use('/api/reemplazos', reemplazosRouter);
 app.use('/api/organizacion', organizacionRouter);
+app.use('/api/ia', iaRouter);
+app.use('/api/solicitudes', solicitudesRouter);
 
 // ========================================
 // RUTA TÉCNICA DE ESTADO DE VOLUNTURNO

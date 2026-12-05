@@ -3,30 +3,28 @@ import Layout from '../layouts/Layout.astro';
 import PortalShell from '../components/PortalShell.astro';
 ---
 <Layout><PortalShell pagina="perfil" titulo="Mi perfil" descripcion="Actualiza tus datos de contacto.">
+    <div class="mb-4 flex flex-wrap items-center gap-3"><div id="vol-estado" class="flex-1" role="status" aria-live="polite"></div><button id="vol-actualizar" type="button" class="vt-ui-button vt-ui-button--outline min-h-10 rounded-lg border px-4 text-sm" data-i18n="volLive.refresh" disabled>Actualizar</button></div>
+    <div id="vol-skeleton" class="hidden mb-4 space-y-2" aria-hidden="true"><div class="vt-ui-skeleton h-10 rounded-lg"></div><div class="vt-ui-skeleton h-10 rounded-lg"></div></div>
+
   <section class="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-    <form id="perfil-form" class="space-y-4">
+    <p id="perfil-msg" role="alert" class="hidden mb-3"></p><form inert novalidate id="perfil-form" class="space-y-4">
       <label class="block text-sm"><span data-i18n="vol.firstName">Nombre</span><input name="nombre" required minlength="2" maxlength="100" autocomplete="given-name" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
       <label class="block text-sm"><span data-i18n="vol.lastName">Apellido</span><input name="apellido" required minlength="2" maxlength="100" autocomplete="family-name" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
       <label class="block text-sm"><span data-i18n="vol.email">Correo electrónico</span><input name="correo" type="email" disabled class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-slate-100 px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
       <label class="block text-sm"><span data-i18n="vol.phone">Teléfono</span><input name="telefono" type="tel" maxlength="20" autocomplete="tel" class="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-800"/></label>
-      <p id="perfil-msg" role="status" aria-live="polite"></p>
+      
       <button class="min-h-11 rounded-lg bg-emerald-700 px-5 text-white" data-i18n="vol.saveProfile">Guardar perfil</button>
     </form>
   </section>
 </PortalShell></Layout>
 <script>
-  import {portalApi,ponerMensaje} from '../utils/portalApi';
-  import {traducir as t} from '../utils/i18n';
-  const form=document.getElementById('perfil-form') as HTMLFormElement;
-  async function cargar(){
-    try{const r=await portalApi<{usuario:{nombre:string;apellido:string;correo:string;telefono:string|null}}>('/api/voluntario/perfil');
-      for(const key of ['nombre','apellido','correo','telefono'] as const)(form.elements.namedItem(key) as HTMLInputElement).value=r.usuario[key]||'';
-    }catch(e){ponerMensaje(document.getElementById('perfil-msg'),e instanceof Error?e.message:t('vol.connectionError'),true);}
-  }
-  form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;
-    try{const datos=Object.fromEntries(new FormData(form));const r=await portalApi<{mensaje:string}>('/api/voluntario/perfil',{method:'PATCH',body:JSON.stringify(datos)});
-      ponerMensaje(document.getElementById('perfil-msg'),r.mensaje);
-    }catch(err){ponerMensaje(document.getElementById('perfil-msg'),err instanceof Error?err.message:t('vol.connectionError'),true);}
-  });
-  document.addEventListener('volunturno:voluntario-autorizado',()=>void cargar());
+  import { confirmarDialogo } from '../utils/dialogos';
+import {apiVol,nodo,boton,estado,exigir,obj,limpiar,errorVol,alAutorizar,avisoUI,t,ErrorSolicitud} from '../utils/vol-stack';
+const form=nodo('perfil-form') as HTMLFormElement,msg=nodo('perfil-msg'),actualizar=boton('vol-actualizar');const input=(k:string)=>form.elements.namedItem(k) as HTMLInputElement;let ocupado=false,listo=false,incierto=false,original='';
+function leer(){return {nombre:input('nombre').value.trim(),apellido:input('apellido').value.trim(),telefono:input('telefono').value.trim()};}
+function controles(){form.inert=ocupado||!listo||incierto;actualizar.disabled=ocupado;}
+function valido(){const d=leer();return [d.nombre,d.apellido].every(x=>x.length>=2&&x.length<=100)&&d.telefono.length<=20&&(!d.telefono||/^[+()\d\s.-]+$/.test(d.telefono));}
+function estadoForm(){if(!listo||ocupado||incierto)return;const d=leer();estado(!valido()||JSON.stringify(d)!==original||!d.telefono?'partial':'ideal',!valido()?'volLive.profileInvalid':JSON.stringify(d)!==original?'volLive.dirty':!d.telefono?'volLive.profilePartial':'volLive.ideal');}
+async function cargar(manual=false){if(ocupado)return;if(manual&&original!==''&&JSON.stringify(leer())!==original&& !await confirmarDialogo(t('volLive.discard'),{tipo:'advertencia',aceptar:t('dialogos.discard'),cancelar:t('dialogos.keep')}))return;if(ocupado)return;ocupado=true;controles();limpiar(msg);estado('loading');try{const r=await apiVol('/api/voluntario/perfil');const u=r.usuario;exigir(obj(u)&&['nombre','apellido','correo'].every(k=>typeof u[k]==='string')&&(u.telefono===null||typeof u.telefono==='string'));for(const k of ['nombre','apellido','correo','telefono'])input(k).value=u[k]||'';original=JSON.stringify(leer());listo=true;incierto=false;estado(u.telefono?'ideal':'partial',u.telefono?'volLive.ideal':'volLive.profilePartial');if(manual)avisoUI('exito','volLive.updated');}catch(e){listo=false;estado('error');errorVol(msg,e,manual);}finally{ocupado=false;controles();}}
+form.addEventListener('input',estadoForm);form.addEventListener('submit',async e=>{e.preventDefault();if(ocupado||!listo||incierto)return;if(!valido()){estado('error','volLive.profileInvalid');avisoUI('advertencia','volLive.profileInvalid');return;}const datos=leer();ocupado=true;controles();limpiar(msg);estado('loading','volLive.saving');try{const r=await apiVol('/api/voluntario/perfil',{method:'PATCH',body:JSON.stringify(datos)});exigir(r.mensaje==='Perfil actualizado.',true);for(const k of ['nombre','apellido','telefono'] as const)input(k).value=datos[k];original=JSON.stringify(datos);document.dispatchEvent(new CustomEvent('volunturno:perfil-actualizado',{detail:datos}));estado('ideal');avisoUI('exito','volLive.profileSaved');}catch(e){incierto=e instanceof ErrorSolicitud&&e.incierto;estado('error');errorVol(msg,e);}finally{ocupado=false;controles();}});actualizar.addEventListener('click',()=>void cargar(true));alAutorizar(()=>void cargar());controles();
 </script>

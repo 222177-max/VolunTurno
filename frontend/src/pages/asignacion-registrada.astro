@@ -10,21 +10,21 @@ import AppShell from '../components/AppShell.astro';
     pagina="asignacion-registrada"
   >
     <section class="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-8" aria-live="polite">
-      <div id="carga-resultado" role="status" class="space-y-3">
+      <div id="carga-resultado" role="status" data-estado-ui="loading" class="space-y-3">
         <div class="mx-auto h-16 w-16 animate-pulse rounded-full bg-emerald-100 dark:bg-emerald-950"></div>
         <div class="mx-auto h-5 w-48 animate-pulse rounded bg-slate-200 dark:bg-slate-700"></div>
         <div class="mx-auto h-4 w-72 max-w-full animate-pulse rounded bg-slate-100 dark:bg-slate-800"></div>
-        <p class="text-center text-xs text-slate-500">Consultando la asignación en MySQL…</p>
+        <p class="text-center text-xs text-slate-500" data-i18n="assignments.loadingResult">Consultando la asignación en MySQL…</p>
       </div>
 
       <div id="contenido-resultado" class="hidden">
         <div id="icono-estado" class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-4xl font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" aria-hidden="true">✓</div>
-        <h2 id="titulo-estado" class="mt-4 text-center text-xl font-bold">Asignación registrada</h2>
+        <h2 id="titulo-estado" class="mt-4 text-center text-xl font-bold" data-i18n="assignments.registered">Asignación registrada</h2>
         <p id="descripcion-estado" class="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500 dark:text-slate-300"></p>
 
         <div id="resumen-turno" class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <strong id="nombre-turno" class="text-sm">Turno</strong>
+            <strong id="nombre-turno" class="text-sm" data-i18n="assignments.shift">Turno</strong>
             <span id="cupo-turno" class="rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"></span>
           </div>
           <p id="datos-turno" class="mt-2 text-xs text-slate-500 dark:text-slate-300"></p>
@@ -32,14 +32,14 @@ import AppShell from '../components/AppShell.astro';
 
         <div id="lista-resultado" class="mt-4 space-y-2"></div>
 
-        <p id="nota-confirmacion" class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <p id="nota-confirmacion" class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100" data-i18n="assignments.confirmationNote">
           Registrar una asignación no confirma la participación. Cada voluntario debe responder desde su propio portal.
         </p>
 
         <div class="mt-6 flex flex-wrap justify-center gap-3">
-          <a id="ver-calendario" href="/calendario?modo=real" class="inline-flex items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-800">Ver detalle del turno</a>
-          <a id="seguir-asignando" href="/calendario?modo=real" class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-5 py-3 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Seguir asignando</a>
-          <button id="revisar-estado" type="button" class="rounded-lg border border-slate-200 px-5 py-3 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Revisar estado</button>
+          <a id="ver-calendario" href="/calendario" class="inline-flex items-center justify-center rounded-lg bg-emerald-700 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-800" data-i18n="assignments.viewShift">Ver detalle del turno</a>
+          <a id="seguir-asignando" href="/calendario" class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-5 py-3 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" data-i18n="assignments.continueAssign">Seguir asignando</a>
+          <button id="revisar-estado" type="button" class="rounded-lg border border-slate-200 px-5 py-3 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" data-i18n="assignments.reviewStatus">Revisar estado</button>
         </div>
       </div>
     </section>
@@ -47,6 +47,9 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+  import { marcarTexto, marcarMensajePersonal, textoOriginal } from '../utils/i18n';
+  import { iconosUI, avisoUI, avisoError, consultarJSON, ErrorSolicitud, respuestaAsignaciones, type EstadoUI } from '../utils/personal-stack';
+  import { obtenerIcono } from '../utils/feedback.mjs';
   type Asignacion = {
     id_usuario: number;
     nombre: string;
@@ -80,26 +83,30 @@ import AppShell from '../components/AppShell.astro';
   const icono = el<HTMLElement>('#icono-estado');
   const lista = el<HTMLElement>('#lista-resultado');
 
-  function estadoTexto(estado: string) {
-    if (estado === 'confirmado') return 'Confirmado por el voluntario';
-    if (estado === 'pendiente') return 'Pendiente de confirmación';
-    if (estado === 'rechazado') return 'No podrá asistir';
-    return estado;
+  let consultando=false;
+  let notificado=false;
+  const revisar=el<HTMLButtonElement>('#revisar-estado');
+  function estadoTexto(nodo: HTMLElement, estado: string) {
+    const clave = ({ confirmado: 'confirmedVolunteer', pendiente: 'pendingConfirm', rechazado: 'cannotAttend', cancelado: 'cancelled' } as Record<string, string>)[estado];
+    if (clave) marcarTexto(nodo, 'assignments.' + clave);
+    else textoOriginal(nodo, estado);
   }
 
-  function mostrar(tituloTexto: string, descripcionTexto: string, tipo: 'ok' | 'error' | 'vacio' | 'partial') {
+  function mostrar(tituloTexto: string, descripcionTexto: string, tipo: EstadoUI, parametros: Record<string, string | number> = {}) {
     carga?.classList.add('hidden');
+    if(contenido) contenido.dataset.estadoUi=tipo;
+    el<HTMLElement>('#nota-confirmacion')?.classList.toggle('hidden',tipo==='error'||tipo==='empty');
     contenido?.classList.remove('hidden');
-    if (titulo) titulo.textContent = tituloTexto;
-    if (descripcion) descripcion.textContent = descripcionTexto;
+    if (titulo) marcarTexto(titulo, tituloTexto);
+    if (descripcion) marcarTexto(descripcion, descripcionTexto, parametros);
     if (icono) {
-      icono.textContent = tipo === 'ok' ? '✓' : tipo === 'vacio' ? '○' : tipo === 'partial' ? '!' : '×';
+      icono.innerHTML = obtenerIcono(iconosUI[tipo]);
       icono.className = 'mx-auto flex h-16 w-16 items-center justify-center rounded-full text-4xl font-bold ' +
-        (tipo === 'ok'
+        (tipo === 'ideal'
           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
           : tipo === 'partial'
             ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-            : tipo === 'vacio'
+            : tipo === 'empty'
             ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
             : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300');
     }
@@ -118,75 +125,76 @@ import AppShell from '../components/AppShell.astro';
         : persona.estado === 'pendiente'
           ? 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
           : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200');
-    estado.textContent = estadoTexto(persona.estado);
+    estadoTexto(estado, persona.estado);
     tarjeta.append(nombre, estado);
     lista?.append(tarjeta);
   }
 
-  async function cargarResultado() {
+  async function cargarResultado(manual=false) {
+    if(consultando) return; consultando=true; if(revisar) revisar.disabled=true;
     carga?.classList.remove('hidden');
     contenido?.classList.add('hidden');
     lista?.replaceChildren();
 
     if (!idTurno) {
-      mostrar('Aún no hay personal asignado', 'Selecciona un turno publicado desde el calendario para consultar o registrar asignaciones.', 'vacio');
+      mostrar('assignments.noResult', 'assignments.selectResult', 'empty');
       el<HTMLElement>('#resumen-turno')?.classList.add('hidden');
-      return;
+      consultando=false; if(revisar) revisar.disabled=false; return;
     }
 
     try {
-      const respuesta = await fetch(`${API}/api/asignaciones/turno/${idTurno}`, {
-        credentials: 'include'
-      });
-      if (respuesta.status === 401) {
-        window.location.replace('/login');
-        return;
-      }
-      const datos = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) throw new Error(datos.mensaje || `Error HTTP ${respuesta.status}`);
-
+      const datos = await consultarJSON(`${API}/api/asignaciones/turno/${idTurno}`);
+      if (!respuestaAsignaciones(datos,idTurno)) throw new Error('assignments.invalidResponse');
       const turno = datos.turno as Turno;
-      const asignaciones: Asignacion[] = Array.isArray(datos.asignaciones) ? datos.asignaciones : [];
+      const asignaciones: Asignacion[] = datos.asignaciones;
       const recientes = idsRecientes.size
         ? asignaciones.filter(p => idsRecientes.has(p.id_usuario))
         : asignaciones;
       const faltantes = idsRecientes.size - recientes.length;
 
       el<HTMLElement>('#resumen-turno')?.classList.remove('hidden');
-      el<HTMLElement>('#nombre-turno')!.textContent = turno.titulo;
+      textoOriginal(el<HTMLElement>('#nombre-turno')!, turno.titulo);
       el<HTMLElement>('#datos-turno')!.textContent =
         `${turno.fecha} · ${turno.hora_inicio}–${turno.hora_fin}`;
-      el<HTMLElement>('#cupo-turno')!.textContent =
-        `${datos.ocupados ?? 0} de ${turno.cupos} cupos ocupados`;
+      marcarTexto(el<HTMLElement>('#cupo-turno')!, 'assignments.occupied', { ocupados: datos.ocupados ?? 0, cupos: turno.cupos });
 
       const enlaceCalendario = el<HTMLAnchorElement>('#ver-calendario');
       if (enlaceCalendario) {
-        enlaceCalendario.href = `/calendario?modo=real&fecha=${encodeURIComponent(turno.fecha)}&turno=${turno.id_turno}`;
+        enlaceCalendario.href = `/calendario?fecha=${encodeURIComponent(turno.fecha)}&turno=${turno.id_turno}`;
       }
       const enlaceAsignar = el<HTMLAnchorElement>('#seguir-asignando');
       if (enlaceAsignar) enlaceAsignar.href = `/asignar-personal?id_turno=${idTurno}`;
 
       if (!recientes.length) {
-        mostrar('Aún no hay personal asignado', 'Selecciona personas disponibles desde el detalle del turno para comenzar.', 'vacio');
+        mostrar(idsRecientes.size?'assignments.resultFailed':'assignments.noResult',idsRecientes.size?'personalLive.notVerifiedResult':'assignments.startAssign',idsRecientes.size?'error':'empty');
+        if(manual) avisoUI(idsRecientes.size?'advertencia':'exito',idsRecientes.size?'personalLive.notVerifiedResult':'personalLive.updated');
         return;
       }
       for (const persona of recientes) dibujarAsignacion(persona);
 
       if (faltantes > 0) {
-        mostrar('Asignación parcialmente registrada',
-          `Se encontraron ${recientes.length} personas registradas, pero no todas las indicadas en la solicitud. Revisa el estado antes de reintentar.`, 'partial');
+        mostrar('assignments.partialTitle', 'assignments.partialDescription', 'partial', { n: recientes.length });
       } else {
-        mostrar('Asignación registrada',
-          idsRecientes.size
-            ? `${recientes.length} persona(s) registrada(s) en el turno. Comprueba su respuesta a continuación.`
-            : `${recientes.length} persona(s) asignada(s) actualmente a este turno.`, 'ok');
+        const pendiente=datos.cuposDisponibles>0 || asignaciones.some(a=>a.estado==='pendiente');
+        mostrar('assignments.registered', idsRecientes.size ? 'assignments.recentResult' : 'assignments.currentResult', pendiente?'partial':'ideal', { n: recientes.length });
+        if(pendiente){const nota=document.createElement('p');nota.className='text-sm text-amber-700 dark:text-amber-300';marcarTexto(nota,'personalLive.currentCoveragePending');lista?.append(nota);}
       }
+      if(manual) avisoUI(faltantes>0?'advertencia':'exito',faltantes>0?'personalLive.notVerifiedResult':'personalLive.updated');
+      else if(idsRecientes.size && !notificado) {notificado=true; if(faltantes>0) avisoUI('advertencia','personalLive.notVerifiedResult'); else avisoUI('exito','personalLive.registeredCount',{n:recientes.length});}
     } catch (error) {
-      mostrar('No se pudo consultar la asignación',
-        `${(error as Error).message}. Revisa la conexión y vuelve a intentarlo.`, 'error');
-    }
+      if(error instanceof ErrorSolicitud && error.status===401){window.location.replace('/login');return;}
+      if(manual) avisoError((error as Error).message);
+      mostrar('assignments.resultFailed', 'assignments.retry', 'error');
+      el<HTMLElement>('#resumen-turno')?.classList.add('hidden');
+      if (lista) {
+        const detalle = document.createElement('p');
+        detalle.className = 'text-sm text-center';
+        marcarMensajePersonal(detalle, (error as Error).message, true);
+        lista.append(detalle);
+      }
+    } finally {consultando=false;if(revisar) revisar.disabled=false;}
   }
 
-  el<HTMLButtonElement>('#revisar-estado')?.addEventListener('click', cargarResultado);
-  document.addEventListener('volunturno:autorizado', cargarResultado, { once: true });
+  revisar?.addEventListener('click',()=>void cargarResultado(true));
+  document.addEventListener('volunturno:autorizado',()=>void cargarResultado(), { once: true });
 </script>

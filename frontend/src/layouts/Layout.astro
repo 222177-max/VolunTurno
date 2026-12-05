@@ -1,49 +1,181 @@
-
 ---
 import '../styles/global.css';
-import AsistenteVozGlobal from '../components/AsistenteVozGlobal.astro';
+import '../styles/design-system.css';
+import '../styles/feedback.css';
+import '../styles/dialogos.css';
+import DialogoGlobal from '../components/DialogoGlobal.astro';
+
+import AsistenteVozGlobal
+  from '../components/AsistenteVozGlobal.astro';
+
+interface Props {
+  title?: string;
+}
+
+const {
+  title = 'VolunTurno - Gestión de Voluntarios'
+} = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es-PE">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Preferencias compartidas: restaurar ANTES del primer dibujo de cualquier página. -->
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="description"
+      content="VolunTurno: sistema de gestión de turnos,
+      voluntarios y organizaciones comunitarias."
+    />
+
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Restaurar preferencias antes de mostrar la página -->
+
     <script is:inline>
       (() => {
         const raiz = document.documentElement;
-        try {
-          const modo = localStorage.getItem('volunturno-tema');
-          const oscuro = modo === 'dark' ||
-            (modo === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          raiz.classList.toggle('dark', oscuro);
-          raiz.classList.toggle('vt-alto-contraste',
-            localStorage.getItem('volunturno-alto-contraste') === 'true');
-          const paleta = localStorage.getItem('volunturno-paleta');
-          if (['protanopia', 'deuteranopia', 'tritanopia'].includes(paleta)) {
-            raiz.dataset.vtPaleta = paleta;
+
+        const temaSistema = window.matchMedia(
+          '(prefers-color-scheme: dark)'
+        );
+
+        const obtenerPreferencia = (clave) => {
+          try {
+            return localStorage.getItem(clave);
+          } catch {
+            return null;
           }
-          const idioma = localStorage.getItem('volunturno-idioma');
-          raiz.lang = idioma === 'en' ? 'en-US' : idioma === 'qu' ? 'qu-PE' : 'es-PE';
-        } catch {
-          // El sistema sigue operativo si el almacenamiento está bloqueado.
+        };
+
+        const aplicarTema = () => {
+          const modo = obtenerPreferencia(
+            'volunturno-tema'
+          );
+
+          const oscuro =
+            modo === 'dark' ||
+            (
+              (modo === null || modo === 'system') &&
+              temaSistema.matches
+            );
+
+          raiz.classList.toggle('dark', oscuro);
+
+          raiz.style.colorScheme =
+            oscuro ? 'dark' : 'light';
+        };
+
+        // Restaurar apariencia
+
+        aplicarTema();
+
+        // Detectar cambios del tema del sistema operativo
+
+        temaSistema.addEventListener(
+          'change',
+          aplicarTema
+        );
+
+        // Restaurar alto contraste
+
+        raiz.classList.toggle(
+          'vt-alto-contraste',
+          obtenerPreferencia(
+            'volunturno-alto-contraste'
+          ) === 'true'
+        );
+
+        // Restaurar paleta de accesibilidad
+
+        const paleta = obtenerPreferencia(
+          'volunturno-paleta'
+        );
+
+        const paletasPermitidas = [
+          'protanopia',
+          'deuteranopia',
+          'tritanopia'
+        ];
+
+        if (paletasPermitidas.includes(paleta)) {
+          raiz.dataset.vtPaleta = paleta;
+        } else {
+          delete raiz.dataset.vtPaleta;
         }
+        // Restaurar tamaño del texto antes de mostrar la página
+
+const tamanoTexto = obtenerPreferencia(
+  'volunturno-texto'
+);
+
+raiz.dataset.vtTexto =
+  ['normal', 'large', 'xlarge'].includes(tamanoTexto)
+    ? tamanoTexto
+    : 'normal';
+
+        // Restaurar idioma
+
+        const idioma = obtenerPreferencia(
+          'volunturno-idioma'
+        );
+
+        raiz.lang =
+          idioma === 'en'
+            ? 'en-US'
+            : idioma === 'qu'
+              ? 'qu-PE'
+              : 'es-PE';
       })();
     </script>
-    <title>VolunTurno - Gestión de Voluntarios</title>
+
+    <title>{title}</title>
   </head>
+
   <body class="min-h-screen bg-slate-50 text-slate-900">
-    <!-- Primer elemento accesible por teclado: salta la navegación repetida. -->
-    <a class="vt-saltar" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <!-- Navegación accesible -->
+
+    <a
+      class="vt-saltar"
+      href="#contenido-principal"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <!-- Contenido de cada interfaz -->
+
     <slot />
-    <!-- Botón de micrófono disponible en todo VolunTurno -->
+
+    <!-- Asistente de voz global -->
+
     <AsistenteVozGlobal />
+    <DialogoGlobal />
+
+    <!-- Funciones compartidas -->
+
     <script>
-      import { aplicarTraducciones } from '../utils/i18n';
-      import { iniciarCompatibilidadPersonal } from '../utils/personalCompatibilidad';
-      aplicarTraducciones();
-      iniciarCompatibilidadPersonal();
-    </script>
+  import {
+    aplicarTraducciones
+  } from '../utils/i18n';
+
+  import {
+    iniciarCompatibilidadPersonal
+  } from '../utils/personalCompatibilidad';
+
+  import {
+    iniciarFeedback
+  } from '../utils/feedback.mjs';
+
+  aplicarTraducciones();
+  iniciarCompatibilidadPersonal();
+  iniciarFeedback();
+</script>
+
   </body>
 </html>

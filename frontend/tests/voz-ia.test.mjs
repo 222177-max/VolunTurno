@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {camposTurno,rolValido,permitidas,rutaAccion,validarPropuesta,propuesta,comandoLocal,entradaPrivada,leerTransferencia} from '../src/utils/voz-ia.mjs';
+const p=propuesta('crear_turno',{actividad:'Reforestación',lugar:'Maucacalle',fecha:'2026-12-05',inicio:'08:00',fin:'12:00',cupos:15});
+test('propuesta completa y dato ausente',()=>{assert.deepEqual(validarPropuesta(p,'coordinador'),p);assert.equal(p.funciones,null);});
+for(const rol of ['voluntario','admin','inexistente'])test('rechaza turno para '+rol,()=>assert.equal(validarPropuesta(p,rol),null));
+for(const [k,v] of [['fecha','2026-02-30'],['inicio','25:00'],['fin','07:00'],['cupos',0],['cupos','15'],['actividad','a'.repeat(121)],['lugar',''],['funciones','\u0001']])test('rechaza '+k+' '+JSON.stringify(v),()=>assert.equal(validarPropuesta({...p,[k]:v},'coordinador'),null));
+test('rechaza campo adicional o faltante',()=>{assert.equal(validarPropuesta({...p,url:'https://example.com'},'coordinador'),null);const {funciones,...rest}=p;assert.equal(validarPropuesta(rest,'coordinador'),null);});
+test('rechaza datos en acciones de navegación',()=>assert.equal(validarPropuesta({...p,accion:'abrir_calendario'},'coordinador'),null));
+test('ruta de organización por rol',()=>{assert.equal(rutaAccion('coordinador','abrir_organizacion'),'/organizacion');assert.equal(rutaAccion('personal','abrir_mi_organizacion'),'/mi-organizacion');assert.equal(rutaAccion('admin','abrir_organizaciones'),'/admin#organizaciones');});
+test('no acepta acción arbitraria',()=>{assert.equal(rutaAccion('admin','constructor'),null);assert.equal(validarPropuesta(propuesta('eliminar_todo'),'admin'),null);});
+test('comandos locales respetan rol',()=>{assert.equal(comandoLocal('abrir calendario','voluntario'),null);assert.equal(comandoLocal('abrir calendario','coordinador').accion,'abrir_calendario');assert.equal(comandoLocal('ver organización','voluntario').accion,'abrir_mi_organizacion');assert.equal(comandoLocal('abrir organizaciones','admin').accion,'abrir_organizaciones');});
+test('protección parcial de entradas privadas',()=>{for(const s of ['mi contraseña es hola','correo ejemplo@correo.com','api key'])assert.equal(entradaPrivada(s),true);assert.equal(entradaPrivada('crear turno de reforestación'),false);});
+test('transferencia limitada a la sesión y tiempo',()=>{const ahora=1000000;const raw=JSON.stringify({uid:'2',expira:ahora+60000,propuesta:p});assert.deepEqual(leerTransferencia(raw,'2',ahora),p);assert.equal(leerTransferencia(raw,'3',ahora),null);assert.equal(leerTransferencia(raw,'2',ahora+60001),null);assert.equal(leerTransferencia('invalid','2',ahora),null);});
+test('compatibilidad rol personal',()=>{assert.equal(rolValido('personal'),'voluntario');assert.deepEqual(permitidas('personal'),permitidas('voluntario'));});

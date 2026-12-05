@@ -12,56 +12,57 @@ import AppShell from '../components/AppShell.astro';
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
         <div>
-          <p class="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-400">Control de asistencia · MySQL</p>
-          <h2 id="nombre-organizacion-asistencia" class="mt-1 text-lg font-bold">Cargando organización...</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-300">Solo puedes gestionar los turnos de tu organización.</p>
+          <p class="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-400" data-i18n="coordModules.attendanceManagement">Control de asistencia · MySQL</p>
+          <h2 id="nombre-organizacion-asistencia" class="mt-1 text-lg font-bold" data-i18n="coordModules.loadingOrg">Cargando organización...</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-300" data-i18n="coordModules.attendanceScope">Solo puedes gestionar los turnos de tu organización.</p>
         </div>
-        <button id="actualizar-asistencia" type="button" class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Actualizar</button>
+        <button id="actualizar-asistencia" type="button" class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" data-i18n="coordModules.refresh">Actualizar</button>
       </div>
 
       <div id="mensaje-asistencia" role="status" aria-live="polite" class="hidden rounded-lg border p-3 text-sm"></div>
+      <div id="coord-estado" role="status" aria-live="polite" class="rounded-lg border p-3 text-sm" data-i18n="coordLive.loading">Consultando información…</div>
 
-      <section aria-label="Estadísticas de asistencia" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Estadísticas de asistencia" data-i18n-aria-label="coordModules.attendanceStats" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article class="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900">
-          <h3 class="text-sm text-slate-600 dark:text-slate-300">Presentes</h3>
+          <h3 class="text-sm text-slate-600 dark:text-slate-300" data-i18n="coordModules.presentPlural">Presentes</h3>
           <p id="conteo-presentes" class="mt-2 text-3xl font-bold text-emerald-700 dark:text-emerald-400">—</p>
-          <p class="mt-1 text-xs text-slate-500">Confirmados con asistencia registrada</p>
+          <p class="mt-1 text-xs text-slate-500" data-i18n="coordModules.presentHelp">Confirmados con asistencia registrada</p>
         </article>
         <article class="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900">
-          <h3 class="text-sm text-slate-600 dark:text-slate-300">Ausentes</h3>
+          <h3 class="text-sm text-slate-600 dark:text-slate-300" data-i18n="coordModules.absentPlural">Ausentes</h3>
           <p id="conteo-ausentes" class="mt-2 text-3xl font-bold text-red-700 dark:text-red-400">—</p>
-          <p class="mt-1 text-xs text-slate-500">Ausencias registradas</p>
+          <p class="mt-1 text-xs text-slate-500" data-i18n="coordModules.absentHelp">Ausencias registradas</p>
         </article>
         <article class="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900">
-          <h3 class="text-sm text-slate-600 dark:text-slate-300">Justificados</h3>
+          <h3 class="text-sm text-slate-600 dark:text-slate-300" data-i18n="coordModules.excusedPlural">Justificados</h3>
           <p id="conteo-justificados" class="mt-2 text-3xl font-bold text-amber-700 dark:text-amber-400">—</p>
-          <p class="mt-1 text-xs text-slate-500">Ausencias con motivo</p>
+          <p class="mt-1 text-xs text-slate-500" data-i18n="coordModules.excusedHelp">Ausencias con motivo</p>
         </article>
         <article class="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900">
-          <h3 class="text-sm text-slate-600 dark:text-slate-300">Sin verificar</h3>
+          <h3 class="text-sm text-slate-600 dark:text-slate-300" data-i18n="coordModules.unchecked">Sin verificar</h3>
           <p id="conteo-sin-verificar" class="mt-2 text-3xl font-bold">—</p>
-          <p class="mt-1 text-xs text-slate-500">Asignaciones confirmadas sin registro</p>
+          <p class="mt-1 text-xs text-slate-500" data-i18n="coordModules.uncheckedHelp">Asignaciones confirmadas sin registro</p>
         </article>
       </section>
 
       <div class="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(260px,0.85fr)_minmax(0,1.5fr)]">
         <section class="min-w-0 rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-turnos-asistencia">
-          <h2 id="titulo-turnos-asistencia" class="font-bold">Seleccionar turno</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-300">Turnos publicados o completados, de tu organización.</p>
-          <label for="buscar-turno-asistencia" class="mt-4 block text-sm font-medium">Buscar actividad</label>
-          <input id="buscar-turno-asistencia" type="search" placeholder="Filtrar por nombre o fecha"
+          <h2 id="titulo-turnos-asistencia" class="font-bold" data-i18n="coordModules.selectShift">Seleccionar turno</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-300" data-i18n="coordModules.publishedShifts">Turnos publicados o completados, de tu organización.</p>
+          <label for="buscar-turno-asistencia" class="mt-4 block text-sm font-medium" data-i18n="coordModules.searchActivity">Buscar actividad</label>
+          <input id="buscar-turno-asistencia" type="search" placeholder="Filtrar por nombre o fecha" data-i18n-placeholder="coordModules.searchPlaceholder"
             class="mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800" />
           <div id="lista-turnos-asistencia" class="mt-3 space-y-2" aria-live="polite">
-            <p class="text-sm text-slate-500">Cargando turnos...</p>
+            <p class="text-sm text-slate-500" data-i18n="coordModules.loadingShifts">Cargando turnos...</p>
           </div>
         </section>
 
         <section class="min-w-0 rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-detalle-asistencia">
-          <h2 id="titulo-detalle-asistencia" class="text-lg font-bold">Voluntarios del turno</h2>
-          <p id="subtitulo-detalle-asistencia" class="mt-1 text-sm text-slate-500 dark:text-slate-300">Selecciona un turno para consultar sus asignaciones.</p>
+          <h2 id="titulo-detalle-asistencia" class="text-lg font-bold" data-i18n="coordModules.shiftVolunteers">Voluntarios del turno</h2>
+          <p id="subtitulo-detalle-asistencia" class="mt-1 text-sm text-slate-500 dark:text-slate-300" data-i18n="coordModules.selectShiftHelp">Selecciona un turno para consultar sus asignaciones.</p>
           <div id="resumen-turno-asistencia" class="mt-3 hidden rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"></div>
           <div id="lista-personas-asistencia" class="mt-4 space-y-3" aria-live="polite">
-            <p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-300">Todavía no has seleccionado un turno.</p>
+            <p class="rounded-lg bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-300" data-i18n="coordModules.noSelectedShift">Todavía no has seleccionado un turno.</p>
           </div>
         </section>
       </div>
@@ -70,7 +71,11 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+  import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
+  import { traducir, marcarTexto, textoOriginal, marcarAria, marcarPlaceholder, marcarAviso, claveEstadoTurno } from '../utils/i18n';
+
   const API = 'http://localhost:3006/api/asistencia';
+  function textoLista(nodo: HTMLElement, clave: string) { const p = document.createElement('p'); marcarTexto(p, clave); nodo.replaceChildren(p); }
 
   type Turno = {
     id_turno: number; titulo: string; estado: string; fecha: string;
@@ -91,35 +96,16 @@ import AppShell from '../components/AppShell.astro';
   let turnos: Turno[] = [];
   let turnoSeleccionado: number | null = null;
   let puedeRegistrar = false;
+  let cargando=false, detalleCargando=false, guardando=false, listo=false, detalleListo=false;
+  let pendientes=0;
+  const estado = (e: import('../utils/ui-stack').EstadoUI, clave?: string) => estadoCoord(el('coord-estado'),e,clave);
+  function bloquearAcciones(){ bloquear(['lista-turnos-asistencia','buscar-turno-asistencia','actualizar-asistencia'],cargando||detalleCargando||guardando); bloquear(['lista-personas-asistencia'],cargando||detalleCargando||guardando||!detalleListo); }
+  function estadoActual(){const e=estadoAsistencia(turnos,pendientes); estado(e,turnos.length>=100?'coordLive.limit':e==='partial'?'coordLive.attendancePartial':undefined);}
+  const borradores=new Map<number,{estado:string;notas:string}>();
 
-  async function solicitar(ruta: string, opciones: RequestInit = {}) {
-    const respuesta = await fetch(`${API}${ruta}`, {
-      ...opciones,
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...(opciones.headers ?? {}) }
-    });
-    if (respuesta.status === 401) {
-      window.location.replace('/login');
-      throw new Error('Debes iniciar sesión nuevamente.');
-    }
-    const datos = await respuesta.json().catch(() => ({}));
-    if (!respuesta.ok) throw new Error(datos.mensaje || `Error HTTP ${respuesta.status}`);
-    return datos;
-  }
+  async function solicitar(ruta: string, opciones: RequestInit = {}) {return solicitarCoord(`${API}${ruta}`,opciones);}
 
-  function aviso(mensaje: string, tipo: 'exito' | 'error' | 'info' = 'info') {
-    const caja = el('mensaje-asistencia');
-    caja.hidden = !mensaje;
-    caja.classList.toggle('hidden', !mensaje);
-    caja.className = !mensaje ? 'hidden' : 'rounded-lg border p-3 text-sm ' + (
-      tipo === 'error'
-        ? 'border-red-300 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100'
-        : tipo === 'exito'
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100'
-          : 'border-slate-300 bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-    );
-    caja.textContent = mensaje;
-  }
+  function aviso(mensaje: string, tipo: 'exito' | 'error' | 'info' | 'advertencia' = 'info', datos: Record<string,string|number> = {}, persistente=false) { avisoCoord(el('mensaje-asistencia'),mensaje,tipo,datos,persistente); }
 
   function fechaLegible(valor: string) {
     const [anio, mes, dia] = valor.split('-');
@@ -141,13 +127,14 @@ import AppShell from '../components/AppShell.astro';
     detalle.textContent = `${fechaLegible(turno.fecha)} · ${turno.hora_inicio}–${turno.hora_fin}`;
     const avance = document.createElement('span');
     avance.className = 'text-xs text-emerald-700 dark:text-emerald-400';
-    avance.textContent = `${turno.registrados}/${turno.confirmados} asistencias registradas`;
+    marcarTexto(avance, 'coordModules.attendanceCount', { registrados: turno.registrados, confirmados: turno.confirmados });
     boton.append(titulo, detalle, avance);
     boton.addEventListener('click', () => { void seleccionarTurno(Number(turno.id_turno)); });
     return boton;
   }
 
   function pintarTurnos() {
+    if(!listo) return;
     const lista = el('lista-turnos-asistencia');
     lista.replaceChildren();
     const filtro = (el('buscar-turno-asistencia') as HTMLInputElement).value.trim().toLowerCase();
@@ -157,7 +144,7 @@ import AppShell from '../components/AppShell.astro';
     if (visibles.length === 0) {
       const vacio = document.createElement('p');
       vacio.className = 'rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-      vacio.textContent = filtro ? 'No encontramos turnos con esa búsqueda.' : 'No hay turnos publicados o completados en tu organización.';
+      marcarTexto(vacio, filtro ? 'coordModules.noSearchShifts' : 'coordModules.noPublishedShifts');
       lista.append(vacio);
       return;
     }
@@ -166,7 +153,9 @@ import AppShell from '../components/AppShell.astro';
 
   async function cargarResumen() {
     const datos = await solicitar('/resumen');
+    exigir(obj(datos.resumen) && ['confirmados','presentes','ausentes','justificados','sin_verificar'].every(k=>numero(datos.resumen[k])));
     const resumen = datos.resumen as Resumen;
+    pendientes=Number(resumen.sin_verificar);
     el('conteo-presentes').textContent = String(resumen.presentes);
     el('conteo-ausentes').textContent = String(resumen.ausentes);
     el('conteo-justificados').textContent = String(resumen.justificados);
@@ -186,42 +175,42 @@ import AppShell from '../components/AppShell.astro';
     correo.className = 'break-words text-xs text-slate-600 dark:text-slate-300';
     correo.textContent = persona.correo;
     identidad.append(nombre, correo);
-    const estado = document.createElement('span');
-    estado.className = 'rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200';
-    estado.textContent = persona.estado_asistencia || 'Sin verificar';
-    cabeza.append(identidad, estado);
+    const insignia = document.createElement('span');
+    insignia.className = 'rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200';
+    marcarTexto(insignia, ({ presente: 'coordModules.present', ausente: 'coordModules.absent', justificado: 'coordModules.excused' } as Record<string, string>)[persona.estado_asistencia || ''] || 'coordModules.unchecked');
+    cabeza.append(identidad, insignia);
 
     const formulario = document.createElement('form');
     formulario.className = 'mt-3 grid gap-3';
     const etiqueta = document.createElement('label');
     etiqueta.className = 'text-sm font-medium';
-    etiqueta.textContent = 'Estado de asistencia';
+    marcarTexto(etiqueta, 'coordModules.attendanceStatus');
     const selector = document.createElement('select');
     selector.className = 'mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800';
-    selector.setAttribute('aria-label', `Asistencia de ${persona.nombre} ${persona.apellido}`);
+    marcarAria(selector, 'coordModules.attendanceOf', { nombre: `${persona.nombre} ${persona.apellido}` });
     for (const [valor, texto] of [
       ['', 'Sin verificar'], ['presente', 'Presente'], ['ausente', 'Ausente'], ['justificado', 'Justificado']
     ]) {
       const opcion = document.createElement('option');
       opcion.value = valor;
-      opcion.textContent = texto;
+      marcarTexto(opcion, ({ 'Sin verificar': 'coordModules.unchecked', Presente: 'coordModules.present', Ausente: 'coordModules.absent', Justificado: 'coordModules.excused' } as Record<string, string>)[texto]);
       selector.append(opcion);
     }
     selector.value = persona.estado_asistencia || '';
     const etiquetaNotas = document.createElement('label');
     etiquetaNotas.className = 'text-sm font-medium';
-    etiquetaNotas.textContent = 'Observaciones (obligatorias si es justificado)';
+    marcarTexto(etiquetaNotas, 'coordModules.notesRequired');
     const notas = document.createElement('textarea');
     notas.rows = 2;
     notas.maxLength = 1000;
     notas.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800';
-    notas.placeholder = 'Motivo o comentario del registro';
+    marcarPlaceholder(notas, 'coordModules.notesPlaceholder');
     notas.value = persona.observaciones || '';
-    notas.setAttribute('aria-label', `Observaciones de ${persona.nombre} ${persona.apellido}`);
+    marcarAria(notas, 'coordModules.notesOf', { nombre: `${persona.nombre} ${persona.apellido}` });
     const guardar = document.createElement('button');
     guardar.type = 'submit';
     guardar.className = 'min-h-10 justify-self-start rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50';
-    guardar.textContent = persona.estado_asistencia ? 'Guardar cambios' : 'Registrar asistencia';
+    marcarTexto(guardar, persona.estado_asistencia ? 'coordModules.saveChanges' : 'coordModules.recordAttendance');
     const editable = puedeRegistrar && persona.estado_asignacion === 'confirmado';
     selector.disabled = !editable;
     notas.disabled = !editable;
@@ -229,104 +218,101 @@ import AppShell from '../components/AppShell.astro';
     if (!editable) {
       const ayuda = document.createElement('p');
       ayuda.className = 'text-xs text-amber-700 dark:text-amber-300';
-      ayuda.textContent = !puedeRegistrar
-        ? 'El registro se habilita cuando empieza el turno.'
-        : 'La asignación ya no está confirmada. Este registro queda solo para consulta.';
+      marcarTexto(ayuda, !puedeRegistrar ? 'coordModules.startsOnly' : 'coordModules.readOnly');
       formulario.append(ayuda);
     }
     formulario.append(etiqueta, selector, etiquetaNotas, notas, guardar);
+    const borrador=borradores.get(persona.id_asignacion);
+    if(editable && borrador){selector.value=borrador.estado; notas.value=borrador.notas;}
+    formulario.addEventListener('input',()=>{if(editable) borradores.set(persona.id_asignacion,{estado:selector.value,notas:notas.value});});
     formulario.addEventListener('submit', async evento => {
       evento.preventDefault();
-      if (!editable) return;
+      if (!editable || !listo || !detalleListo || cargando || detalleCargando || guardando) return;
       if (!selector.value) {
-        aviso('Selecciona Presente, Ausente o Justificado.', 'error');
+        aviso('coordModules.chooseStatus', 'advertencia',{},true);
         selector.focus();
         return;
       }
       if (selector.value === 'justificado' && !notas.value.trim()) {
-        aviso('Escribe el motivo de la justificación.', 'error');
+        aviso('coordModules.enterReason', 'advertencia',{},true);
         notas.focus();
         return;
       }
-      guardar.disabled = true;
+      guardando=true; guardar.disabled=true; bloquearAcciones(); estado('loading','coordLive.saving');
       try {
         await solicitar(`/${persona.id_asignacion}`, {
           method: 'PUT',
           body: JSON.stringify({ estado: selector.value, observaciones: notas.value.trim() })
         });
-        aviso(`Asistencia de ${persona.nombre} ${persona.apellido} guardada.`, 'exito');
-        await recargarDatos();
+        borradores.delete(persona.id_asignacion);
+        if(await recargarDatos(false,true)) aviso('coordModules.attendanceSaved', 'exito', { nombre: `${persona.nombre} ${persona.apellido}` });
+        else aviso('coordLive.savedRefreshError','error',{},true);
       } catch (error) {
-        aviso(error instanceof Error ? error.message : 'No se pudo guardar la asistencia.', 'error');
-        guardar.disabled = false;
-      }
+        estado('error');
+        if(error instanceof ErrorSolicitud && error.incierto){detalleListo=false; aviso('coordLive.uncertain','error',{},true);}
+        else aviso(error instanceof Error ? error.message : 'coordModules.attendanceSaveFailed','error',{},true);
+      } finally { guardando=false; guardar.disabled=!editable; bloquearAcciones(); }
     });
     card.append(cabeza, formulario);
     return card;
   }
 
-  async function seleccionarTurno(id: number) {
+  async function seleccionarTurno(id: number, interno=false) {
+    if(detalleCargando || (!interno && (!listo||cargando||guardando))) return false;
+    detalleCargando=true; detalleListo=false; puedeRegistrar=false; bloquearAcciones(); estado('loading');
     turnoSeleccionado = id;
     pintarTurnos();
-    el('lista-personas-asistencia').textContent = 'Cargando asignaciones...';
+    el('resumen-turno-asistencia').classList.add('hidden'); esqueleto(el('lista-personas-asistencia'));
     try {
       const datos = await solicitar(`/turno/${id}`);
+      exigir(turnoValido(datos.turno)&&Number(datos.turno.id_turno)===id&&texto(datos.turno.hora_fin)&&typeof datos.puede_registrar==='boolean'&&lista(datos.personas,p=>personaValida(p)&&idValido(p.id_asignacion)&&campos(p,['correo','estado_asignacion'])&&[null,'presente','ausente','justificado'].includes(p.estado_asistencia)));
       const turno = datos.turno as Turno;
       puedeRegistrar = Boolean(datos.puede_registrar);
-      el('titulo-detalle-asistencia').textContent = turno.titulo;
-      el('subtitulo-detalle-asistencia').textContent =
-        `${fechaLegible(turno.fecha)} · ${turno.hora_inicio}–${turno.hora_fin} · ${turno.estado}`;
+      textoOriginal(el('titulo-detalle-asistencia'), turno.titulo);
+      const claveEstado = claveEstadoTurno(turno.estado);
+      marcarTexto(el('subtitulo-detalle-asistencia'), 'coordModules.shiftDetail', { fecha: fechaLegible(turno.fecha), inicio: turno.hora_inicio, fin: turno.hora_fin, estado: turno.estado }, claveEstado ? { estado: claveEstado } : {});
       const personas = datos.personas as Persona[];
       const resumen = el('resumen-turno-asistencia');
       resumen.classList.remove('hidden');
-      resumen.textContent = `${personas.filter(p => p.estado_asignacion === 'confirmado').length} asignaciones confirmadas · ` +
-        `${personas.filter(p => p.estado_asistencia).length} asistencias registradas` +
-        (puedeRegistrar ? '' : ' · Turno aún no iniciado');
-      const lista = el('lista-personas-asistencia');
-      lista.replaceChildren();
+      marcarTexto(resumen, puedeRegistrar ? 'coordModules.attendanceSummary' : 'coordModules.attendanceSummaryFuture', { confirmados: personas.filter(p => p.estado_asignacion === 'confirmado').length, registrados: personas.filter(p => p.estado_asistencia).length });
+      const destino = el('lista-personas-asistencia');
+      destino.replaceChildren();
       if (personas.length === 0) {
         const vacio = document.createElement('p');
         vacio.className = 'rounded-lg bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-        vacio.textContent = 'No hay asignaciones confirmadas para este turno. Confirma voluntarios antes de registrar asistencia.';
-        lista.append(vacio);
+        marcarTexto(vacio, 'coordModules.noConfirmed');
+        destino.append(vacio);
       } else {
-        for (const persona of personas) lista.append(crearPersona(persona));
+        for (const persona of personas) destino.append(crearPersona(persona));
       }
+      detalleListo=true; estadoActual(); return true;
     } catch (error) {
-      aviso(error instanceof Error ? error.message : 'No se pudo consultar el turno.', 'error');
-      el('lista-personas-asistencia').textContent = 'Error al consultar el turno.';
-    }
+      estado('partial','coordLive.detailError'); aviso(error instanceof Error ? error.message : 'coordModules.shiftLoadFailed','error',{},true);
+      textoLista(el('lista-personas-asistencia'), 'coordModules.shiftError'); return false;
+    } finally { detalleCargando=false; bloquearAcciones(); }
   }
 
-  async function recargarDatos() {
-    const datos = await solicitar('/turnos');
-    turnos = datos.turnos as Turno[];
-    el('nombre-organizacion-asistencia').textContent = datos.organizacion?.nombre || 'Organización';
-    await cargarResumen();
-    pintarTurnos();
-    const buscado = new URLSearchParams(window.location.search).get('id_turno');
-    const favorito = buscado && /^\d+$/.test(buscado) ? Number(buscado) : null;
-    const id = turnoSeleccionado ?? favorito;
-    if (id !== null && turnos.some(t => Number(t.id_turno) === id)) {
-      await seleccionarTurno(id);
-    } else if (turnos.length > 0) {
-      await seleccionarTurno(Number(turnos[0].id_turno));
-    } else {
-      turnoSeleccionado = null;
-      el('titulo-detalle-asistencia').textContent = 'Voluntarios del turno';
-      el('subtitulo-detalle-asistencia').textContent = 'Crea un turno y asigna voluntarios para registrar asistencia.';
-      el('resumen-turno-asistencia').classList.add('hidden');
-      el('lista-personas-asistencia').textContent = 'Sin turnos para registrar asistencia.';
-    }
+  async function recargarDatos(manual=false, interno=false) {
+    if(cargando||detalleCargando||(guardando&&!interno)) return false;
+    cargando=true; listo=false; detalleListo=false; puedeRegistrar=false; bloquearAcciones(); estado('loading');
+    if(manual) aviso('');
+    esqueleto(el('lista-turnos-asistencia')); esqueleto(el('lista-personas-asistencia')); el('resumen-turno-asistencia').classList.add('hidden');
+    limpiarCifras(['conteo-presentes','conteo-ausentes','conteo-justificados','conteo-sin-verificar']);
+    try {
+      const datos=await solicitar('/turnos');
+      exigir(orgValida(datos.organizacion)&&lista(datos.turnos,t=>turnoValido(t)&&texto(t.hora_fin)&&numero(t.confirmados)&&numero(t.registrados)));
+      turnos=datos.turnos; await cargarResumen(); listo=true;
+      textoOriginal(el('nombre-organizacion-asistencia'),datos.organizacion.nombre); pintarTurnos();
+      const favorito=Number(new URLSearchParams(window.location.search).get('id_turno'));
+      const id=turnoSeleccionado ?? favorito;
+      if(turnos.length){ if(!await seleccionarTurno(turnos.some(t=>Number(t.id_turno)===id)?id:Number(turnos[0].id_turno),true)) return false; }
+      else {turnoSeleccionado=null; marcarTexto(el('titulo-detalle-asistencia'),'coordModules.shiftVolunteers'); marcarTexto(el('subtitulo-detalle-asistencia'),'coordModules.createForAttendance'); textoLista(el('lista-personas-asistencia'),'coordModules.noAttendanceShifts');}
+      estadoActual(); if(manual) avisoUI('exito','personalLive.updated'); return true;
+    } catch(error){ turnos=[]; estado('error'); textoLista(el('lista-turnos-asistencia'),'coordLive.detailError'); textoLista(el('lista-personas-asistencia'),'coordLive.detailError'); aviso((error as Error).message,'error',{},true); return false; }
+    finally { cargando=false; bloquearAcciones(); }
   }
 
   (el('buscar-turno-asistencia') as HTMLInputElement).addEventListener('input', pintarTurnos);
-  el('actualizar-asistencia').addEventListener('click', () => {
-    void recargarDatos().then(() => aviso('Información actualizada.', 'exito'))
-      .catch(error => aviso(error instanceof Error ? error.message : 'No se pudo actualizar.', 'error'));
-  });
-  void recargarDatos().catch(error => {
-    aviso(error instanceof Error ? error.message : 'No se pudo cargar Asistencia.', 'error');
-    el('lista-turnos-asistencia').textContent = 'Comprueba la conexión con el backend.';
-  });
+  el('actualizar-asistencia').addEventListener('click',()=>{void recargarDatos(true);});
+  void recargarDatos();
 </script>

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { organizacionesDelCatalogo, porcentajeCupos, seleccionarFotoAcceso } from '../src/utils/catalogo-publico.mjs';
+const a={id_organizacion:1,organizacion:'Rescate Verde',ciudad:'Abancay',destacado:false,cupos:20,cupos_disponibles:5};
+const b={...a,id_organizacion:2,organizacion:'Bosques',destacado:true};
+test('organizaciones sin duplicados, ordenadas y sin datos inventados',()=>assert.deepEqual(organizacionesDelCatalogo([a,a,b]),[{id:2,nombre:'Bosques',ciudad:'Abancay'},{id:1,nombre:'Rescate Verde',ciudad:'Abancay'}]));
+test('sin eventos no hay organizaciones derivadas ni foto de acceso',()=>{assert.deepEqual(organizacionesDelCatalogo([]),[]);assert.equal(seleccionarFotoAcceso([]),null);});
+test('foto de acceso prefiere destacado real',()=>assert.equal(seleccionarFotoAcceso([a,b]),b));
+test('foto de acceso usa evento público no destacado si no hay destacado',()=>assert.equal(seleccionarFotoAcceso([a]),a));
+test('cupos calculados a partir de la respuesta',()=>{assert.equal(porcentajeCupos(a),25);assert.equal(porcentajeCupos({...a,cupos_disponibles:0}),0);assert.equal(porcentajeCupos({...a,cupos_disponibles:20}),100);});

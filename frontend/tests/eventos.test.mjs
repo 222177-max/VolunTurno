@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validarArchivo, validarEvento, MAX_FOTO } from '../src/utils/eventos.mjs';
+const valido={descripcion_publica:'Jornada de limpieza del río.',categoria:'medio_ambiente',visibilidad:'publico',destacado:true,foto:{mime:'image/jpeg',base64:'AAAA'}};
+for(const type of ['image/jpeg','image/png','image/webp'])test('acepta '+type,()=>assert.equal(validarArchivo({type,size:MAX_FOTO}),''));
+for(const f of [null,{type:'image/svg+xml',size:12},{type:'image/jpeg',size:MAX_FOTO+1},{type:'image/png',size:0}])test('archivo no válido '+JSON.stringify(f),()=>assert.equal(validarArchivo(f),'eventos.fotoInvalida'));
+test('evento público completo',()=>assert.equal(validarEvento(valido),''));
+test('turno privado sin foto',()=>assert.equal(validarEvento({descripcion_publica:'',categoria:null,visibilidad:'privado',destacado:false,foto:null}),''));
+for(const c of [{foto:null},{categoria:null},{descripcion_publica:'corta'}])test('público incompleto '+JSON.stringify(c),()=>assert.equal(validarEvento({...valido,...c}),'eventos.publicoInvalido'));
+test('impide destacado privado',()=>assert.equal(validarEvento({...valido,visibilidad:'privado'}),'eventos.metaInvalida'));
+test('impide categoría inválida',()=>assert.equal(validarEvento({...valido,categoria:'falsa'}),'eventos.metaInvalida'));

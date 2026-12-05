@@ -33,3 +33,11 @@ VolunTurno_Portal_Usuario/
 VolunTurno_Integracion_Personal_Visual/
 .restaurar_organizacion_backups/
 VolunTurno_Restaurar_Mi_Organizacion/
+
+# Respaldos de base de datos y scripts temporales
+backend/VolunTurno_respaldo_completo_*.sql
+backend/src/routes/*.respaldo.mjs
+backend/instalar_admin_volunturno_v1.cjs
+backend/volunturno_asignaciones_org_patch_v2.cjs
+
+backend/src/scripts/restablecer-coordinador.mjs

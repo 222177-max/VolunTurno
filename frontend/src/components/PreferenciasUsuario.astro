@@ -1,4 +1,8 @@
-<!-- Menú de preferencias integrado en el avatar del coordinador. -->
+---
+interface Props { publico?: boolean }
+const { publico = false } = Astro.props;
+---
+<!-- Preferencias compartidas: administrador, coordinador y voluntario. -->
 <div class="relative" data-preferencias>
   <button
     id="preferencias-abrir"
@@ -9,14 +13,14 @@
     data-i18n-aria-label="preferences.settings"
     class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-900 text-sm font-bold text-white ring-offset-2 transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:ring-offset-slate-900"
   >
-    <span id="inicial-usuario" aria-hidden="true">U</span>
+    {publico ? <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--vt-primary)"/><circle cx="15" cy="17" r="2.5" fill="var(--vt-primary)"/></svg> : <span id="inicial-usuario" aria-hidden="true">U</span>}
     <span class="sr-only" data-i18n="preferences.settings">Abrir preferencias</span>
   </button>
   <section
     id="preferencias-panel"
     hidden
     aria-labelledby="preferencias-titulo"
-    class="absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(300px,calc(100vw-32px))] rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+    class="vt-preferencias-panel absolute right-0 top-[calc(100%+10px)] z-[80] w-[min(340px,calc(100vw-32px))] rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
   >
     <div class="mb-3 flex items-center justify-between gap-3">
       <h2 id="preferencias-titulo" class="font-bold" data-i18n="preferences.title">Preferencias</h2>
@@ -35,6 +39,8 @@
           <span id="texto-tema">Modo oscuro</span>
           <span id="icono-tema" aria-hidden="true">☾</span>
         </button>
+        <button type="button" id="preferencias-tema-sistema" aria-pressed="false"
+          class="vt-ui-button vt-ui-button--outline w-full" data-pref-extra="system">Usar tema del sistema</button>
       </div>
       <!-- Preferencias inclusivas: la etiqueta no cambia de longitud al activar. -->
       <div class="space-y-2">
@@ -53,7 +59,24 @@
           <span class="vt-switch-track" aria-hidden="true"><span class="vt-switch-thumb"></span></span>
         </button>
         <p id="ayuda-sonido-error" class="text-xs text-slate-600 dark:text-slate-300"
-          data-i18n="preferences.errorSoundHelp">Usa el sonido original de confirmación, error y cancelación.</p>
+          data-pref-extra="soundHelp">Reproduce sonidos de pulsación, éxito, error y cancelación.</p>
+
+        <button id="cambiar-vibracion" type="button" role="switch" aria-checked="false" class="vt-accesibilidad-switch" aria-describedby="ayuda-vibracion">
+          <span data-i18n="sensory.vibration">Vibración</span><span class="vt-switch-track" aria-hidden="true"><span class="vt-switch-thumb"></span></span>
+        </button>
+        <p id="ayuda-vibracion" class="text-xs text-slate-600 dark:text-slate-300" data-i18n="sensory.vibrationHelp"></p>
+        <button id="cambiar-voz-respuesta" type="button" role="switch" aria-checked="false" class="vt-accesibilidad-switch" aria-describedby="ayuda-voz-respuesta">
+          <span data-i18n="sensory.speech">Respuestas habladas</span><span class="vt-switch-track" aria-hidden="true"><span class="vt-switch-thumb"></span></span>
+        </button>
+        <p id="ayuda-voz-respuesta" class="text-xs text-slate-600 dark:text-slate-300" data-i18n="sensory.speechHelp"></p>
+        <p id="estado-voz-local" class="text-xs text-slate-600 dark:text-slate-300" role="status"></p>
+
+        <label for="preferencias-texto" class="block text-sm font-semibold" data-pref-extra="textSize">Tamaño del texto</label>
+        <select id="preferencias-texto" class="vt-ui-input">
+          <option value="normal" data-pref-extra="normal">Normal</option>
+          <option value="large" data-pref-extra="large">Grande</option>
+          <option value="xlarge" data-pref-extra="xlarge">Muy grande</option>
+        </select>
 
         <label for="seleccionar-paleta" class="block text-sm font-semibold"
           data-i18n="preferences.colorPalette">Filtro de color (paleta)</label>
@@ -83,6 +106,7 @@
 </div>
 
 <script>
+  import { preferencia, establecerPreferencia, vibracionDisponible, vozLocal, hablarRespuesta } from '../utils/multimodal.mjs';
   import { aplicarTraducciones, establecerIdioma, idiomaActual, traducir } from '../utils/i18n';
 
   const abrir = document.querySelector<HTMLButtonElement>('#preferencias-abrir');
@@ -94,7 +118,15 @@
   const textoTema = document.querySelector<HTMLElement>('#texto-tema');
   const botonContraste = document.querySelector<HTMLButtonElement>('#cambiar-contraste');
   const botonSonido = document.querySelector<HTMLButtonElement>('#cambiar-sonido-error');
+  const temaSistema = window.matchMedia('(prefers-color-scheme: dark)');
+  const botonSistema = document.querySelector<HTMLButtonElement>('#preferencias-tema-sistema');
+  const tamanoTexto = document.querySelector<HTMLSelectElement>('#preferencias-texto');
   const seleccionarPaleta = document.querySelector<HTMLSelectElement>('#seleccionar-paleta');
+
+  function leer(clave: string) {
+    try { return localStorage.getItem(clave); }
+    catch { return null; }
+  }
 
   function almacenar(clave: string, valor: string) {
     try { localStorage.setItem(clave, valor); }
@@ -110,26 +142,25 @@
     actualizarContraste(!document.documentElement.classList.contains('vt-alto-contraste'));
   });
 
-  // Sincronizar con el sonido multimodal ORIGINAL, sin generar otro timbre.
-  // Un único valor para el switch global y la casilla ya existente en Crear turno.
-  function actualizarSonido(activo: boolean, emitir = true) {
-    almacenar('volunturno-sonido', String(activo));
-    botonSonido?.setAttribute('aria-checked', String(activo));
-    if (emitir) document.dispatchEvent(new CustomEvent('volunturno:sonido-cambiado', {
-      detail: { activo }
-    }));
+  // Misma preferencia para todos los roles y componentes.
+  const botonVibracion=document.querySelector<HTMLButtonElement>('#cambiar-vibracion');
+  const botonVoz=document.querySelector<HTMLButtonElement>('#cambiar-voz-respuesta');
+  function estadoSensores(){
+    botonSonido?.setAttribute('aria-checked',String(preferencia('sonido')));
+    botonVibracion?.setAttribute('aria-checked',String(preferencia('vibracion')));
+    botonVoz?.setAttribute('aria-checked',String(preferencia('voz')));
+    const ayuda=document.getElementById('ayuda-vibracion');
+    if(ayuda){ayuda.dataset.i18n=vibracionDisponible()?'sensory.vibrationHelp':'sensory.vibrationUnavailable';ayuda.textContent=traducir(ayuda.dataset.i18n);}
+    const estado=document.getElementById('estado-voz-local');
+    if(estado){estado.dataset.i18n=vozLocal(idiomaActual())?'sensory.voiceAvailable':'sensory.voiceUnavailable';estado.textContent=traducir(estado.dataset.i18n);}
   }
-  let sonidoActivo = false;
-  try { sonidoActivo = localStorage.getItem('volunturno-sonido') === 'true'; }
-  catch { /* Modo silencioso. */ }
-  botonSonido?.setAttribute('aria-checked', String(sonidoActivo));
-  botonSonido?.addEventListener('click', () => {
-    actualizarSonido(botonSonido.getAttribute('aria-checked') !== 'true');
-  });
-  document.addEventListener('volunturno:sonido-cambiado', (evento) => {
-    const datos = (evento as CustomEvent<{ activo: boolean }>).detail;
-    if (datos) botonSonido?.setAttribute('aria-checked', String(datos.activo));
-  });
+  botonSonido?.addEventListener('click',()=>establecerPreferencia('sonido',!preferencia('sonido')));
+  botonVibracion?.addEventListener('click',()=>establecerPreferencia('vibracion',!preferencia('vibracion')));
+  botonVoz?.addEventListener('click',()=>{const activo=!preferencia('voz');establecerPreferencia('voz',activo);if(activo)hablarRespuesta(traducir('sensory.speechEnabled'),idiomaActual());});
+  for(const tipo of ['sonido','vibracion','voz'])document.addEventListener(`volunturno:${tipo}-cambiado`,estadoSensores);
+  document.addEventListener('volunturno:idioma',estadoSensores);
+  window.speechSynthesis?.addEventListener('voiceschanged',estadoSensores);
+  estadoSensores();
 
   type Paleta = 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia';
   function aplicarPaleta(valor: string) {
@@ -156,27 +187,67 @@
     if (!document.querySelector('[data-preferencias]')?.contains(evento.target)) abrirMenu(false);
   });
   document.addEventListener('keydown', evento => {
-    if (evento.key === 'Escape' && panel && !panel.hidden) {
+    if (evento.key === 'Escape' && panel && !panel.hidden && !document.querySelector('dialog[open]') && !evento.defaultPrevented) {
       abrirMenu(false); abrir?.focus();
     }
   });
 
-  function aplicarTema(oscuro: boolean) {
-    document.documentElement.classList.toggle('dark', oscuro);
-    try { localStorage.setItem('volunturno-tema', oscuro ? 'dark' : 'light'); }
-    catch { /* La apariencia sigue siendo utilizable sin almacenamiento. */ }
+  // No guardar un tema fijo al cargar la página o cambiar de idioma.
+  let modo = leer('volunturno-tema') || 'system';
+  if (!['light', 'dark', 'system'].includes(modo)) modo = 'system';
+
+  const textosExtra = {
+    es: { soundHelp: 'Reproduce sonidos de pulsación, éxito, error y cancelación.', system: 'Usar tema del sistema', textSize: 'Tamaño del texto', normal: 'Normal', large: 'Grande', xlarge: 'Muy grande' },
+    en: { soundHelp: 'Play button, success, error and cancellation sounds.', system: 'Use system theme', textSize: 'Text size', normal: 'Normal', large: 'Large', xlarge: 'Extra large' },
+    qu: { soundHelp: 'Ñitiy, allin ruray, pantay, saqiy uyarikuykunata uyariy.', system: 'Sistemapa rikchayninta llamkachiy', textSize: 'Qillqapa sayaynin', normal: 'Sapa kuti', large: 'Hatun', xlarge: 'Ancha hatun' }
+  };
+
+  function traducirExtras() {
+    const actual = idiomaActual();
+    const idiomaExtra = actual === 'en' ? 'en' : actual === 'qu' ? 'qu' : 'es';
+    document.querySelectorAll<HTMLElement>('[data-pref-extra]').forEach(elemento => {
+      const clave = elemento.dataset.prefExtra as keyof typeof textosExtra.es;
+      if (textosExtra[idiomaExtra][clave]) elemento.textContent = textosExtra[idiomaExtra][clave];
+    });
+  }
+
+  function aplicarTema() {
+    const oscuro = modo === 'dark' || (modo === 'system' && temaSistema.matches);
+    const raiz = document.documentElement;
+    raiz.classList.toggle('dark', oscuro);
+    raiz.style.colorScheme = oscuro ? 'dark' : 'light';
     botonTema?.setAttribute('aria-pressed', String(oscuro));
+    botonSistema?.setAttribute('aria-pressed', String(modo === 'system'));
     if (iconoTema) iconoTema.textContent = oscuro ? '☀' : '☾';
     if (textoTema) textoTema.textContent = traducir(oscuro ? 'preferences.light' : 'preferences.dark');
   }
-  // El Layout ya recuperó la preferencia global al abrir cualquier ruta.
-  aplicarTema(document.documentElement.classList.contains('dark'));
-  botonTema?.addEventListener('click', () => aplicarTema(!document.documentElement.classList.contains('dark')));
+
+  function establecerTema(nuevo: string) {
+    modo = nuevo;
+    almacenar('volunturno-tema', modo);
+    aplicarTema();
+  }
+
+  aplicarTema();
+  botonTema?.addEventListener('click', () => establecerTema(document.documentElement.classList.contains('dark') ? 'light' : 'dark'));
+  botonSistema?.addEventListener('click', () => establecerTema('system'));
+  temaSistema.addEventListener('change', aplicarTema);
+
+  function aplicarTamano(valor: string, guardar = true) {
+    const elegido = ['normal', 'large', 'xlarge'].includes(valor) ? valor : 'normal';
+    document.documentElement.dataset.vtTexto = elegido;
+    if (tamanoTexto) tamanoTexto.value = elegido;
+    if (guardar) almacenar('volunturno-texto', elegido);
+  }
+  aplicarTamano(leer('volunturno-texto') || 'normal', false);
+  tamanoTexto?.addEventListener('change', () => aplicarTamano(tamanoTexto.value));
 
   if (idioma) idioma.value = idiomaActual();
   aplicarTraducciones();
+  traducirExtras();
   idioma?.addEventListener('change', () => {
     establecerIdioma(idioma.value === 'en' ? 'en' : idioma.value === 'qu' ? 'qu' : 'es');
-    aplicarTema(document.documentElement.classList.contains('dark'));
+    aplicarTema();
+    traducirExtras();
   });
 </script>

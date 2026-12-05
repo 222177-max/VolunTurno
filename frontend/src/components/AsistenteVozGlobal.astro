@@ -1,446 +1,94 @@
 ---
-// Asistente único disponible en todas las páginas que utilizan Layout.astro.
-// El micrófono se inicia SOLAMENTE por acción del usuario.
-const enCrearTurno = Astro.url.pathname.replace(/\/$/, '') === '/crear-turno';
+// El asistente solo interpreta comandos; las operaciones reales conservan sus controles.
 ---
-
-<div id="vg-widget" class="vg-widget" data-voz-global>
-  <section id="vg-panel" class="vg-panel" hidden aria-labelledby="vg-titulo">
-    <div class="vg-encabezado">
-      <div>
-        <h2 id="vg-titulo">Asistente de voz · VolunTurno</h2>
-        <p>Disponible en esta pantalla. También puedes escribir normalmente.</p>
-      </div>
-      <button id="vg-cerrar" class="vg-cerrar" type="button" aria-label="Cerrar asistente de voz">✕</button>
-    </div>
-
-    <div class="vg-opciones">
-      <label for="vg-modo">Cómo quieres hablar</label>
-      <select id="vg-modo">
-        <option value="comandos">Comandos del sistema</option>
-        <option value="dictado">Dictar en el campo seleccionado</option>
-      </select>
-    </div>
-
-    <div class="vg-acciones">
-      <button id="vg-hablar" type="button" class="vg-primario">🎙 Hablar otra vez</button>
-      <button id="vg-teclado" type="button" class="vg-secundario">⌨ Usar teclado</button>
-    </div>
-
-    <p id="vg-estado" class="vg-estado" role="status" aria-live="polite">
-      Pulsa el micrófono y di una instrucción.
-    </p>
+<div id="vg-widget" class="vg-widget" data-voz-global hidden>
+  <section id="vg-panel" class="vg-panel vt-ui-card" hidden aria-labelledby="vg-titulo">
+    <header class="vg-header"><div><h2 id="vg-titulo" data-i18n="voice.title">Asistente VolunTurno</h2><p data-i18n="voice.subtitle">Voz y comandos inteligentes</p></div><button id="vg-cerrar" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n-aria-label="dialogos.close">×</button></header>
+    <label for="vg-modo" data-i18n="voice.mode">Modo</label>
+    <select id="vg-modo" class="vt-ui-input"><option value="ia" data-i18n="voice.ai">Gemini · lenguaje natural</option><option value="comandos" data-i18n="voice.local">Comandos sin Gemini</option><option value="dictado" data-i18n="voice.dictation">Dictado en campo seleccionado</option></select>
+    <p id="vg-privacidad" class="vg-note" data-i18n="voice.privacy">Al interpretar con Gemini se envía este texto a Google. No incluyas datos privados ni credenciales.</p>
+    <label for="vg-texto" data-i18n="voice.instruction">Instrucción</label>
+    <textarea id="vg-texto" class="vt-ui-input" rows="3" maxlength="600" autocomplete="off" data-i18n-placeholder="voice.placeholder" placeholder="Escribe o dicta una instrucción"></textarea>
+    <div class="vg-actions"><button id="vg-hablar" type="button" class="vt-ui-button vt-ui-button--outline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span id="vg-hablar-label" data-i18n="voice.listen">Hablar</span></button><button id="vg-enviar" class="vt-ui-button vt-ui-button--primary" type="button" data-i18n="voice.interpret">Interpretar</button><button id="vg-teclado" class="vt-ui-button vt-ui-button--outline" type="button" data-i18n="voice.keyboard">Teclado</button></div>
+    <div class="vg-actions"><button id="vg-voz-respuesta" type="button" class="vt-ui-button vt-ui-button--outline" role="switch" aria-checked="false"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span data-i18n="sensory.speech">Respuestas habladas</span></button><button id="vg-detener-voz" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="sensory.stopSpeech">Silenciar respuesta</button></div>
+    <p id="vg-voz-info" class="vg-note" role="status"></p>
+    <p id="vg-estado" class="vg-status" role="status" aria-live="polite" data-i18n="voice.ready">Escribe o dicta una instrucción.</p>
     <p id="vg-error" class="vg-error" hidden role="alert"></p>
-
-    {enCrearTurno && (
-      <fieldset class="vg-horarios">
-        <legend>Horario rápido</legend>
-        <div class="vg-acciones">
-          <button type="button" id="vg-manana" class="vg-secundario">☀ Mañana 08:00–13:00</button>
-          <button type="button" id="vg-tarde" class="vg-secundario">🌤 Tarde 14:00–18:00</button>
-        </div>
-      </fieldset>
-    )}
-
-    <details class="vg-ayuda">
-      <summary>Ejemplos de voz y pruebas</summary>
-      <p><strong>Navegación:</strong> «abrir panel principal», «abrir calendario», «crear turno», «ir al inicio», «cambiar tema».</p>
-      <p><strong>Calendario:</strong> «mes siguiente», «mes anterior», «ir a hoy».</p>
-      <p><strong>Crear turno:</strong> «actividad recolección solidaria de alimentos», «lugar Cerro Verde», «cupos 25», «funciones organizar voluntarios».</p>
-      <p><strong>Horario:</strong> «hora 8», «hora 9 de la mañana», «hora 8 termina 10», «hora 14 termina 18», «mañana», «tarde».</p>
-      <p><strong>Otros:</strong> «fecha 20 de noviembre de 2026», «siguiente paso», «anterior paso», «ayuda».</p>
-      <p>Para dictar texto libre en cualquier formulario, selecciona primero el campo y cambia a «Dictar en el campo seleccionado». No se dictan contraseñas.</p>
-      <button type="button" id="vg-simular" class="vg-simular">Simular fallo del micrófono</button>
-    </details>
+    <p id="vg-medicion" class="vg-note" hidden></p>
+    <button id="vg-cancelar-interpretacion" hidden type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="voice.cancelInterpret">Cancelar interpretación</button>
+    <details id="vg-ayuda"><summary data-i18n="voice.examples">Ejemplos</summary><ul id="vg-ejemplos"></ul></details>
   </section>
-
-  <button
-    id="vg-flotante"
-    type="button"
-    class="vg-flotante"
-    aria-controls="vg-panel"
-    aria-expanded="false"
-    aria-label="Abrir asistente y activar micrófono"
-    title="Asistente de voz: pulsar para hablar"
-  >
-    <span class="vg-micro" aria-hidden="true">🎙</span>
-    <span class="vg-texto">Voz</span>
-  </button>
+  <button id="vg-flotante" class="vt-ui-button vt-ui-button--primary vg-float" type="button" aria-controls="vg-panel" aria-expanded="false" data-i18n-aria-label="voice.title"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span data-i18n="voice.short">Voz IA</span></button>
 </div>
-
-<dialog id="vg-conflicto" class="vg-dialogo" aria-labelledby="vg-conflicto-titulo" aria-describedby="vg-conflicto-detalle">
-  <h2 id="vg-conflicto-titulo">Confirma el horario</h2>
-  <p id="vg-conflicto-detalle"></p>
-  <div class="vg-acciones">
-    <button type="button" id="vg-conservar" class="vg-secundario">Conservar actual</button>
-    <button type="button" id="vg-aplicar" class="vg-primario">Aplicar nuevo</button>
-  </div>
-</dialog>
-
 <style>
-  .vg-widget { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 9999; font-family: system-ui, sans-serif; }
-  .vg-widget * { box-sizing: border-box; }
-  .vg-flotante { min-height: 58px; min-width: 70px; padding: 12px 16px; border-radius: 999px; background: #047857; color: #fff; font-weight: 750; font-size: 14px; border: 2px solid #a7f3d0; box-shadow: 0 6px 20px #0005; display: flex; align-items: center; gap: 7px; cursor: pointer; margin-left: auto; }
-  .vg-flotante:hover, .vg-primario:hover { background: #065f46; }
-  .vg-flotante.vg-escuchando { background: #b91c1c; border-color: #fecaca; animation: vg-pulsar 1.4s infinite; }
-  @keyframes vg-pulsar { 50% { box-shadow: 0 0 0 9px #05966933; } }
-  @media (prefers-reduced-motion: reduce) { .vg-flotante.vg-escuchando { animation: none; } }
-  .vg-micro { font-size: 22px; line-height: 1; }
-  .vg-panel { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(390px, calc(100vw - 24px)); max-height: min(68vh, 610px); overflow-y: auto; color: #f8fafc; background: #142238; border: 1px solid #34d399; box-shadow: 0 14px 40px #0009; border-radius: 16px; padding: 18px; }
-  .vg-panel[hidden], .vg-error[hidden] { display: none !important; }
-  .vg-encabezado { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-  .vg-encabezado h2 { font-size: 17px; color: #6ee7b7; font-weight: 700; margin: 0 0 4px; }
-  .vg-encabezado p, .vg-ayuda p { color: #e2e8f0; font-size: 12px; margin: 0 0 8px; line-height: 1.5; }
-  .vg-cerrar { color: #f8fafc; padding: 3px 8px; font-size: 22px; cursor: pointer; }
-  .vg-opciones { margin-top: 14px; display: grid; gap: 6px; }
-  .vg-opciones label { font-size: 13px; font-weight: 600; }
-  .vg-opciones select { width: 100%; border-radius: 8px; border: 1px solid #94a3b8; min-height: 40px; padding: 6px 8px; color: white; background: #0f172a; }
-  .vg-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .vg-primario, .vg-secundario { border-radius: 9px; padding: 9px 12px; min-height: 40px; font-size: 13px; font-weight: 650; cursor: pointer; }
-  .vg-primario { background: #047857; color: white; }
-  .vg-secundario { color: #fff; background: #1e293b; border: 1px solid #64748b; }
-  .vg-secundario:hover { background: #334155; }
-  .vg-primario:disabled { opacity: .55; cursor: not-allowed; }
-  .vg-estado { font-size: 13px; line-height: 1.45; color: #d1fae5; margin: 12px 0 0; }
-  .vg-error { font-size: 12px; line-height: 1.5; margin-top: 8px; padding: 10px; border-radius: 8px; background: #78350f; color: #fff; }
-  .vg-horarios { border-top: 1px solid #475569; margin-top: 12px; padding-top: 8px; }
-  .vg-horarios legend { font-size: 12px; color: #e2e8f0; padding-top: 12px; }
-  .vg-horarios .vg-acciones { margin-top: 5px; }
-  .vg-ayuda { margin-top: 14px; border-top: 1px solid #475569; padding-top: 10px; }
-  .vg-ayuda summary { color: #6ee7b7; cursor: pointer; text-decoration: underline; font-size: 13px; font-weight: 600; }
-  .vg-ayuda p { margin-top: 9px; }
-  .vg-simular { border-radius: 8px; border: 1px solid #fbbf24; color: #fde68a; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 8px; }
-  .vg-widget button:focus-visible, .vg-widget select:focus-visible, .vg-widget summary:focus-visible, .vg-dialogo button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
-  .vg-dialogo { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(92vw, 450px); padding: 22px; margin: 0; border-radius: 14px; border: 1px solid #94a3b8; background: #0f172a; color: #fff; box-shadow: 0 8px 40px #0008; }
-  .vg-dialogo::backdrop { background: #020617ae; }
-  .vg-dialogo h2 { font-weight: 750; font-size: 19px; }
-  .vg-dialogo p { font-size: 14px; margin-top: 10px; line-height: 1.5; }
-  @media (max-width: 480px) { .vg-flotante { min-width: 58px; min-height: 58px; padding: 10px; } .vg-texto { display: none; } .vg-panel { max-height: min(66vh, 550px); } }
+.vg-widget{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:9999;display:grid;justify-items:end;gap:.5rem}.vg-widget[hidden],.vg-widget [hidden]{display:none!important}.vg-panel{position:absolute;right:0;bottom:calc(100% + .65rem);width:min(25rem,calc(100vw - 2rem));max-height:min(72dvh,38rem);overflow:auto;overscroll-behavior:contain;display:grid;gap:.7rem;padding:1rem;box-shadow:0 12px 36px #0003}.vg-header{display:flex;align-items:start;justify-content:space-between;gap:.5rem}.vg-header h2{font-weight:700;font-size:1.05rem}.vg-header p,.vg-note{font-size:.78rem;color:var(--vt-muted-foreground)}.vg-panel label{font-weight:600;font-size:.85rem}.vg-actions{display:flex;flex-wrap:wrap;gap:.4rem}.vg-actions button{flex:1 1 auto}.vg-status,.vg-error{font-size:.85rem;overflow-wrap:anywhere}.vg-error{padding:.6rem;background:var(--vt-error-bg);color:var(--vt-error);border-radius:var(--vt-radius-md)}.vg-float{border-radius:999px;min-height:3.5rem;box-shadow:0 4px 20px #0003}.vg-actions [role="switch"][aria-checked="true"]{background:var(--vt-secondary);color:var(--vt-secondary-foreground);border-color:var(--vt-ring)}.vg-panel textarea{resize:vertical;min-height:4.5rem}.vg-panel details{font-size:.82rem}.vg-panel summary{cursor:pointer;font-weight:600}.vg-panel ul{padding-left:1.2rem;list-style:disc}.vg-float[data-listening=true]{background:var(--vt-error);color:var(--vt-card)}
 </style>
-
 <script>
-  type VozResultado = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
-  type VozInstancia = {
-    lang: string; continuous: boolean; interimResults: boolean;
-    onstart: (() => void) | null;
-    onresult: ((evento: VozResultado) => void) | null;
-    onerror: ((evento: { error: string }) => void) | null;
-    onend: (() => void) | null;
-    start: () => void; abort: () => void;
-  };
-  type VozConstructor = new () => VozInstancia;
-  type VentanaVoz = Window & { SpeechRecognition?: VozConstructor; webkitSpeechRecognition?: VozConstructor; webkitAudioContext?: typeof AudioContext };
-  type CampoTexto = HTMLInputElement | HTMLTextAreaElement;
-  type Horario = { inicio: string; fin: string; origen: 'voz' | 'clic'; momento: number };
-
-  const obtener = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
-  const widget = obtener<HTMLDivElement>('vg-widget');
-  const panel = obtener<HTMLElement>('vg-panel');
-  const flotante = obtener<HTMLButtonElement>('vg-flotante');
-  const cerrar = obtener<HTMLButtonElement>('vg-cerrar');
-  const hablar = obtener<HTMLButtonElement>('vg-hablar');
-  const teclado = obtener<HTMLButtonElement>('vg-teclado');
-  const modo = obtener<HTMLSelectElement>('vg-modo');
-  const estado = obtener<HTMLElement>('vg-estado');
-  const error = obtener<HTMLElement>('vg-error');
-  const ayuda = document.querySelector<HTMLDetailsElement>('.vg-ayuda');
-  const dialogo = obtener<HTMLDialogElement>('vg-conflicto');
-  const detalle = obtener<HTMLElement>('vg-conflicto-detalle');
-  const ventana = window as VentanaVoz;
-  const Constructor = ventana.SpeechRecognition || ventana.webkitSpeechRecognition;
-  let reconocimiento: VozInstancia | null = null;
-  let escuchando = false;
-  let cancelado = false;
-  let ultimoCampo: CampoTexto | null = null;
-  let horarioActual: Horario | null = null;
-  let horarioPendiente: Horario | null = null;
-  let audio: AudioContext | null = null;
-  const normalizar = (valor: string) => valor.toLocaleLowerCase('es-PE').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const camposTurno = ['actividad', 'lugar', 'fecha', 'inicio', 'fin', 'cupos', 'funciones'] as const;
-  type CampoTurno = typeof camposTurno[number];
-
-  function informar(texto: string, fallo = false) {
-    if (estado) estado.textContent = texto;
-    if (error) { error.hidden = !fallo; error.textContent = fallo ? texto : ''; }
-  }
-  function prepararAudio() {
-    try {
-      const Contexto = window.AudioContext || ventana.webkitAudioContext;
-      if (Contexto && !audio) audio = new Contexto();
-      if (audio?.state === 'suspended') void audio.resume();
-    } catch { /* El mensaje sigue disponible sin sonido. */ }
-  }
-  function confirmar() {
-    try {
-      if (audio && audio.state === 'running') {
-        const tono = audio.createOscillator();
-        const ganancia = audio.createGain();
-        tono.frequency.value = 670;
-        ganancia.gain.setValueAtTime(.025, audio.currentTime);
-        ganancia.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .12);
-        tono.connect(ganancia); ganancia.connect(audio.destination);
-        tono.start(); tono.stop(audio.currentTime + .13);
-      }
-    } catch { /* El audio es opcional. */ }
-    try { if ('vibrate' in navigator) navigator.vibrate(60); } catch { /* Opcional. */ }
-  }
-  function visible(campo: HTMLElement) {
-    return campo.isConnected && !campo.closest('[hidden]') && getComputedStyle(campo).display !== 'none';
-  }
-  function editable(campo: Element | null): campo is CampoTexto {
-    if (!(campo instanceof HTMLInputElement || campo instanceof HTMLTextAreaElement)) return false;
-    if (campo.disabled || campo.readOnly || !visible(campo)) return false;
-    if (campo instanceof HTMLInputElement) {
-      if (!['text', 'search', 'email', 'url', 'tel', 'number'].includes(campo.type)) return false;
-      // Por seguridad no dictar contraseñas, tokens ni secretos.
-      if (/password|clave|token|secret|jwt/i.test(`${campo.name} ${campo.id} ${campo.autocomplete}`)) return false;
-    }
-    return true;
-  }
-  document.addEventListener('focusin', (evento) => {
-    if (editable(evento.target as Element) && !widget?.contains(evento.target as Node)) ultimoCampo = evento.target as CampoTexto;
-  });
-  function usarTeclado(mensaje: string, fallo = false) {
-    informar(mensaje, fallo);
-    const destino = editable(ultimoCampo) ? ultimoCampo : document.querySelector<CampoTexto>('#actividad, #lugar, #email, textarea:not([readonly]), input[type="text"]:not([readonly])');
-    if (editable(destino)) destino.focus();
-  }
-  function escribir(campo: CampoTexto, texto: string) {
-    campo.value = texto.slice(0, campo.maxLength > 0 ? campo.maxLength : 5000);
-    campo.dispatchEvent(new Event('input', { bubbles: true }));
-    campo.dispatchEvent(new Event('change', { bubbles: true }));
-    informar(`Campo ${campo.id || campo.name || 'seleccionado'} actualizado: ${campo.value}`);
-    confirmar();
-  }
-  function escribirTurno(nombre: CampoTurno, texto: string) {
-    const campo = obtener<HTMLInputElement | HTMLTextAreaElement>(nombre);
-    if (!campo) { informar('Este campo solo está disponible en Crear turno.', true); return; }
-    campo.value = texto.slice(0, campo.maxLength > 0 ? campo.maxLength : 5000);
-    campo.dispatchEvent(new Event('input', { bubbles: true }));
-    campo.dispatchEvent(new Event('change', { bubbles: true }));
-    informar(`${nombre}: ${campo.value}`);
-    confirmar();
-  }
-  function abrirPanel() { if (!panel) return; panel.hidden = false; flotante?.setAttribute('aria-expanded', 'true'); }
-  function detener() {
-    cancelado = true;
-    try { reconocimiento?.abort(); } catch { /* Nada que detener. */ }
-    reconocimiento = null;
-    escuchando = false;
-    if (hablar) hablar.disabled = !Constructor;
-    flotante?.classList.remove('vg-escuchando');
-  }
-  function cerrarPanel(devolverFoco = false) {
-    detener();
-    if (panel) panel.hidden = true;
-    flotante?.setAttribute('aria-expanded', 'false');
-    if (devolverFoco) flotante?.focus();
-  }
-  function horaNumero(valor: string): number | null {
-    const palabras: Record<string, number> = { cero:0, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, trece:13, catorce:14, quince:15, dieciseis:16, diecisiete:17, dieciocho:18, diecinueve:19, veinte:20, veintiuno:21, veintidos:22, veintitres:23 };
-    const limpio = normalizar(valor).replace(/^(?:a\s+las\s+|las\s+)/, '');
-    const coincide = limpio.match(/^(\d{1,2}|[a-z]+)(?:\s*(?::|y)\s*(\d{1,2}|media|cuarto))?/);
-    if (!coincide) return null;
-    let horas = /^\d+$/.test(coincide[1]) ? Number(coincide[1]) : palabras[coincide[1]];
-    if (!Number.isInteger(horas) || horas < 0 || horas > 23) return null;
-    const minTexto = coincide[2];
-    const minutos = minTexto === 'media' ? 30 : minTexto === 'cuarto' ? 15 : (minTexto ? Number(minTexto) : 0);
-    if (!Number.isInteger(minutos) || minutos < 0 || minutos > 59) return null;
-    if (/(?:de la|por la) tarde|de la noche/.test(limpio) && horas >= 1 && horas <= 11) horas += 12;
-    if (/(?:de la|por la) manana/.test(limpio) && horas === 12) horas = 0;
-    return horas * 60 + minutos;
-  }
-  function hhmm(minutos: number) { return `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`; }
-  function finPorDefecto(inicioMin: number) {
-    if (inicioMin < 13 * 60) return 13 * 60;
-    if (inicioMin < 18 * 60) return 18 * 60;
-    return Math.min(inicioMin + 120, 23 * 60 + 59);
-  }
-  function horarioSeleccionado(nuevo: Horario) {
-    if (!obtener('inicio') || !obtener('fin')) { informar('Esta orden de horario se utiliza en Crear turno.', true); return; }
-    if (horarioPendiente) return;
-    if (horarioActual && nuevo.origen !== horarioActual.origen && (horarioActual.inicio !== nuevo.inicio || horarioActual.fin !== nuevo.fin) && Date.now() - horarioActual.momento <= 6000) {
-      horarioPendiente = nuevo;
-      if (detalle) detalle.textContent = `Horario anterior: ${horarioActual.inicio}–${horarioActual.fin}. Nueva orden: ${nuevo.inicio}–${nuevo.fin}. ¿Cuál prefieres?`;
-      informar('Se detectaron horarios contradictorios. Confirma antes de cambiar.');
-      dialogo?.showModal();
-      obtener<HTMLButtonElement>('vg-conservar')?.focus();
-      return;
-    }
-    aplicarHorario(nuevo);
-  }
-  function aplicarHorario(nuevo: Horario) {
-    escribirTurno('inicio', nuevo.inicio);
-    escribirTurno('fin', nuevo.fin);
-    horarioActual = { ...nuevo, momento: Date.now() };
-    informar(`Horario seleccionado: ${nuevo.inicio}–${nuevo.fin}.`);
-    confirmar();
-  }
-  function seleccionarFranja(fr: 'manana' | 'tarde', origen: 'voz' | 'clic') {
-    horarioSeleccionado({ inicio: fr === 'manana' ? '08:00' : '14:00', fin: fr === 'manana' ? '13:00' : '18:00', origen, momento: Date.now() });
-  }
-  function fechaInterpretada(entrada: string): string | null {
-    const meses: Record<string, number> = { enero:1, febrero:2, marzo:3, abril:4, mayo:5, junio:6, julio:7, agosto:8, septiembre:9, setiembre:9, octubre:10, noviembre:11, diciembre:12 };
-    const texto = normalizar(entrada).replace(/\bde\b/g, ' ').replace(/\s+/g, ' ').trim();
-    const e = texto.match(/^(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?$/);
-    if (!e || !meses[e[2]]) return null;
-    const anio = Number(e[3] || new Intl.DateTimeFormat('en-US', { timeZone: 'America/Lima', year: 'numeric' }).format(new Date()));
-    const mes = meses[e[2]], dia = Number(e[1]);
-    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
-    if (fecha.getUTCFullYear() !== anio || fecha.getUTCMonth() + 1 !== mes || fecha.getUTCDate() !== dia) return null;
-    return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-  }
-  function navegar(ruta: string) {
-    if (location.pathname === ruta) { informar('Ya estás en esa pantalla.'); return; }
-    const form = obtener<HTMLFormElement>('form-turno');
-    const hayDatos = form && Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')).some(c => !c.readOnly && c.value.trim());
-    if (hayDatos && !confirm('Hay información sin guardar en Crear turno. ¿Deseas abandonar esta pantalla?')) { informar('Se conservó el formulario.'); return; }
-    informar('Abriendo la pantalla solicitada...');
-    window.location.assign(ruta);
-  }
-  function paso(adelante: boolean) {
-    const candidatos = adelante ? ['siguiente-1', 'siguiente-2'] : ['anterior-2', 'editar'];
-    const encontrado = candidatos.map(id => obtener<HTMLButtonElement>(id)).find(b => !!b && visible(b) && !b.disabled);
-    if (encontrado) { encontrado.click(); informar(`Se solicitó ${adelante ? 'avanzar' : 'retroceder'} de paso.`); }
-    else informar('No hay un paso disponible para esa acción en esta pantalla.', true);
-  }
-  function procesar(transcripcion: string) {
-    const original = transcripcion.trim().replace(/[.!?]+$/, '');
-    const t = normalizar(original);
-    if (!t) { usarTeclado('No se detectó voz. Puedes volver a intentarlo o escribir.', true); return; }
-    if (modo?.value === 'dictado') {
-      if (editable(ultimoCampo)) escribir(ultimoCampo, original);
-      else usarTeclado('Primero selecciona un campo de texto editable. Las contraseñas no se dictan.', true);
-      return;
-    }
-    // Los campos llevan prioridad para que «actividad de mañana» sea texto, no un cambio de horario.
-    const campo = original.match(/^(?:seleccionar\s+)?(actividad|lugar|funciones|cupos)\s*(?::|es\s+)?\s*(.+)$/i);
-    if (campo && obtener(campo[1].toLowerCase())) {
-      if (campo[1].toLowerCase() === 'cupos') {
-        const cantidad = Number(campo[2].match(/\d+/)?.[0]);
-        if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 500) { informar('Indica una cantidad de cupos entre 1 y 500.', true); return; }
-        escribirTurno('cupos', String(cantidad));
-      } else escribirTurno(campo[1].toLowerCase() as CampoTurno, campo[2]);
-      return;
-    }
-    const rutas: [RegExp, string][] = [
-      [/^(?:abrir|ir a|mostrar|ver) (?:mi |la )?organizacion$|^(?:mi )?organizacion$|^(?:open|show|go to) (?:my )?organization$/, '/mi-organizacion'],
-       [/^(?:abrir|ir a|mostrar|ver) (?:el )?(?:personal|mis voluntarios)$|^personal$/, '/personal'],
-       [/^(?:open|show|go to) (?:staff|volunteers)$/, '/personal'],
-       [/^(?:abrir|ir a|mostrar|ver) (?:mis turnos|mi portal|portal de voluntario)$|^mis turnos$/, '/portal'],
-       [/^(?:abrir|ir a|mostrar|ver) (?:mi disponibilidad|disponibilidad)$/, '/mi-disponibilidad'],
-       [/^(?:abrir|ir a|mostrar|ver) (?:mis notificaciones|notificaciones)$/, '/mis-notificaciones'],
-       [/^(?:abrir|ir a|mostrar|ver) (?:mi perfil|perfil)$/, '/mi-perfil'],
-       [/^(?:open|show|go to) (?:my )?shifts$/, '/portal'],
-       [/^(?:open|show|go to) (?:my )?availability$/, '/mi-disponibilidad'],
-       [/^(?:open|show|go to) (?:my )?notifications$/, '/mis-notificaciones'],
-       [/^(?:open|show|go to) (?:my )?profile$/, '/mi-perfil'],
-      [/^(?:abrir|ir a|mostrar|ver) (?:el )?(?:panel principal|dashboard)$/, '/dashboard'],
-      [/^(?:abrir|ir a|mostrar|ver) (?:el )?calendario$/, '/calendario'],
-      [/^(?:abrir|ir a|mostrar|ver) (?:la pantalla de )?crear turno$|^crear turno$/, '/crear-turno'],
-      [/^(?:ir a|abrir|volver al) inicio$/, '/'],
-      [/^(?:abrir|ir a) (?:el )?(?:inicio de sesion|login)$/, '/login']
-    ];
-    const ruta = rutas.find(([patron]) => patron.test(t));
-    if (ruta) { navegar(ruta[1]); return; }
-    if (location.pathname === '/calendario') {
-      const accionCalendario: [RegExp, string][] = [
-        [/^(?:mes siguiente|siguiente mes|semana siguiente|siguiente semana)$/, 'siguiente'],
-        [/^(?:mes anterior|anterior mes|semana anterior|anterior semana)$/, 'anterior'],
-        [/^(?:ir a hoy|mostrar hoy|hoy)$/, 'hoy']
-      ];
-      const accion = accionCalendario.find(([patron]) => patron.test(t));
-      if (accion) {
-        obtener<HTMLButtonElement>(accion[1])?.click();
-        informar(`Calendario: ${t}.`); confirmar(); return;
-      }
-    }
-    if (/^(?:cambiar tema|modo oscuro|modo claro)$/.test(t)) {
-      const oscuro = document.documentElement.classList.contains('dark');
-      if (t === 'cambiar tema' || (t === 'modo oscuro' && !oscuro) || (t === 'modo claro' && oscuro)) {
-        const botonTema = obtener<HTMLButtonElement>('cambiar-tema');
-        if (botonTema) { botonTema.click(); informar('Tema actualizado.'); confirmar(); }
-        else informar('El control del tema no está disponible en esta pantalla.', true);
-      } else informar('Ese tema ya está activado.');
-      return;
-    }
-    if (/^(?:siguiente(?: paso)?|avanzar)$/.test(t)) { paso(true); return; }
-    if (/^(?:anterior(?: paso)?|retroceder|editar datos)$/.test(t)) { paso(false); return; }
-    if (/^(?:ayuda|mostrar ayuda|ver comandos)$/.test(t)) { if (ayuda) ayuda.open = true; informar('Abrí los ejemplos de comandos.'); return; }
-    if (/^(?:guardar|publicar|eliminar|borrar|cerrar sesion)(?:\b|$)/.test(t)) { informar('Por seguridad, confirma esta acción con los controles de la pantalla.', true); return; }
-    const fecha = t.match(/^fecha\s+(.+)$/);
-    if (fecha && obtener('fecha')) {
-      const valor = fechaInterpretada(fecha[1]);
-      if (valor) escribirTurno('fecha', valor); else informar('Fecha no entendida. Prueba «fecha 20 de noviembre de 2026».', true);
-      return;
-    }
-    if (/^(?:seleccionar\s+)?manana$/.test(t)) { seleccionarFranja('manana', 'voz'); return; }
-    if (/^(?:seleccionar\s+)?tarde$/.test(t)) { seleccionarFranja('tarde', 'voz'); return; }
-    const soloFin = t.match(/^(?:fin|termina(?: a las)?|hora de fin)\s+(.+)$/);
-    if (soloFin && obtener('fin')) {
-      const m = horaNumero(soloFin[1]);
-      if (m === null) { informar('No entendí la hora de fin.', true); return; }
-      const inicial = obtener<HTMLInputElement>('inicio')?.value;
-      if (inicial && m <= Number(inicial.slice(0,2))*60 + Number(inicial.slice(3,5))) { informar('La hora de fin debe ser posterior al inicio.', true); return; }
-      escribirTurno('fin', hhmm(m)); return;
-    }
-    const horario = t.match(/^(?:hora(?:\s+de\s+inicio)?|inicio|desde)\s+(.+)$/);
-    if (horario && obtener('inicio')) {
-      const trozos = horario[1].split(/\s+(?:termina|hasta|a las|finaliza)\s+/);
-      const desde = horaNumero(trozos[0]);
-      if (desde === null) { informar('No entendí la hora de inicio.', true); return; }
-      const hasta = trozos[1] ? horaNumero(trozos[1]) : finPorDefecto(desde);
-      if (hasta === null || hasta <= desde) { informar('La hora de fin debe ser posterior al inicio.', true); return; }
-      horarioSeleccionado({ inicio: hhmm(desde), fin: hhmm(hasta), origen: 'voz', momento: Date.now() });
-      return;
-    }
-    usarTeclado(`No entendí «${original}». Prueba «abrir calendario», «actividad ...», «hora 8 termina 10» o selecciona un campo para dictar.`, true);
-  }
-  function iniciar() {
-    abrirPanel();
-    prepararAudio();
-    if (!Constructor) { usarTeclado('Tu navegador no admite reconocimiento de voz. Puedes seguir con el teclado.', true); return; }
-    if (escuchando) { detener(); informar('Escucha detenida.'); return; }
-    cancelado = false;
-    try {
-      const instancia = new Constructor();
-      reconocimiento = instancia;
-      const idiomaVoz = localStorage.getItem('volunturno-idioma');
-      instancia.lang = idiomaVoz === 'en' ? 'en-US' : 'es-PE'; // Quechua: reconocimiento según soporte del navegador
-      instancia.continuous = false;
-      instancia.interimResults = false;
-      instancia.onstart = () => { if (cancelado) return; escuchando = true; flotante?.classList.add('vg-escuchando'); informar('Escuchando… Di una instrucción o una frase.'); };
-      instancia.onresult = e => { if (!cancelado) procesar(e.results[0]?.[0]?.transcript || ''); };
-      instancia.onerror = e => {
-        if (cancelado) return;
-        const explicacion = e.error === 'no-speech' ? 'No se detectó voz.' : `El micrófono no pudo reconocer tu orden (${e.error}).`;
-        informar(`${explicacion} Vuelve a intentarlo o usa el teclado; tus datos se conservaron.`, true);
-      };
-      instancia.onend = () => { escuchando = false; flotante?.classList.remove('vg-escuchando'); if (hablar) hablar.disabled = !Constructor; };
-      instancia.start();
-      if (hablar) hablar.disabled = true;
-    } catch {
-      escuchando = false; flotante?.classList.remove('vg-escuchando');
-      if (hablar) hablar.disabled = !Constructor;
-      usarTeclado('No se pudo iniciar el micrófono. Continúa con el teclado.', true);
-    }
-  }
-  flotante?.addEventListener('click', () => {
-    if (escuchando) { detener(); informar('Micrófono detenido.'); }
-    else iniciar();
-  });
-  hablar?.addEventListener('click', iniciar);
-  cerrar?.addEventListener('click', () => cerrarPanel(true));
-  teclado?.addEventListener('click', () => { cerrarPanel(); usarTeclado('Modo teclado activado. No se borró ningún dato.'); });
-  obtener<HTMLButtonElement>('vg-simular')?.addEventListener('click', () => { detener(); informar('Fallo simulado del micrófono. Sigue escribiendo; todos los datos se conservaron.', true); });
-  obtener<HTMLButtonElement>('vg-manana')?.addEventListener('click', () => seleccionarFranja('manana', 'clic'));
-  obtener<HTMLButtonElement>('vg-tarde')?.addEventListener('click', () => seleccionarFranja('tarde', 'clic'));
-  obtener<HTMLButtonElement>('vg-conservar')?.addEventListener('click', () => { horarioPendiente = null; dialogo?.close(); informar('Se conservó el horario anterior.'); confirmar(); });
-  obtener<HTMLButtonElement>('vg-aplicar')?.addEventListener('click', () => { const pendiente = horarioPendiente; horarioPendiente = null; dialogo?.close(); if (pendiente) aplicarHorario(pendiente); });
-  dialogo?.addEventListener('cancel', () => { horarioPendiente = null; informar('Se conservó el horario anterior.'); });
-  document.addEventListener('keydown', (evento) => { if (evento.key === 'Escape' && panel && !panel.hidden && !dialogo?.open) { cerrarPanel(true); evento.preventDefault(); } });
-  document.addEventListener('pointerdown', (evento) => {
-    if (panel && !panel.hidden && widget && evento.target instanceof Node && !widget.contains(evento.target) && !dialogo?.open) cerrarPanel();
-  });
-  // No acceder al micrófono durante la carga de página. No escuchar en segundo plano.
+import {confirmarDialogo,dialogoActivo} from '../utils/dialogos';
+import {idiomaActual,traducir as t,marcarTexto,aplicarTraducciones} from '../utils/i18n';
+import {notificar,retroalimentar} from '../utils/feedback.mjs';
+import {preferencia,establecerPreferencia,vozLocal,hablarRespuesta,detenerRespuesta} from '../utils/multimodal.mjs';
+import {camposTurno,rolValido,permitidas,rutaAccion,validarPropuesta,propuesta,comandoLocal,entradaPrivada,leerTransferencia,normalizar,comandoRapido,claveFalloIA} from '../utils/voz-ia.mjs';
+type Reconocimiento={lang:string;continuous:boolean;interimResults:boolean;start():void;abort():void;onstart:(()=>void)|null;onend:(()=>void)|null;onerror:((e:{error:string})=>void)|null;onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null};
+type Campo=HTMLInputElement|HTMLTextAreaElement;
+const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const widget=$('vg-widget'),panel=$('vg-panel'),flotante=$<HTMLButtonElement>('vg-flotante'),hablar=$<HTMLButtonElement>('vg-hablar'),enviar=$<HTMLButtonElement>('vg-enviar'),modo=$<HTMLSelectElement>('vg-modo'),texto=$<HTMLTextAreaElement>('vg-texto');
+const w=window as Window&{SpeechRecognition?:new()=>Reconocimiento;webkitSpeechRecognition?:new()=>Reconocimiento};
+const Constructor=w.SpeechRecognition||w.webkitSpeechRecognition;
+const base='http://localhost:3006';const ruta=location.pathname.replace(/\/$/,'')||'/';
+const llave='vt-ia-turno-pendiente';let rol:string|null=null,uid='',ultimo:Campo|null=null,rec:Reconocimiento|null=null,ocupado=false,control:AbortController|null=null,generacion=0;
+const camposLabel:Record<string,string>={actividad:'shift.activity',lugar:'shift.place',fecha:'calendar.date',inicio:'shift.startRequired',fin:'shift.endRequired',cupos:'shift.slots',funciones:'shift.functions'};
+const hablables=new Set(['voice.applied','voice.unknown','voice.unavailable','voice.cancelled','voice.changed','voice.invalidForm','voice.already','voice.requested','voice.manualLogout','voice.empty','voice.selectField','voice.private','voice.quota','voice.failed','voice.session','voice.dictated','voice.timeout','voice.overloaded','voice.busyService']);
+function vozEstado(){const activo=preferencia('voz');$('vg-voz-respuesta').setAttribute('aria-checked',String(activo));marcarTexto($('vg-voz-info'),vozLocal(idiomaActual())?'sensory.voiceAvailable':'sensory.voiceUnavailable');}
+function decir(clave:string){if(!rec&&!document.hidden)hablarRespuesta(t(clave),idiomaActual());}
+function informar(clave:string,fallo=false,datos:Record<string,string|number>={},leer=true){marcarTexto($('vg-estado'),clave,datos);$('vg-error').hidden=!fallo;if(fallo){marcarTexto($('vg-error'),clave,datos);retroalimentar('error');}if(leer&&hablables.has(clave))decir(clave);}
+function visible(n:HTMLElement|null):n is HTMLElement{return !!n&&n.isConnected&&!n.closest('[hidden],[inert]')&&n.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden';}
+function editable(n:Element|null):n is Campo{return (n instanceof HTMLInputElement||n instanceof HTMLTextAreaElement)&&visible(n)&&!n.disabled&&!n.readOnly&&!n.closest('[aria-busy=true]')&&!/password|clave|token|secret|jwt|contrase|credencial/i.test(`${n.id} ${n.name} ${n.autocomplete}`)&&(!(n instanceof HTMLInputElement)||['text','search','tel','number','email','url'].includes(n.type));}
+function controles(){$('vg-cancelar-interpretacion').hidden=!ocupado;hablar.disabled=ocupado||!Constructor;enviar.disabled=ocupado||!!rec;modo.disabled=ocupado||!!rec;texto.disabled=ocupado||!!rec;($('vg-voz-respuesta') as HTMLButtonElement).disabled=!!rec;panel.setAttribute('aria-busy',String(ocupado));$('vg-privacidad').hidden=modo.value!=='ia';marcarTexto($('vg-hablar-label'),rec?'voice.stop':'voice.listen');flotante.dataset.listening=String(!!rec);if(!Constructor&&!ocupado)hablar.title=t('voice.unsupported');}
+function detener(){const r=rec;rec=null;if(r)try{r.abort();}catch{}controles();}
+function cancelar(){detenerRespuesta();generacion++;control?.abort();control=null;detener();ocupado=false;controles();}
+function medir(origen:'local'|'gemini',inicio:number){const n=$('vg-medicion');marcarTexto(n,origen==='local'?'voice.timingLocal':'voice.timingGemini',{segundos:((performance.now()-inicio)/1000).toFixed(2)});n.hidden=false;}
+function abrir(){panel.hidden=false;flotante.setAttribute('aria-expanded','true');controles();vozEstado();}
+function cerrar(foco=false){cancelar();panel.hidden=true;flotante.setAttribute('aria-expanded','false');if(foco)flotante.focus();}
+function ejemplos(){const lista=$('vg-ejemplos');lista.replaceChildren();for(const a of permitidas(rol).filter(a=>a!=='desconocida')){const li=document.createElement('li');marcarTexto(li,'voice.actions.'+a);lista.append(li);}}
+async function sesion(signal?:AbortSignal){const r=await fetch(base+'/api/auth/me',{credentials:'include',cache:'no-store',signal:signal||AbortSignal.timeout(8000)});if(!r.ok)throw new Error('voice.session');const u=(await r.json()).usuario;const actual=rolValido(u?.rol);if(!actual||u.requiereCambio||Number(u.requiere_cambio_password)!==0||!Number.isSafeInteger(Number(u.id_usuario)))throw new Error('voice.session');return {rol:actual,uid:String(u.id_usuario)};}
+function paginaRol(r:string){return r==='admin'?ruta==='/admin':r==='coordinador'?['/dashboard','/calendario','/crear-turno','/personal','/asignar-personal','/asignacion-registrada','/reemplazos','/equipos','/asistencia','/organizacion'].includes(ruta):['/portal','/mi-disponibilidad','/mi-organizacion','/mis-notificaciones','/mi-perfil','/detalle-mi-turno'].includes(ruta);}
+function formDisponible(){const f=$<HTMLFormElement>('form-turno');return ruta==='/crear-turno'&&visible(f)&&f.getAttribute('aria-busy')!=='true'&&!$<HTMLButtonElement>('cancelar-creacion')?.disabled;}
+function nodosTurno(){return camposTurno.map(k=>[k,$<Campo>(k)] as const);}
+function aplicarTurno(p:Record<string,any>,soloVacio=false){if(!formDisponible())return false;const pares=nodosTurno();if(pares.some(([k,n])=>!n||n.disabled||n.readOnly||(soloVacio&&n.value)))return false;const anterior=Object.fromEntries(pares.map(([k,n])=>[k,n.value]));const futuro={...anterior,...Object.fromEntries(pares.filter(([k])=>p[k]!==null).map(([k])=>[k,String(p[k])]))};const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if((futuro.fecha&&futuro.fecha<hoy)||(futuro.inicio&&futuro.fin&&futuro.fin<=futuro.inicio))return false;for(const [k,n] of pares){n.value=futuro[k];if(n.value!==futuro[k]){for(const [key,c] of pares)c.value=anterior[key];return false;}}for(const [,n] of pares)n.dispatchEvent(new Event('input',{bubbles:true}));if(!$('paso-3')?.hidden)clic(['editar']);else if(!$('paso-2')?.hidden)clic(['anterior-2']);return true;}
+function mostrarAplicado(){abrir();informar('voice.applied');notificar('informacion',t('voice.applied'),t('voice.title'));}
+function clic(ids:string[],permitirOculto=false){for(const id of ids){const n=$<HTMLButtonElement>(id);if(n&&!n.disabled&&n.getAttribute('aria-disabled')!=='true'&&!n.closest('[inert]')&&(visible(n)||permitirOculto)){n.click();return true;}}return false;}
+async function ejecutar(p:Record<string,any>,g:number){if(g!==generacion||dialogoActivo()||!rol||!permitidas(rol).includes(p.accion))return;const a=p.accion;const etiqueta=t('voice.actions.'+a);if(a==='desconocida'){informar('voice.unknown',true);return;}
+ const detalles=camposTurno.filter(k=>p[k]!==null).map(k=>`${t(camposLabel[k])}: ${p[k]}`);const destino=rutaAccion(rol,a);const f=$<HTMLFormElement>('form-turno');const previa=f?nodosTurno().map(([,n])=>n?.value):null;
+ const cambiaPagina=!!destino&&!destino.startsWith(ruta+'#')&&destino!==ruta;
+ if(cambiaPagina&&f&&(f.getAttribute('aria-busy')==='true'||(!f.hidden&&$<HTMLButtonElement>('cancelar-creacion')?.disabled))) {informar('voice.unavailable',true);return;}
+ const pierde=cambiaPagina&&previa?.some(Boolean)&&!f?.hidden;
+ informar('sensory.reviewReady',false,{},false);
+ const revision=confirmarDialogo(t(pierde?'dialogos.leaveQuestion':'voice.review'),{titulo:etiqueta,detalles,aceptar:t('dialogos.accept'),cancelar:t('dialogos.cancel')});
+ if(dialogoActivo()&&!rec)hablarRespuesta(`${etiqueta}. ${t(pierde?'dialogos.leaveQuestion':'voice.review')}`,idiomaActual());
+ const aprobado=await revision;detenerRespuesta();
+ if(!aprobado){informar('voice.cancelled');return;}
+ if(g!==generacion||dialogoActivo()||!rol||!permitidas(rol).includes(a))return;
+ if(previa&&nodosTurno().some(([,n],i)=>n?.value!==previa[i])){informar('voice.changed',true);return;}
+ if(a==='crear_turno'&&detalles.length){if(ruta==='/crear-turno'){if(!aplicarTurno(p)){informar('voice.invalidForm',true);return;}mostrarAplicado();return;}try{sessionStorage.setItem(llave,JSON.stringify({uid,expira:Date.now()+120000,propuesta:p}));}catch{informar('voice.unavailable',true);return;}location.assign('/crear-turno');return;}
+ if(destino){if(destino===ruta){informar('voice.already');return;}if(destino.startsWith(ruta+'#')){const n=$(destino.split('#')[1]);if(visible(n)){n.scrollIntoView({block:'start'});informar('voice.requested');}else informar('voice.unavailable',true);return;}location.assign(destino);return;}
+ if(a==='ayuda'){($('vg-ayuda') as HTMLDetailsElement).open=true;informar('voice.requested');return;}
+ if(a==='cambiar_tema'){if(clic(['cambiar-tema'],true))informar('voice.requested');else informar('voice.unavailable',true);return;}
+ if(a==='cerrar_sesion'){// No descartar borradores o credenciales sin revisión manual.
+ if((f&&!f.hidden&&previa?.some(Boolean))||visible($('credencial-temporal'))||visible($('credencial-generada'))){informar('voice.manualLogout',true);return;}const b=rol==='admin'?['cerrar']:rol==='coordinador'?['cerrar-sesion','cerrar-sesion-movil']:[];if(rol==='voluntario'){const v=[...document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]')].find(n=>visible(n)&&!n.disabled);if(v){v.click();return;}}else if(clic(b))return;informar('voice.unavailable',true);return;}
+ const acciones:Record<string,{pagina:string,ids:string[]}>={actualizar_admin:{pagina:'/admin',ids:['admin-refresh']},semana_siguiente:{pagina:'/calendario',ids:['siguiente']},semana_anterior:{pagina:'/calendario',ids:['anterior']},calendario_hoy:{pagina:'/calendario',ids:['hoy']},siguiente_paso:{pagina:'/crear-turno',ids:['siguiente-1','siguiente-2']},anterior_paso:{pagina:'/crear-turno',ids:['anterior-2','editar']},publicar_turno:{pagina:'/crear-turno',ids:['publicar']},guardar_borrador:{pagina:'/crear-turno',ids:['borrador']},confirmar_participacion:{pagina:'/detalle-mi-turno',ids:['detalle-confirmar']},rechazar_participacion:{pagina:'/detalle-mi-turno',ids:['detalle-rechazar']}};
+ const x=acciones[a];if(x&&ruta===x.pagina&&clic(x.ids))informar('voice.requested');else informar('voice.unavailable',true);}
+async function procesar(){if(ocupado||rec||dialogoActivo()||!rol)return;detenerRespuesta();const entrada=texto.value.trim();if(!entrada||entrada.length>600){informar('voice.empty',true);return;}const g=++generacion;const inicio=performance.now();$('vg-medicion').hidden=true;ocupado=true;controles();informar('voice.checking',false,{},false);const solicitud=new AbortController();control=solicitud;const timeout=window.setTimeout(()=>solicitud.abort(),28000);try{const s=await sesion(control.signal);if(g!==generacion)return;if(s.rol!==rol||s.uid!==uid){informar('voice.session',true);return;}
+ if(modo.value==='dictado'){if(!editable(ultimo)){informar('voice.selectField',true);return;}const campo=ultimo,antes=campo.value;clearTimeout(timeout);if(!await confirmarDialogo(t('voice.review'),{titulo:t('voice.dictation'),detalles:[entrada]}))return;if(g!==generacion||!editable(campo)||campo.value!==antes)return;const valor=entrada.slice(0,campo.maxLength>0?campo.maxLength:600);campo.value=valor;campo.dispatchEvent(new Event('input',{bubbles:true}));campo.dispatchEvent(new Event('change',{bubbles:true}));informar('voice.dictated');return;}
+ let p:any;let origen:'local'|'gemini'='local';if(modo.value==='comandos'){p=comandoLocal(entrada,rol);if(!p&&rol==='coordinador'&&ruta==='/crear-turno'){const m=entrada.match(/^(actividad|lugar|funciones|cupos|fecha|inicio|fin)\s+(.+)$/i);if(m){const k=normalizar(m[1]);p=propuesta('crear_turno',{[k]:k==='cupos'?Number(m[2]):m[2].trim()});}else if(['manana','tarde'].includes(normalizar(entrada)))p=propuesta('crear_turno',normalizar(entrada)==='manana'?{inicio:'08:00',fin:'13:00'}:{inicio:'14:00',fin:'18:00'});else {const h=normalizar(entrada).match(/^hora\s+(\d{1,2})(?::(\d{2}))?\s+(?:termina|hasta)\s+(\d{1,2})(?::(\d{2}))?$/);if(h)p=propuesta('crear_turno',{inicio:h[1].padStart(2,'0')+':'+(h[2]||'00'),fin:h[3].padStart(2,'0')+':'+(h[4]||'00')});}}}
+ else {if(entradaPrivada(entrada)){informar('voice.private',true);return;}p=comandoRapido(entrada,rol);if(!p){origen='gemini';informar('voice.thinking');const r=await fetch(base+'/api/ia/interpretar',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({instruccion:entrada,idioma:idiomaActual()}),signal:control.signal});const d=await r.json().catch(()=>null);if(g!==generacion)return;if(!r.ok||d?.estado!=='ok'){informar(claveFalloIA(r.status,d?.codigo),true);return;}p=d.interpretacion;}}
+ clearTimeout(timeout);if(g!==generacion)return;const validada=validarPropuesta(p,rol);if(!validada){informar('voice.unknown',true);return;}medir(origen,inicio);await ejecutar(validada,g);
+ }catch(e){if(g===generacion)informar(solicitud.signal.aborted?'voice.timeout':e instanceof Error&&e.message==='voice.session'?'voice.session':'voice.failed',true);}finally{clearTimeout(timeout);if(g===generacion){control=null;ocupado=false;controles();}}}
+function iniciar(){if(ocupado||dialogoActivo())return;detenerRespuesta();if(rec){detener();informar('voice.stopped');return;}if(!Constructor){informar('voice.unsupported',true);texto.focus();return;}if(idiomaActual()==='qu'){informar('voice.quechuaMic',true);return;}const r=new Constructor();rec=r;r.lang=idiomaActual()==='en'?'en-US':'es-PE';r.continuous=false;r.interimResults=false;r.onstart=()=>{if(rec===r)informar('voice.listening');};r.onresult=e=>{if(rec!==r)return;const reconocido=e.results[0]?.[0]?.transcript?.trim();if(reconocido){texto.value=reconocido.slice(0,600);$('vg-medicion').hidden=true;informar('voice.transcribed');}else informar('voice.micError',true);};r.onerror=e=>{if(rec!==r)return;const claves:Record<string,string>={'not-allowed':'sensory.micPermission','service-not-allowed':'sensory.micPermission','audio-capture':'sensory.micDevice','network':'sensory.micNetwork','no-speech':'sensory.micSilence','language-not-supported':'voice.unsupported'};if(e.error==='aborted'){detener();informar('voice.stopped');return;}informar(claves[e.error]||'voice.micError',true);};r.onend=()=>{if(rec===r){rec=null;controles();}};try{r.start();controles();}catch{rec=null;controles();informar('voice.micError',true);}}
+flotante.addEventListener('click',()=>panel.hidden?abrir():cerrar(true));$('vg-cerrar').addEventListener('click',()=>cerrar(true));hablar.addEventListener('click',iniciar);enviar.addEventListener('click',()=>void procesar());$('vg-cancelar-interpretacion').addEventListener('click',()=>{if(!ocupado||dialogoActivo())return;cancelar();$('vg-medicion').hidden=true;informar('voice.cancelled');texto.focus();});$('vg-teclado').addEventListener('click',()=>{detener();texto.focus();});modo.addEventListener('change',()=>{$('vg-medicion').hidden=true;controles();informar('voice.ready');});texto.addEventListener('input',()=>{$('vg-medicion').hidden=true;});document.addEventListener('focusin',e=>{if(editable(e.target as Element)&&!widget.contains(e.target as Node))ultimo=e.target as Campo;});document.addEventListener('volunturno:dialogo-abierto',()=>{detener();detenerRespuesta();});document.addEventListener('volunturno:idioma',()=>{detener();ejemplos();controles();vozEstado();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!dialogoActivo()&&!e.defaultPrevented){cerrar(true);e.preventDefault();}});window.addEventListener('pagehide',cancelar);
+$('vg-voz-respuesta').addEventListener('click',()=>{const activo=!preferencia('voz');establecerPreferencia('voz',activo);if(activo&&!rec)decir('sensory.speechEnabled');});
+$('vg-detener-voz').addEventListener('click',detenerRespuesta);
+document.addEventListener('volunturno:voz-cambiado',vozEstado);window.speechSynthesis?.addEventListener('voiceschanged',vozEstado);
+// Solo mostrar el asistente en vistas privadas de un rol autenticado.
+void (async()=>{if(!['admin','coordinador','voluntario'].some(paginaRol))return;try{const s=await sesion();if(!paginaRol(s.rol))return;rol=s.rol;uid=s.uid;widget.hidden=false;ejemplos();aplicarTraducciones();controles();if(ruta==='/crear-turno'){let raw:string|null=null;try{raw=sessionStorage.getItem(llave);sessionStorage.removeItem(llave);}catch{}if(!raw)return;const p=leerTransferencia(raw,uid);if(!p)return;const hasta=Date.now()+15000;while(!formDisponible()&&Date.now()<hasta)await new Promise(r=>setTimeout(r,100));if(formDisponible()&&aplicarTurno(p,true))mostrarAplicado();else{abrir();informar('voice.invalidForm',true);}}}catch{/* No hay sesión válida o el backend no responde. No habilitar comandos. */}})();
 </script>

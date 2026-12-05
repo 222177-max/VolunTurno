@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MarcoAcceso from '../components/MarcoAcceso.astro';
+---
+<Layout title="Registro de voluntarios · VolunTurno">
+  <MarcoAcceso>
+      <section class="vt-ui-card registro-card" aria-labelledby="registro-title">
+        
+        <h1 id="registro-title" data-i18n="register.title">Crea tu cuenta de voluntario</h1>
+        <p class="registro-muted" data-i18n="register.intro">Primero verifica tu correo. Después elegirás tu nombre y contraseña.</p>
+        <form id="registro-form" novalidate method="post" action="/registro">
+          <fieldset id="registro-fields" disabled>
+            <label for="correo" data-i18n="publicLogin.email">Correo electrónico</label>
+            <input id="correo" name="correo" class="vt-ui-input" type="email" required maxlength="150" autocomplete="email" aria-describedby="registro-msg" placeholder="correo@ejemplo.com" />
+            <button id="registro-submit" type="submit" class="vt-ui-button vt-ui-button--primary" data-i18n="register.send">Solicitar enlace de activación</button>
+          </fieldset>
+        </form>
+        <p id="registro-msg" role="status" aria-live="polite" class="vt-ui-alert" hidden></p>
+        <a class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="register.haveAccount">Ya tengo una cuenta</a>
+        <a class="registro-back" href="/" data-i18n="publicLogin.back">Volver al inicio</a>
+      </section>
+  </MarcoAcceso>
+</Layout>
+<script>
+  import { marcarTexto, traducir } from '../utils/i18n';
+  import { retroalimentar } from '../utils/feedback.mjs';
+  import { enviarRegistro, correoValido } from '../utils/registro.mjs';
+  const form=document.querySelector<HTMLFormElement>('#registro-form')!,fields=document.querySelector<HTMLFieldSetElement>('#registro-fields')!,correo=document.querySelector<HTMLInputElement>('#correo')!,msg=document.getElementById('registro-msg')!,submit=document.getElementById('registro-submit')!;
+  function mensaje(clave:string,error=true){msg.className='vt-ui-alert '+(error?'vt-ui-alert--error':'vt-ui-alert--success');marcarTexto(msg,clave);msg.hidden=false;retroalimentar(error?'error':'exito');}
+  correo.addEventListener('input',()=>{correo.removeAttribute('aria-invalid');msg.hidden=true;});
+  form.addEventListener('submit',async e=>{e.preventDefault();if(fields.disabled)return;if(!correoValido(correo.value)){correo.setAttribute('aria-invalid','true');mensaje('register.invalidEmail');correo.focus();return;}
+    const valor=correo.value.trim();fields.disabled=true;form.setAttribute('aria-busy','true');marcarTexto(submit,'register.sending');msg.hidden=true;
+    try{const r=await enviarRegistro('registro',{correo:valor});mensaje(r.clave,!r.ok);if(r.ok)correo.value='';}
+    finally{fields.disabled=false;form.setAttribute('aria-busy','false');marcarTexto(submit,'register.send');}
+  });
+  function titulo(){document.title=traducir('register.title')+' · VolunTurno';}titulo();document.addEventListener('volunturno:idioma',titulo);fields.disabled=false;
+</script>

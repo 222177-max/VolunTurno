@@ -1,0 +1,34 @@
+---
+import PreferenciasUsuario from './PreferenciasUsuario.astro';
+interface Props { portada?: boolean }
+const { portada = false } = Astro.props;
+---
+<header class:list={["public-header", {"public-header--portada": portada}]}>
+  <div class="public-header-inner">
+    <a class="public-brand" href="/" data-i18n-aria-label="publicSite.home" aria-label="Inicio de VolunTurno"><img src="/img/volunturno-logo.png" alt="VolunTurno" width="132" height="74" class="brand-logo"/></a>
+    <nav class="public-nav" aria-label="Navegación principal" data-i18n-aria-label="publicSite.nav">
+      {portada && <><a href="#eventos" data-i18n="catalogo.nav">Eventos</a><a href="#organizaciones-publicas" data-i18n="publicV4.orgs">Organizaciones</a></>}
+    </nav>
+    <div class="public-actions">
+      {portada && <><a class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="publicSite.login">Iniciar sesión</a><a class="vt-ui-button vt-ui-button--primary" href="/registro" data-i18n="publicV4.create">Crear cuenta</a></>}
+      <PreferenciasUsuario publico={true}/>
+    </div>
+  </div>
+</header>
+<style>
+.public-header{border-bottom:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);position:relative;z-index:30}
+.public-header-inner{max-width:76rem;margin:auto;padding:.45rem clamp(1rem,3vw,2rem);display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.public-brand{display:inline-flex;align-items:center;gap:.65rem;font-size:1.1rem;font-weight:750;letter-spacing:-.035em;text-decoration:none;color:inherit}
+.brand-icon{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.65rem;color:var(--vt-primary-foreground);background:var(--vt-primary)}
+.public-nav{display:flex;align-items:center;justify-content:center;gap:1.5rem;flex:1;font-size:.875rem;color:var(--vt-muted-foreground)}
+.public-nav a{text-decoration:none;color:inherit;min-height:44px;display:flex;align-items:center}
+.public-nav a:hover{text-decoration:underline;color:var(--vt-foreground)}
+.public-actions{display:flex;align-items:center;gap:.65rem;margin-left:auto;min-width:0}
+.public-actions :global(#preferencias-abrir){background:var(--vt-primary);color:var(--vt-primary-foreground);height:44px;width:44px;flex-shrink:0}
+.public-actions :global(#preferencias-panel){max-height:calc(100dvh - 7rem);box-sizing:border-box}
+@media(max-width:650px){.public-header-inner{gap:.5rem}.public-nav{order:3;flex-basis:100%;justify-content:flex-start;gap:1rem}.public-nav:empty{display:none}.public-actions{margin-left:auto}.public-actions :global(.vt-ui-button){padding:.5rem .75rem}}
+.public-header--portada .public-header-inner{padding-block:.55rem}.public-header--portada .brand-logo{width:106px}.public-header--portada .public-nav{flex-wrap:wrap;gap:.5rem 1.2rem}
+.brand-logo{width:96px;height:auto;display:block;background:#fff;border-radius:.4rem}
+
+@media(max-width:450px){.public-header--portada .brand-logo{width:76px}.public-actions{gap:.35rem}.public-actions :global(.vt-ui-button){font-size:.76rem;padding:.4rem .55rem;min-height:44px}.public-actions :global(#preferencias-abrir){width:40px;height:44px}.public-header-inner{padding-inline:.75rem}.public-nav{font-size:.8rem}}
+</style>

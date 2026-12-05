@@ -1,0 +1,268 @@
+
+/* ==========================================
+   VOLUNTURNO — SISTEMA DE DISEÑO GLOBAL
+   Referencia visual: Shadcn Design
+   ========================================== */
+
+/* 1. Variables del tema claro */
+
+:root {
+  --vt-background: #f8fafc;
+  --vt-foreground: #0f172a;
+
+  --vt-card: #ffffff;
+  --vt-card-foreground: #0f172a;
+
+  --vt-primary: #047857;
+  --vt-primary-hover: #065f46;
+  --vt-primary-foreground: #ffffff;
+
+  --vt-secondary: #ecfdf5;
+  --vt-secondary-foreground: #064e3b;
+
+  --vt-muted: #f1f5f9;
+  --vt-muted-foreground: #475569;
+
+  --vt-border: #e2e8f0;
+  --vt-input: #94a3b8;
+  --vt-ring: #047857;
+
+  --vt-success: #15803d;
+  --vt-success-bg: #dcfce7;
+
+  --vt-error: #b91c1c;
+  --vt-error-bg: #fee2e2;
+
+  --vt-warning: #92400e;
+  --vt-warning-bg: #fef3c7;
+
+  --vt-info: #1d4ed8;
+  --vt-info-bg: #dbeafe;
+
+  --vt-radius-sm: 6px;
+  --vt-radius-md: 8px;
+  --vt-radius-lg: 12px;
+
+  --vt-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.08);
+  --vt-transition: 160ms ease;
+}
+
+/* 2. Variables del tema oscuro */
+
+html.dark {
+  --vt-background: #09090b;
+  --vt-foreground: #fafafa;
+
+  --vt-card: #18181b;
+  --vt-card-foreground: #fafafa;
+
+  --vt-primary: #34d399;
+  --vt-primary-hover: #6ee7b7;
+  --vt-primary-foreground: #052e24;
+
+  --vt-secondary: #064e3b;
+  --vt-secondary-foreground: #d1fae5;
+
+  --vt-muted: #27272a;
+  --vt-muted-foreground: #a1a1aa;
+
+  --vt-border: #3f3f46;
+  --vt-input: #71717a;
+  --vt-ring: #34d399;
+
+  --vt-success: #86efac;
+  --vt-success-bg: #14532d;
+
+  --vt-error: #fca5a5;
+  --vt-error-bg: #450a0a;
+
+  --vt-warning: #fde68a;
+  --vt-warning-bg: #451a03;
+
+  --vt-info: #93c5fd;
+  --vt-info-bg: #172554;
+
+  --vt-shadow-sm: none;
+}
+
+/* 3. Alto contraste */
+
+html.vt-alto-contraste:not(.dark) {
+  --vt-background: #ffffff;
+  --vt-foreground: #000000;
+  --vt-card: #ffffff;
+  --vt-card-foreground: #000000;
+  --vt-muted: #f1f5f9;
+  --vt-muted-foreground: #000000;
+  --vt-border: #000000;
+  --vt-input: #000000;
+  --vt-ring: #000000;
+}
+
+html.dark.vt-alto-contraste {
+  --vt-background: #000000;
+  --vt-foreground: #ffffff;
+  --vt-card: #000000;
+  --vt-card-foreground: #ffffff;
+  --vt-muted: #171717;
+  --vt-muted-foreground: #ffffff;
+  --vt-border: #ffffff;
+  --vt-input: #ffffff;
+  --vt-ring: #ffff00;
+}
+
+/* 4. Tarjetas reutilizables */
+
+.vt-ui-card {
+  background: var(--vt-card);
+  color: var(--vt-card-foreground);
+  border: 1px solid var(--vt-border);
+  border-radius: var(--vt-radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--vt-shadow-sm);
+}
+
+/* 5. Botones reutilizables */
+
+.vt-ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--vt-radius-md);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--vt-transition),
+    box-shadow var(--vt-transition);
+}
+
+.vt-ui-button--primary {
+  background: var(--vt-primary);
+  color: var(--vt-primary-foreground);
+}
+
+.vt-ui-button--primary:hover {
+  background: var(--vt-primary-hover);
+}
+
+.vt-ui-button--outline {
+  background: var(--vt-card);
+  color: var(--vt-card-foreground);
+  border-color: var(--vt-input);
+}
+
+.vt-ui-button--outline:hover {
+  background: var(--vt-muted);
+}
+
+.vt-ui-button--danger {
+  background: var(--vt-error-bg);
+  color: var(--vt-error);
+  border-color: currentColor;
+}
+
+.vt-ui-button:disabled,
+.vt-ui-button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 6. Campos de formularios */
+
+.vt-ui-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  background: var(--vt-card);
+  color: var(--vt-card-foreground);
+  border: 1px solid var(--vt-input);
+  border-radius: var(--vt-radius-md);
+  font: inherit;
+}
+
+.vt-ui-input::placeholder {
+  color: var(--vt-muted-foreground);
+}
+
+.vt-ui-input[aria-invalid="true"] {
+  border-color: var(--vt-error);
+  box-shadow: 0 0 0 1px var(--vt-error);
+}
+
+.vt-ui-field-error {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--vt-error);
+}
+
+/* 7. Mensajes semánticos */
+
+.vt-ui-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: var(--vt-radius-lg);
+}
+
+.vt-ui-alert--success {
+  background: var(--vt-success-bg);
+  color: var(--vt-success);
+}
+
+.vt-ui-alert--error {
+  background: var(--vt-error-bg);
+  color: var(--vt-error);
+}
+
+.vt-ui-alert--warning {
+  background: var(--vt-warning-bg);
+  color: var(--vt-warning);
+}
+
+.vt-ui-alert--info {
+  background: var(--vt-info-bg);
+  color: var(--vt-info);
+}
+
+/* 8. Navegación accesible mediante teclado */
+
+.vt-ui-button:focus-visible,
+.vt-ui-input:focus-visible {
+  outline: 3px solid var(--vt-ring);
+  outline-offset: 3px;
+}
+
+/* 9. Skeleton para Loading State */
+
+.vt-ui-skeleton {
+  background: var(--vt-muted);
+  border-radius: var(--vt-radius-md);
+  animation: vt-ui-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes vt-ui-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 10. Respeto a la reducción de movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-ui-skeleton {
+    animation: none;
+  }
+
+  .vt-ui-button,
+  .vt-ui-input {
+    transition: none;
+  }
+}

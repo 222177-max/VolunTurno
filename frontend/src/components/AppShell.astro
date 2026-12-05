@@ -38,6 +38,7 @@ const menu = [
     icono: '♙',
     id: 'personal'
   },
+  {nombre:'Solicitudes',ruta:'/solicitudes',icono:'▤',id:'solicitudes'},
   {
   nombre: 'Reemplazos',
   ruta: '/reemplazos',
@@ -288,7 +289,7 @@ const menu = [
           class="text-2xl font-bold tracking-tight"
         >
           <span
-            data-i18n={['asignar-personal', 'asignacion-registrada'].includes(pagina) ? undefined : `shell.page.${pagina}.title`}
+            data-i18n={`shell.page.${pagina}.title`}
           >
             {titulo}
           </span>
@@ -302,7 +303,7 @@ const menu = [
             >
               <span
                 id={pagina === 'personal' ? 'descripcion-personal' : undefined}
-                data-i18n={['asignar-personal', 'asignacion-registrada', 'personal'].includes(pagina) ? undefined : `shell.page.${pagina}.description`}
+                data-i18n={`shell.page.${pagina}.description`}
               >
                 {pagina === 'personal'
                   ? 'Consulta y gestiona los voluntarios de tu organización.'
@@ -322,6 +323,7 @@ const menu = [
         id="contenido-principal"
         tabindex="-1"
       >
+        {pagina==='personal'&&<div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"><p class="text-sm" data-i18n="invitations.personalHint">¿Ya tiene cuenta? Invítalo sin crear otra.</p><a href="/solicitudes#invitaciones-organizacion" class="vt-ui-button vt-ui-button--outline" data-i18n="invitations.send">Invitar voluntario</a></div>}
         <slot />
       </main>
 
@@ -341,6 +343,7 @@ const menu = [
 </div>
 
 <script>
+  import { avisarDialogo } from '../utils/dialogos';
   // ========================================
   // TRADUCCIONES
   // ========================================
@@ -357,46 +360,21 @@ const menu = [
   let organizacionCargada = false;
 
   function etiquetaOrganizacion(): string {
-    // Algunas traducciones antiguas incluyen "Rescate Verde".
-    // Eliminamos ese valor fijo y conservamos la etiqueta traducida.
-    const etiqueta = String(traducir('shell.organization') || '');
-    const limpia = etiqueta
-      .replace(/Rescate Verde/gi, '')
-      .replace(/[:：\s]+$/u, '')
-      .trim();
-
-    return limpia && limpia !== 'shell.organization'
-      ? limpia
-      : 'Organización';
+    return traducir('shell.organizationLabel');
   }
 
   function mostrarOrganizacion() {
     const menu = document.getElementById('nombre-organizacion-menu');
     const cabecera = document.getElementById('nombre-organizacion-cabecera');
-    const descripcionPersonal = document.getElementById('descripcion-personal');
 
     const nombre = nombreOrganizacion ||
-      (organizacionCargada ? 'No disponible' : 'Cargando organización...');
+      traducir(organizacionCargada ? 'shell.organizationUnavailable' : 'shell.loadingOrganization');
 
     if (menu) menu.textContent = nombre;
     if (cabecera) {
       cabecera.textContent = `${etiquetaOrganizacion()}: ${nombre}`;
     }
 
-    if (descripcionPersonal) {
-      const traducida = String(
-        traducir('shell.page.personal.description') || ''
-      );
-      const plantilla = traducida && traducida !== 'shell.page.personal.description'
-        ? traducida
-        : 'Consulta y gestiona los voluntarios de tu organización.';
-
-      // Funciona tanto con el texto antiguo como con traducciones genéricas.
-      descripcionPersonal.textContent = plantilla.replace(
-        /Rescate Verde/gi,
-        nombreOrganizacion || 'tu organización'
-      );
-    }
   }
 
   async function cargarOrganizacion() {
@@ -521,6 +499,7 @@ const menu = [
     }
   }
 
+  mostrarOrganizacion();
   comprobarUsuario();
 
   // ========================================
@@ -546,9 +525,7 @@ const menu = [
       window.location.replace('/login');
 
     } catch {
-      alert(
-        traducir('shell.logoutError')
-      );
+      await avisarDialogo(traducir('shell.logoutError'), { tipo: 'error' });
     }
   }
 

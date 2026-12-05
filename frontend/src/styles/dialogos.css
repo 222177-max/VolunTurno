@@ -1,0 +1,22 @@
+.vt-dialogo-global {
+  position: fixed; inset: 0; margin: auto; width: min(calc(100% - 2rem), 30rem);
+  max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem);
+  overflow-y: auto; overscroll-behavior: contain; padding: 0;
+  border: 1px solid var(--vt-border); border-radius: var(--vt-radius-lg);
+  background: var(--vt-card); color: var(--vt-card-foreground);
+  box-shadow: 0 20px 60px rgb(0 0 0 / .25);
+}
+.vt-dialogo-global:not([open]), .vt-dialogo-global [hidden] { display: none !important; }
+.vt-dialogo-global::backdrop { background: rgb(2 6 23 / .58); }
+.vt-dialogo-cuerpo { display: grid; gap: .85rem; padding: clamp(1rem, 4vw, 1.5rem); overflow-wrap: anywhere; }
+.vt-dialogo-icono { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--vt-radius-md); background: var(--vt-secondary); color: var(--vt-secondary-foreground); }
+.vt-dialogo-global[data-tipo="advertencia"] .vt-dialogo-icono { background: var(--vt-warning-bg); color: var(--vt-warning); }
+.vt-dialogo-global:is([data-tipo="peligro"], [data-tipo="error"]) .vt-dialogo-icono { background: var(--vt-error-bg); color: var(--vt-error); }
+.vt-dialogo-global[data-tipo="informacion"] .vt-dialogo-icono { background: var(--vt-info-bg); color: var(--vt-info); }
+.vt-dialogo-global h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.35; margin: 0; }
+.vt-dialogo-global p { font-size: .9375rem; line-height: 1.6; margin: 0; color: var(--vt-muted-foreground); white-space: pre-wrap; }
+.vt-dialogo-global ul { display: grid; gap: .35rem; background: var(--vt-muted); border: 1px solid var(--vt-border); border-radius: var(--vt-radius-md); padding: .75rem .75rem .75rem 1.75rem; font-size: .875rem; list-style: disc; }
+.vt-dialogo-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; border-top: 1px solid var(--vt-border); padding-top: 1rem; margin-top: .25rem; }
+.vt-dialogo-acciones button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .vt-dialogo-acciones button { flex: 1 1 100%; } }
+@media (forced-colors: active) { .vt-dialogo-global, .vt-dialogo-acciones button { border: 1px solid CanvasText; } }

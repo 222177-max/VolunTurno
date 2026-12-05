@@ -10,24 +10,10 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     descripcion="Organiza una actividad en tres pasos, revisa los datos y publícala."
     pagina="crear-turno"
   >
-    <!-- ESTADOS DE INTERFAZ -->
-    <div class="mb-3 flex flex-wrap items-center gap-3">
-      <label for="vista" class="text-sm font-medium" data-i18n="shift.view">
-        Vista de estados:
-      </label>
-      <select id="vista" class="campo-select">
-        <option value="real" data-i18n="shift.real">Datos reales · MySQL</option>
-        <option value="ideal" data-i18n="shift.ideal">Ideal · Ejemplo Figma</option>
-        <option value="empty" data-i18n="shift.empty">Empty · Vacío</option>
-        <option value="partial" data-i18n="shift.partial">Partial · Parcial</option>
-        <option value="loading" data-i18n="shift.loading">Loading · Cargando</option>
-        <option value="error" data-i18n="shift.error">Error · Recuperación</option>
-      </select>
-      <p id="origen" role="status"
-         class="text-xs text-emerald-700 dark:text-emerald-400" data-i18n="shift.realNote">
-        Modo real: los cambios pueden guardarse en MySQL.
-      </p>
-    </div>
+    <section id="estado-formulario" data-estado="loading" class="mb-3 rounded-lg px-4 py-3 text-sm vt42-estado vt42-loading" aria-live="polite">
+      <span id="origen">Verificando al coordinador…</span>
+      <button id="reintentar-coordinador" type="button" hidden class="boton-secundario mt-2" data-i18n="shiftLive.retryAuth">Reintentar verificación</button>
+    </section>
 
     <!-- INDICADORES DE LOS TRES PASOS -->
     <nav aria-label="Pasos para crear un turno" data-i18n-aria-label="shift.stepsNav" class="mb-3">
@@ -54,17 +40,17 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
       <div class="min-w-0 rounded-xl bg-white p-5 shadow-sm
                   dark:bg-slate-900 sm:p-6">
 
-        <div id="cargando" hidden role="status" class="space-y-4">
+        <div id="cargando" role="status" class="space-y-4">
           <p class="font-semibold" data-i18n="shift.loadingInfo">Cargando información...</p>
-          <div class="h-10 rounded bg-slate-200 dark:bg-slate-700"></div>
-          <div class="h-10 rounded bg-slate-200 dark:bg-slate-700"></div>
-          <div class="h-10 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="vt-ui-skeleton h-10 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="vt-ui-skeleton h-10 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <div class="vt-ui-skeleton h-10 rounded bg-slate-200 dark:bg-slate-700"></div>
         </div>
 
         <!-- CONFIRMACIÓN DEL SERVIDOR -->
         <section id="resultado" hidden tabindex="-1">
-          <div class="mb-4 text-4xl text-emerald-700" aria-hidden="true">✓</div>
-          <h2 id="resultado-titulo" class="text-xl font-bold" data-i18n="shift.saved">
+          <div id="resultado-icono" class="mb-4 h-12 w-12 text-emerald-700" aria-hidden="true">✓</div>
+          <h2 id="resultado-titulo" class="text-xl font-bold">
             Turno guardado
           </h2>
           <p id="resultado-mensaje" class="mt-3 text-sm"></p>
@@ -75,6 +61,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
                class="boton-primario" data-i18n="shift.viewCalendar">
               Ver en calendario
             </a>
+            <button id="retirar-evento" hidden type="button" class="boton-secundario" data-i18n="eventos.retirar">Retirar del catálogo</button>
             <button id="crear-otro" type="button"
                     class="boton-secundario" data-i18n="shift.createAnother">
               Crear otro turno
@@ -82,7 +69,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
           </div>
         </section>
 
-        <form id="form-turno" novalidate>
+        <form id="form-turno" hidden novalidate>
 
           <!-- PASO 1 -->
           <section id="paso-1" aria-labelledby="titulo-1">
@@ -131,6 +118,45 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
               </div>
             </div>
 
+
+            <fieldset class="mt-6 space-y-3 rounded-xl border p-4" style="border-color:var(--vt-border)">
+              <legend class="px-2 text-sm font-bold" data-i18n="eventos.titulo">Presentación del evento</legend>
+              <div>
+                <label for="evento-descripcion" class="etiqueta" data-i18n="eventos.descripcion">Descripción pública</label>
+                <textarea id="evento-descripcion" class="campo" rows="3" maxlength="1000" aria-describedby="evento-ayuda" ></textarea>
+                <p id="evento-ayuda" class="mt-1 text-xs" data-i18n="eventos.ayuda">No incluyas información personal o interna. Obligatoria para eventos públicos (10–1000 caracteres).</p>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="evento-categoria" class="etiqueta" data-i18n="eventos.categoria">Categoría</label>
+                  <select id="evento-categoria" class="campo">
+                    <option value="" data-i18n="eventos.sinCategoria">Selecciona una categoría</option>
+                    <option value="medio_ambiente" data-i18n="eventos.medio_ambiente">Medio ambiente</option>
+                    <option value="rescate" data-i18n="eventos.rescate">Rescate</option>
+                    <option value="social" data-i18n="eventos.social">Apoyo social</option>
+                    <option value="educacion" data-i18n="eventos.educacion">Educación</option>
+                    <option value="salud" data-i18n="eventos.salud">Salud</option>
+                    <option value="otros" data-i18n="eventos.otros">Otros</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="evento-visibilidad" class="etiqueta" data-i18n="eventos.visibilidad">Visibilidad</label>
+                  <select id="evento-visibilidad" class="campo">
+                    <option value="privado" data-i18n="eventos.privado">Privado (solo organización)</option>
+                    <option value="publico" data-i18n="eventos.publico">Público (catálogo)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-sm"><input id="evento-destacado" type="checkbox" disabled class="h-5 w-5 accent-emerald-700"/><span data-i18n="eventos.destacado">Destacar en banners públicos</span></label>
+              <div>
+                <label for="evento-foto" class="etiqueta" data-i18n="eventos.foto">Fotografía del evento</label>
+                <input id="evento-foto" class="campo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="evento-foto-ayuda evento-error" />
+                <p id="evento-foto-ayuda" class="mt-1 text-xs" data-i18n="eventos.fotoAyuda">JPEG, PNG o WebP. Máximo 2 MB y 20 megapíxeles. Usa una fotografía autorizada.</p>
+                <img id="evento-preview" hidden alt="Vista previa de la fotografía" data-i18n-alt="eventos.preview" class="mt-3 max-h-48 w-full rounded-lg object-contain" />
+                <button id="evento-quitar" hidden type="button" class="boton-secundario mt-2" data-i18n="eventos.quitar">Quitar fotografía</button>
+              </div>
+              <p id="evento-error" hidden role="alert" class="vt-ui-alert--error rounded-lg p-2 text-sm"></p>
+            </fieldset>
 
             <div class="mt-7 flex flex-wrap items-center justify-between
                         gap-3 border-t border-slate-200 pt-4
@@ -260,6 +286,16 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
               </div>
             </dl>
 
+            <hr class="my-5 border-slate-200 dark:border-slate-700" />
+            <h3 class="mb-3 text-sm font-bold" data-i18n="eventos.titulo">Presentación del evento</h3>
+            <dl class="space-y-3 text-sm">
+              <div class="fila-revision"><dt data-i18n="eventos.descripcion">Descripción pública</dt><dd id="rev-evento-descripcion"></dd></div>
+              <div class="fila-revision"><dt data-i18n="eventos.categoria">Categoría</dt><dd id="rev-evento-categoria"></dd></div>
+              <div class="fila-revision"><dt data-i18n="eventos.visibilidad">Visibilidad</dt><dd id="rev-evento-visibilidad"></dd></div>
+              <div class="fila-revision"><dt data-i18n="eventos.destacado">Destacar</dt><dd id="rev-evento-destacado"></dd></div>
+            </dl>
+            <img id="rev-evento-foto" hidden alt="Vista previa de la fotografía" class="mt-3 max-h-48 w-full rounded-lg object-contain" />
+
             <p class="mt-5 rounded-lg bg-emerald-50 p-3
                       text-xs font-medium text-emerald-900
                       dark:bg-emerald-950 dark:text-emerald-200" data-i18n="shift.ready">
@@ -289,16 +325,17 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
         </form>
 
+        <a id="verificar-registro" href="/calendario" hidden class="boton-secundario mt-3" data-i18n="shift.viewCalendar">Ver en calendario</a>
         <p id="mensaje" hidden role="alert" aria-live="assertive"
            class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-900
                   dark:bg-red-950 dark:text-red-200"></p>
       </div>
 
       <!-- PANEL DERECHO -->
-      <aside aria-label="Resumen y consejos del turno"
+      <aside aria-label="Resumen y consejos del turno" data-i18n-aria-label="shiftLive.summaryAria"
              class="rounded-xl bg-emerald-50 p-5 text-emerald-950
                     dark:bg-slate-900 dark:text-slate-100">
-        <h2 id="titulo-lateral" class="font-bold" data-i18n="shift.advice">Consejo</h2>
+        <h2 id="titulo-lateral" class="font-bold">Consejo</h2>
         <p id="consejo-lateral" class="mt-2 text-sm leading-relaxed">
           Completa primero los datos básicos. La fecha y las horas
           ayudarán a evitar conflictos.
@@ -307,13 +344,13 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
         <hr class="my-4 border-emerald-200 dark:border-slate-700" />
 
         <h3 class="mb-2 text-xs font-bold" data-i18n="shift.summary">Resumen del turno</h3>
-        <p id="resumen-nombre" class="break-words text-sm font-semibold" data-i18n="shift.withoutActivity">
+        <p id="resumen-nombre" class="break-words text-sm font-semibold">
           Sin actividad
         </p>
-        <p id="resumen-fecha" class="mt-1 text-xs" data-i18n="shift.withoutDate">
+        <p id="resumen-fecha" class="mt-1 text-xs">
           Sin fecha y horario
         </p>
-        <p id="resumen-cupos" class="mt-2 text-sm font-semibold" data-i18n="shift.withoutSlots">
+        <p id="resumen-cupos" class="mt-2 text-sm font-semibold">
           Cupos sin definir
         </p>
         <p id="resumen-responsable" class="mt-1 text-xs">
@@ -321,7 +358,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
         </p>
         <span id="etiqueta-estado"
               class="mt-3 inline-flex rounded-md bg-amber-100
-                     px-3 py-1 text-xs font-bold text-amber-950" data-i18n="shift.draftUnsaved">
+                     px-3 py-1 text-xs font-bold text-amber-950">
           Borrador sin guardar
         </span>
       </aside>
@@ -460,7 +497,11 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 </style>
 
 <script>
-  import { traducir as t, formatoFecha, aplicarTraducciones } from '../utils/i18n';
+  import { validarEvento, leerFoto } from '../utils/eventos.mjs';
+  import { confirmarDialogo } from '../utils/dialogos';
+  import { traducir as t, formatoFecha, aplicarTraducciones, marcarTexto } from '../utils/i18n';
+  import { determinarEstadoFormulario } from '../utils/ui-stack';
+  import { notificar, obtenerIcono, reproducirSonido } from '../utils/feedback.mjs';
 
   const campo = (id: string) =>
     document.getElementById(id) as HTMLInputElement;
@@ -479,14 +520,46 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   const funciones =
     document.getElementById('funciones') as HTMLTextAreaElement;
 
-  const vista =
-    document.getElementById('vista') as HTMLSelectElement;
 
+  const descripcionEvento = document.getElementById('evento-descripcion') as HTMLTextAreaElement;
+  const categoriaEvento = document.getElementById('evento-categoria') as HTMLSelectElement;
+  const visibilidadEvento = document.getElementById('evento-visibilidad') as HTMLSelectElement;
+  const destacadoEvento = campo('evento-destacado');
+  const archivoEvento = campo('evento-foto');
+  const vistaFoto = document.getElementById('evento-preview') as HTMLImageElement;
+  const vistaRevision = document.getElementById('rev-evento-foto') as HTMLImageElement;
+  let fotoEvento: {mime:string,base64:string}|null = null;
+  let leyendoFoto = false;
+  let versionFoto = 0;
+  let errorFoto = '';
+  let errorEvento = '';
+  function datosEvento() {
+    return {descripcion_publica:descripcionEvento.value.trim(),categoria:categoriaEvento.value||null,visibilidad:visibilidadEvento.value,destacado:destacadoEvento.checked,foto:fotoEvento};
+  }
+  function firmaEvento() { return JSON.stringify(datosEvento()); }
+  function mostrarErrorEvento(clave:string) {
+    errorEvento=clave; const salida=elemento('evento-error'); salida.hidden=!clave; salida.textContent=clave?t(clave):'';
+  }
+  function actualizarFoto() {
+    const url=fotoEvento?`data:${fotoEvento.mime};base64,${fotoEvento.base64}`:'';
+    for(const img of [vistaFoto,vistaRevision]) {img.hidden=!url; if(url)img.src=url;else img.removeAttribute('src');img.alt=t('eventos.preview');}
+    elemento('evento-quitar').hidden=!fotoEvento&&!leyendoFoto&&!errorFoto;
+  }
+  function quitarFoto() {
+    versionFoto++; leyendoFoto=false; fotoEvento=null; errorFoto=''; archivoEvento.value=''; mostrarErrorEvento(''); actualizarFoto();
+  }
+  function validarPresentacion() {
+    const clave=leyendoFoto?'eventos.leyendo':errorFoto||validarEvento(datosEvento());
+    if(clave){if(paso!==1)mostrarPaso(1); mostrarErrorEvento(clave); errorActual=true; actualizarEstadoUI();
+      if(leyendoFoto||errorFoto||!fotoEvento&&visibilidadEvento.value==='publico') archivoEvento.focus(); else descripcionEvento.focus();
+      return false;}
+    mostrarErrorEvento(''); return true;
+  }
   const formulario =
     document.getElementById('form-turno') as HTMLFormElement;
 
-  const publicar = campo('publicar') as HTMLButtonElement;
-  const borrador = campo('borrador') as HTMLButtonElement;
+  const publicar = document.getElementById('publicar') as HTMLButtonElement;
+  const borrador = document.getElementById('borrador') as HTMLButtonElement;
   const etiquetaPublicar = publicar.querySelector<HTMLElement>('[data-etiqueta]');
   const multimodal = publicar.closest<HTMLElement>('[data-multimodal]');
 
@@ -501,11 +574,12 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   type EstadoMultimodal = 'progreso' | 'exito' | 'error' | 'cancelacion';
 
   function informarMultimodal(estado: EstadoMultimodal, texto?: string) {
-    multimodal?.dispatchEvent(
-      new CustomEvent(`multimodal:${estado}`, {
-        detail: texto ? { mensaje: texto } : undefined
-      })
-    );
+    if (estado === 'progreso') { publicar.setAttribute('aria-busy','true'); return; }
+    const tipo = estado === 'exito' ? 'exito' : estado === 'cancelacion' ? 'cancelacion' : 'error';
+    publicar.removeAttribute('aria-busy');
+    notificar(tipo, texto || '', t(estado === 'exito' ? 'shift.saved' : estado === 'cancelacion' ? 'shiftLive.cancelled' : 'shiftLive.errorTitle'));
+    const vibracion = multimodal?.querySelector<HTMLInputElement>('[data-vibracion]');
+    if (vibracion?.checked && typeof navigator.vibrate === 'function') navigator.vibrate(estado === 'exito' ? [110] : estado === 'error' ? [150,80,150] : [80]);
   }
 
   let paso = 1;
@@ -514,6 +588,17 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   let nombreCoordinador = '';
   // Último estado guardado, para conservarlo al cambiar de idioma.
   let estadoGuardado: 'borrador' | 'publicado' | null = null;
+  let verificando = true;
+  let errorActual = false;
+  let errorPersistente = false;
+  let envioIncierto = false;
+  let estadoEnviando: 'borrador' | 'publicado' | null = null;
+  let registroId = 0;
+  let retirandoEvento=false;
+  let publicadoPublico=false;
+  let claveMensaje = '';
+  let mensajeEsError = true;
+  const erroresCampos = new Map<CampoFormulario,string>();
 
   function hoyPeru() {
     const partes = new Intl.DateTimeFormat('en-US', {
@@ -532,18 +617,33 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
   fecha.min = hoyPeru();
 
-  function modoDemostracion() {
-    return vista.value !== 'real';
-  }
 
-  function mensaje(texto: string, error = true) {
+  function mensaje(clave: string, error = true) {
+    claveMensaje=clave; mensajeEsError=error;
     const salida = elemento('mensaje');
-    salida.hidden = !texto;
-    salida.textContent = texto;
-
-    salida.className = error
-      ? 'mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-200'
-      : 'mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200';
+    salida.hidden = !clave;
+    salida.textContent = clave ? t(clave) : '';
+    salida.className = error ? 'mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-200' : 'mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200';
+    salida.setAttribute('role',error?'alert':'status');
+  }
+  function actualizarEstadoUI() {
+    const valido = autorizado && !leyendoFoto && !errorFoto && !validarEvento(datosEvento()) && camposValidables.every(c => !!c.value.trim() && c.validity.valid && c.value.trim().length >= Number(c.getAttribute('minlength')||0)) && fecha.value>=hoyPeru() && fin.value>inicio.value && Number.isInteger(Number(cupos.value));
+    const estado=determinarEstadoFormulario({cargando:verificando||guardando||leyendoFoto,error:errorActual||!!errorFoto||errorPersistente||envioIncierto||erroresCampos.size>0,guardado:!!estadoGuardado,tieneDatos:camposValidables.some(c=>!!c.value),valido});
+    const nodo=elemento('estado-formulario'); nodo.dataset.estado=estado; nodo.className=`mb-3 rounded-lg px-4 py-3 text-sm vt42-estado vt42-${estado}`;
+    const tipo={loading:'informacion',empty:'informacion',ideal:'exito',partial:'advertencia',error:'error'}[estado];
+    const clave=estado==='loading'&&verificando?'shiftLive.authLoading':estado==='ideal'&&estadoGuardado?'shiftLive.saved':`shiftLive.${estado}`;
+    const salida=elemento('origen'); salida.replaceChildren(); const icono=document.createElement('span');icono.className='vt42-icono';icono.setAttribute('aria-hidden','true');icono.innerHTML=obtenerIcono(tipo);salida.append(icono,document.createTextNode(t(clave)));
+    elemento('reintentar-coordinador').hidden=verificando||autorizado;
+    const revisar=elemento('verificar-registro') as HTMLAnchorElement; revisar.hidden=!envioIncierto; revisar.href=`/calendario?fecha=${encodeURIComponent(fecha.value)}`;
+    elemento('cargando').hidden=!verificando;
+    formulario.hidden=verificando||!!estadoGuardado;
+    formulario.setAttribute('aria-busy',String(guardando));
+    publicar.disabled=borrador.disabled=guardando||leyendoFoto||!autorizado||envioIncierto||!!estadoGuardado;
+    for(const id of ['siguiente-1','siguiente-2','anterior-2','editar','cancelar-creacion']) (elemento(id) as HTMLButtonElement).disabled=guardando||verificando||!autorizado||envioIncierto;
+    for(const c of camposValidables) c.disabled=guardando||envioIncierto;
+    for(const c of [descripcionEvento,categoriaEvento,visibilidadEvento,archivoEvento]) c.disabled=guardando||envioIncierto||!autorizado;
+    destacadoEvento.disabled=guardando||envioIncierto||!autorizado||visibilidadEvento.value!=='publico';
+    (elemento('evento-quitar') as HTMLButtonElement).disabled=guardando||envioIncierto;
   }
 
   function resumen() {
@@ -559,6 +659,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
     elemento('resumen-responsable').textContent =
       `${t('shift.responsiblePrefix')} ${responsable.value || t('shift.pending')}`;
+    actualizarEstadoUI();
   }
 
   function mostrarPaso(numero: number) {
@@ -591,13 +692,15 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
     if (numero === 3) actualizarRevision();
 
-    mensaje('');
+    if (!errorPersistente && !envioIncierto) mensaje('');
+    actualizarEstadoUI();
   }
 
   type CampoFormulario = HTMLInputElement | HTMLTextAreaElement;
   const camposValidables: CampoFormulario[] = [actividad, lugar, fecha, inicio, fin, cupos, funciones];
 
   function limpiarErrorCampo(item: CampoFormulario) {
+    erroresCampos.delete(item);
     const error = document.getElementById(`error-${item.id}`);
     if (error) { error.textContent = ''; error.hidden = true; }
     item.removeAttribute('aria-invalid');
@@ -605,7 +708,9 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     item.setAttribute('aria-describedby', referencias.filter(id => id !== `error-${item.id}`).join(' '));
   }
 
-  function errorEnCampo(item: CampoFormulario, mensajeError: string) {
+  function errorEnCampo(item: CampoFormulario, clave: string) {
+    erroresCampos.set(item,clave);
+    const mensajeError=t(clave).replace('{n}', item.getAttribute(clave==='validation.errorMinLength'?'minlength':'maxlength')||'');
     const error = document.getElementById(`error-${item.id}`);
     if (error) { error.textContent = `⚠ ${mensajeError}`; error.hidden = false; }
     item.setAttribute('aria-invalid', 'true');
@@ -616,21 +721,21 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
   function descripcionError(item: CampoFormulario): string {
     const valor = item.value.trim();
-    if (!valor || item.validity.valueMissing) return t('validation.errorRequired');
-    if (item.validity.badInput || (item.type === 'number' && !Number.isFinite(Number(valor)))) return t('validation.errorNumber');
-    if (item.type === 'date' && item.validity.rangeUnderflow) return t('shift.datePast');
-    if (item.type === 'date' && item.validity.typeMismatch) return t('validation.errorDate');
-    if (item.type === 'time' && item.validity.typeMismatch) return t('validation.errorTime');
-    if (item.type === 'number' && (item.validity.rangeOverflow || item.validity.rangeUnderflow || item.validity.stepMismatch)) return t('validation.errorNumberRange');
+    if (!valor || item.validity.valueMissing) return 'validation.errorRequired';
+    if (item.validity.badInput || (item.type === 'number' && !Number.isFinite(Number(valor)))) return 'validation.errorNumber';
+    if (item.type === 'date' && item.validity.rangeUnderflow) return 'shift.datePast';
+    if (item.type === 'date' && item.validity.typeMismatch) return 'validation.errorDate';
+    if (item.type === 'time' && item.validity.typeMismatch) return 'validation.errorTime';
+    if (item.type === 'number' && (item.validity.rangeOverflow || item.validity.rangeUnderflow || item.validity.stepMismatch)) return 'validation.errorNumberRange';
     const minimo = Number(item.getAttribute('minlength') || '0');
     const maximo = Number(item.getAttribute('maxlength') || '0');
-    if (minimo && valor.length < minimo) return t('validation.errorMinLength').replace('{n}', String(minimo));
-    if (maximo && valor.length > maximo) return t('validation.errorMaxLength').replace('{n}', String(maximo));
-    return t('validation.errorRequired');
+    if (minimo && valor.length < minimo) return 'validation.errorMinLength';
+    if (maximo && valor.length > maximo) return 'validation.errorMaxLength';
+    return 'validation.errorRequired';
   }
 
   // Mensajes locales debajo de cada casilla inválida.
-  // El sonido lo emite una sola vez el componente multimodal existente.
+  // El sonido y el aviso se emiten una sola vez mediante feedback global.
   function validarCampos(campos: CampoFormulario[], numeroPaso: number) {
     let primero: CampoFormulario | null = null;
     for (const item of campos) {
@@ -650,42 +755,48 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
   function validarPaso1() {
     if (!validarCampos([actividad, lugar, fecha, inicio, fin], 1)) {
+      errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.reviewStep1Error'));
       return false;
     }
     if (fecha.value < hoyPeru()) {
       if (paso !== 1) mostrarPaso(1);
-      errorEnCampo(fecha, t('shift.datePast'));
+      errorEnCampo(fecha, 'shift.datePast');
+      errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.datePast'));
       fecha.focus();
       return false;
     }
     if (fin.value <= inicio.value) {
       if (paso !== 1) mostrarPaso(1);
-      errorEnCampo(fin, t('shift.endAfterStart'));
+      errorEnCampo(fin, 'shift.endAfterStart');
+      errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.endAfterStart'));
       fin.focus();
       return false;
     }
-    return true;
+    return validarPresentacion();
   }
 
   function validarPaso2() {
     if (!validarCampos([cupos, funciones], 2)) {
+      errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.reviewStep2Error'));
       return false;
     }
     const cantidad = Number(cupos.value);
     if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 500) {
       if (paso !== 2) mostrarPaso(2);
-      errorEnCampo(cupos, t('shift.slotsRange'));
+      errorEnCampo(cupos, 'shift.slotsRange');
+      errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.slotsRange'));
       cupos.focus();
       return false;
     }
     if (!responsable.value) {
       if (paso !== 2) mostrarPaso(2);
-      errorEnCampo(responsable, t('shift.notCoordinator'));
+      errorEnCampo(responsable, 'shift.notCoordinator');
+      errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.notCoordinator'));
       return false;
     }
@@ -708,13 +819,17 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
       elemento(id).textContent = valor;
     });
 
-    resumen();
+    elemento('rev-evento-descripcion').textContent=descripcionEvento.value.trim()||t('eventos.sinDatos');
+    elemento('rev-evento-categoria').textContent=categoriaEvento.value?t('eventos.'+categoriaEvento.value):t('eventos.sinDatos');
+    elemento('rev-evento-visibilidad').textContent=t('eventos.'+visibilidadEvento.value);
+    elemento('rev-evento-destacado').textContent=t(destacadoEvento.checked?'eventos.si':'eventos.no');
+    actualizarFoto(); resumen();
   }
 
   // NAVEGACIÓN ENTRE LOS TRES PASOS
   elemento('siguiente-1').addEventListener('click', () => {
-    if (modoDemostracion() || validarPaso1()) {
-      mostrarPaso(2);
+    if (validarPaso1()) {
+      errorActual=false; mostrarPaso(2);
       elemento('titulo-2').focus();
     }
   });
@@ -725,8 +840,8 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   });
 
   elemento('siguiente-2').addEventListener('click', () => {
-    if (modoDemostracion() || validarPaso2()) {
-      mostrarPaso(3);
+    if (validarPaso2()) {
+      errorActual=false; mostrarPaso(3);
       elemento('titulo-3').focus();
     }
   });
@@ -748,334 +863,179 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
       }
     }
 
-    resumen();
+    limpiarErrorCampo(fin); resumen();
   });
 
   [actividad, lugar, fecha, inicio, fin, cupos, funciones].forEach(item => {
     item.addEventListener('input', () => {
       limpiarErrorCampo(item);
-      mensaje('');
+      errorActual=false;
+      if (!errorPersistente && !envioIncierto) mensaje('');
       resumen();
     });
-    item.addEventListener('change', () => limpiarErrorCampo(item));
+    item.addEventListener('change', () => { limpiarErrorCampo(item); resumen(); });
   });
 
-  // EJEMPLO DEL PROTOTIPO FIGMA
-  function cargarEjemplo() {
-    actividad.value = t('shift.exampleActivity');
-    lugar.value = t('shift.examplePlace');
-    fecha.value = '2026-10-19';
-    inicio.value = '08:00';
-    fin.value = '12:00';
-    cupos.value = '20';
-    responsable.value = 'José de la Cuba (ejemplo Figma)';
-    funciones.value = t('shift.exampleFunctions');
-  }
-
-  function cambiarVista() {
-    reiniciarMultimodal();
-    formulario.hidden = false;
-    elemento('resultado').hidden = true;
-    elemento('cargando').hidden = true;
-
-    formulario.reset();
-    [...camposValidables, responsable].forEach(limpiarErrorCampo);
-    estadoGuardado = null;
-    responsable.value = nombreCoordinador;
-
-    elemento('etiqueta-estado').textContent =
-      t('shift.draftUnsaved');
-
-    mostrarPaso(1);
-
-    const estado = vista.value;
-
-    elemento('origen').textContent = estado === 'real'
-      ? t('shift.realNote')
-      : t('shift.demoNote');
-
-    if (estado === 'ideal') {
-      cargarEjemplo();
-    }
-
-    if (estado === 'partial') {
-      actividad.value = t('shift.exampleActivity');
-      lugar.value = t('shift.examplePlace');
-
-      mensaje(
-        t('shift.partialText'),
-        false
-      );
-    }
-
-    if (estado === 'empty') {
-      mensaje(t('shift.emptyText'), false);
-    }
-
-    if (estado === 'error') {
-      mensaje(t('shift.errorText'), true);
-      informarMultimodal('error', t('shift.errorText'));
-    }
-
-    if (estado === 'loading') {
-      formulario.hidden = true;
-      elemento('cargando').hidden = false;
-    }
-
-    resumen();
-  }
-
-  vista.addEventListener('change', cambiarVista);
-
-  // GUARDAR EN MYSQL
-  async function guardar(estado: 'borrador' | 'publicado') {
-    if (guardando) return;
-
-    if (modoDemostracion()) {
-      mensaje(
-        t('shift.useReal')
-      );
-      informarMultimodal('error', t('shift.useRealShort'));
-      return;
-    }
-
-    if (!autorizado) {
-      mensaje(t('shift.loginFirst'));
-      informarMultimodal('error', t('shift.loginShort'));
-      return;
-    }
-
-    if (!validarPaso1()) {
-      mostrarPaso(1);
-      return;
-    }
-
-    if (!validarPaso2()) {
-      mostrarPaso(2);
-      return;
-    }
-
-    guardando = true;
-    // La solicitud ya pasó las validaciones y va a enviarse a Express.
-    if (estado === 'publicado') {
-      informarMultimodal('progreso', t('shift.publishing'));
-    }
-    publicar.disabled = true;
-    borrador.disabled = true;
-
-    textoPublicar(
-      estado === 'publicado' ? t('shift.publishingShort') : t('shift.publish')
-    );
-
-    borrador.textContent =
-      estado === 'borrador' ? t('shift.saving') : t('shift.saveDraft');
-
-    mensaje(t('shift.savingMysql'), false);
-
-    const datos = {
-      titulo: actividad.value.trim(),
-      ubicacion: lugar.value.trim(),
-      fecha: fecha.value,
-      hora_inicio: inicio.value,
-      hora_fin: fin.value,
-      cupos: Number(cupos.value),
-      funciones: funciones.value.trim(),
-      estado
-    };
-
+  for(const c of [descripcionEvento,categoriaEvento,visibilidadEvento,destacadoEvento]) c.addEventListener('input',()=>{
+    if(visibilidadEvento.value!=='publico') destacadoEvento.checked=false;
+    mostrarErrorEvento(errorFoto); errorActual=false; resumen();
+  });
+  archivoEvento.addEventListener('change',async()=>{
+    const archivo=archivoEvento.files?.[0]; const version=++versionFoto;
+    fotoEvento=null; errorFoto=''; leyendoFoto=!!archivo; mostrarErrorEvento(archivo?'eventos.leyendo':''); actualizarFoto(); resumen();
+    if(!archivo)return;
     try {
-      const respuesta = await fetch(
-        'http://localhost:3006/api/turnos',
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(datos)
-        }
-      );
-
-      if (respuesta.status === 401) {
-        window.location.replace('/login');
-        return;
+      const foto=await leerFoto(archivo) as {mime:string,base64:string};
+      // Confirmar que el navegador puede decodificar la foto antes de mostrarla.
+      const img=new Image(); img.src=`data:${foto.mime};base64,${foto.base64}`; await img.decode();
+      if(img.naturalWidth*img.naturalHeight>20_000_000)throw new Error();
+      if(version!==versionFoto)return;
+      fotoEvento=foto; mostrarErrorEvento('');
+    }catch{if(version===versionFoto){errorFoto='eventos.fotoInvalida';mostrarErrorEvento(errorFoto);}}
+    finally{if(version===versionFoto){leyendoFoto=false; actualizarFoto(); resumen();}}
+  });
+  elemento('evento-quitar').addEventListener('click',()=>{quitarFoto();resumen();archivoEvento.focus();});
+  function reiniciarFormulario() {
+    if (guardando||retirandoEvento) return;
+    publicadoPublico=false; elemento('retirar-evento').hidden=true;
+    reiniciarMultimodal(); formulario.reset(); quitarFoto();
+    [...camposValidables,responsable].forEach(limpiarErrorCampo);
+    estadoGuardado=null; registroId=0; errorActual=false; envioIncierto=false;
+    responsable.value=nombreCoordinador; elemento('resultado').hidden=true;
+    elemento('etiqueta-estado').textContent=t('shift.draftUnsaved');
+    textoPublicar(t('shift.publish')); mostrarPaso(1); resumen(); actividad.focus();
+  }
+  function traducirResultado() {
+    if(!estadoGuardado) return;
+    elemento('resultado-titulo').textContent=t(estadoGuardado==='publicado'?'shift.published':'shift.draftSaved');
+    elemento('resultado-mensaje').textContent=t(estadoGuardado==='publicado'?'shiftLive.published':'shiftLive.draftSaved');
+    elemento('resultado-id').textContent=`${t('shift.record')} ${registroId} · ${actividad.value.trim()}`;
+    elemento('etiqueta-estado').textContent=t(estadoGuardado==='publicado'?'shift.publishedCheck':'shift.draftSavedCheck');
+  }
+  const erroresAPI: Record<string,string>={
+    'No tienes permisos para esta operación.':'calendarLive.denied',
+    'Primero cambia tu contraseña temporal.':'coordModules.changePassword',
+    'No tienes una organización activa asignada.':'coordModules.noOrg',
+    'Revisa actividad, lugar, fecha, horario, cupos (1–500), funciones y estado.':'shiftLive.invalid',
+    'La fecha del turno no puede estar en el pasado.':'shift.datePast',
+    'La hora de fin debe ser posterior a la hora de inicio.':'shift.endAfterStart',
+    'No se pudo guardar el turno.':'shift.saveFailed',
+    'Revisa la descripción, categoría y visibilidad del evento.':'eventos.metaInvalida',
+    'Un evento público necesita descripción, categoría y fotografía.':'eventos.publicoInvalido',
+    'Fotografía inválida. Usa JPEG, PNG o WebP, máximo 2 MB y 20 megapíxeles.':'eventos.fotoInvalida',
+    'No se pudo leer el evento. Revisa el tamaño y el formato.':'eventos.fotoInvalida',
+    'Demasiadas creaciones. Intenta más tarde.':'eventos.limite',
+    'La hora de inicio del evento público ya pasó.':'eventos.horaPasada'
+  };
+  async function guardar(estado: 'borrador'|'publicado') {
+    if(guardando||estadoGuardado||envioIncierto) return;
+    if(!autorizado){mensaje('shift.loginFirst');errorActual=true;actualizarEstadoUI();informarMultimodal('error',t('shift.loginShort'));return;}
+    errorActual=false;
+    if(!validarPaso1()||!validarPaso2()) return;
+    const datosRevisados = camposValidables.map(c=>c.value);
+    const eventoRevisado = firmaEvento();
+    const accion = t(estado==='publicado'?'shift.publish':'shift.saveDraft');
+    if(!await confirmarDialogo(t(estado==='publicado'&&visibilidadEvento.value==='publico'?'eventos.confirmPublico':estado==='publicado'?'shiftLive.confirmPublish':'shiftLive.confirmDraft'),{titulo:accion,aceptar:accion})){notificar('cancelacion',t('shiftLive.cancelled'),t('shiftLive.cancelled'));return;}
+    if(guardando||estadoGuardado||envioIncierto||!autorizado||verificando||firmaEvento()!==eventoRevisado||camposValidables.some((c,i)=>c.value!==datosRevisados[i])||!validarPaso1()||!validarPaso2())return;
+    guardando=true; estadoEnviando=estado; actualizarEstadoUI();
+    textoPublicar(t(estado==='publicado'?'shift.publishingShort':'shift.publish'));
+    borrador.textContent=t(estado==='borrador'?'shift.saving':'shift.saveDraft');
+    publicar.setAttribute('aria-busy','true'); mensaje('shift.savingMysql',false);
+    const datos={titulo:actividad.value.trim(),ubicacion:lugar.value.trim(),fecha:fecha.value,hora_inicio:inicio.value,hora_fin:fin.value,cupos:Number(cupos.value),funciones:funciones.value.trim(),estado,...datosEvento()};
+    const ctrl=new AbortController(); const timeout=window.setTimeout(()=>ctrl.abort(),15000);
+    try {
+      const respuesta=await fetch('http://localhost:3006/api/turnos',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos),signal:ctrl.signal});
+      if(respuesta.status===401){window.location.replace('/login');return;}
+      const resultado=await respuesta.json().catch(()=>null);
+      if(!respuesta.ok){
+        if(respuesta.status>=500){envioIncierto=true;throw new Error('shiftLive.uncertain');}
+        throw new Error(erroresAPI[resultado?.mensaje]||'shift.saveFailed');
       }
-
-      const resultado = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(
-          resultado.mensaje || t('shift.saveFailed')
-        );
-      }
-
-      // La respuesta exitosa del servidor confirma el guardado.
-      if (estado === 'publicado') {
-        informarMultimodal('exito', t('shift.publishedMysql'));
-      }
-
-      formulario.hidden = true;
-      elemento('resultado').hidden = false;
-      mensaje('');
-
-      elemento('resultado-titulo').textContent =
-        estado === 'publicado'
-          ? t('shift.published')
-          : t('shift.draftSaved');
-
-      elemento('resultado-mensaje').textContent = resultado.mensaje;
-
-      elemento('resultado-id').textContent =
-        `${t('shift.record')} ${resultado.turno.id_turno} · ${datos.titulo}`;
-
-      estadoGuardado = estado;
-      elemento('etiqueta-estado').textContent =
-        estado === 'publicado'
-          ? t('shift.publishedCheck')
-          : t('shift.draftSavedCheck');
-
-      const enlace =
-        document.getElementById('ver-calendario') as HTMLAnchorElement;
-
-      enlace.href =
-        `/calendario?modo=real&fecha=${encodeURIComponent(datos.fecha)}`;
-
-      elemento('resultado').focus();
-
-    } catch (error) {
-      const descripcion = error instanceof Error
-        ? error.message
-        : t('shift.unexpectedError');
-      mensaje(descripcion);
-      informarMultimodal('error', descripcion);
-
+      if(!resultado?.turno||!Number.isSafeInteger(Number(resultado.turno.id_turno))||Number(resultado.turno.id_turno)<=0||resultado.turno.estado!==estado){envioIncierto=true;throw new Error('shiftLive.uncertain');}
+      registroId=Number(resultado.turno.id_turno); estadoGuardado=estado; formulario.hidden=true; elemento('resultado').hidden=false;
+      publicadoPublico=estado==='publicado'&&resultado.turno.visibilidad==='publico'; elemento('retirar-evento').hidden=!publicadoPublico;
+      mensaje(''); elemento('resultado-icono').innerHTML=obtenerIcono('exito'); traducirResultado();
+      (elemento('ver-calendario') as HTMLAnchorElement).href=`/calendario?fecha=${encodeURIComponent(datos.fecha)}&turno=${registroId}`;
+      informarMultimodal('exito',t(estado==='publicado'?'shiftLive.published':'shiftLive.draftSaved')); elemento('resultado').focus();
+    } catch(e) {
+      errorActual=true; const conocida=e instanceof Error&&t(e.message,'es')!==e.message;
+      if(!conocida) envioIncierto=true;
+      const clave=envioIncierto?'shiftLive.uncertain':(e as Error).message;
+      mensaje(clave); informarMultimodal('error',t(clave));
     } finally {
-      guardando = false;
-      publicar.disabled = false;
-      borrador.disabled = false;
-      // El componente multimodal controla la etiqueta del botón
-      // cuando el resultado es éxito o error.
-      if (estado === 'borrador') textoPublicar(t('shift.publish'));
-      borrador.textContent = t('shift.saveDraft');
+      window.clearTimeout(timeout); guardando=false; estadoEnviando=null;
+      publicar.removeAttribute('aria-busy'); textoPublicar(t('shift.publish')); borrador.textContent=t('shift.saveDraft'); actualizarEstadoUI();
     }
   }
-
-  
-publicar.addEventListener('click', () => {
-  // Prepara el audio durante el clic del usuario.
-  multimodal?.dispatchEvent(
-    new Event('multimodal:preparar')
-  );
-
-  // La función guardar activa progreso al enviar
-  // la solicitud y éxito o error al recibir respuesta.
-  void guardar('publicado');
-});
-
-  borrador.addEventListener('click', () => guardar('borrador'));
-
-  elemento('crear-otro').addEventListener('click', () => {
-    reiniciarMultimodal();
-    vista.value = 'real';
-    cambiarVista();
-    actividad.focus();
+  publicar.addEventListener('click',()=>{void reproducirSonido('pulsacion');void guardar('publicado');});
+  borrador.addEventListener('click',()=>void guardar('borrador'));
+  formulario.addEventListener('submit',e=>e.preventDefault());
+  elemento('crear-otro').addEventListener('click',reiniciarFormulario);
+  elemento('retirar-evento').addEventListener('click',async()=>{
+    if(retirandoEvento||!publicadoPublico||!registroId)return;
+    const id=registroId;
+    if(!await confirmarDialogo(t('eventos.confirmRetirar'),{titulo:t('eventos.retirar'),aceptar:t('eventos.retirar')}))return;
+    if(retirandoEvento||!publicadoPublico||registroId!==id)return;
+    retirandoEvento=true; const boton=elemento('retirar-evento') as HTMLButtonElement; const otro=elemento('crear-otro') as HTMLButtonElement; boton.disabled=otro.disabled=true;
+    const ctrl=new AbortController();const timer=window.setTimeout(()=>ctrl.abort(),15000);
+    try{
+      const respuesta=await fetch(`http://localhost:3006/api/turnos/${id}/retirar-publicacion`,{method:'PATCH',credentials:'include',signal:ctrl.signal});
+      if(respuesta.status===401){window.location.replace('/login');return;}
+      const datos=await respuesta.json();if(!respuesta.ok||datos.estado!=='ok'||datos.visibilidad!=='privado')throw new Error();
+      publicadoPublico=false; visibilidadEvento.value='privado'; destacadoEvento.checked=false; boton.hidden=true;
+      mensaje('eventos.retirado',false);notificar('exito',t('eventos.retirado'),t('eventos.retirar'));
+    }catch{mensaje('eventos.errorRetirar');notificar('error',t('eventos.errorRetirar'),t('eventos.retirar'));}
+    finally{window.clearTimeout(timer);retirandoEvento=false;boton.disabled=otro.disabled=false;}
   });
-
-  // OBTENER EL COORDINADOR AUTENTICADO
-  document.addEventListener(
-    'volunturno:autorizado',
-    async () => {
-      try {
-        const respuesta = await fetch(
-          'http://localhost:3006/api/auth/me',
-          { credentials: 'include' }
-        );
-
-        if (!respuesta.ok) {
-          throw new Error(t('shift.loginInvalid'));
-        }
-
-        const datos = await respuesta.json();
-        const usuario = datos.usuario;
-
-        if (
-          usuario.rol !== 'coordinador' ||
-          Boolean(
-            usuario.requiereCambio ||
-            usuario.requiere_cambio_password
-          )
-        ) {
-          window.location.replace('/login');
-          return;
-        }
-
-        nombreCoordinador =
-          `${usuario.nombre} ${usuario.apellido}`.trim();
-
-        autorizado = true;
-
-        if (vista.value === 'real') {
-          responsable.value = nombreCoordinador;
-        }
-
-        resumen();
-
-      } catch {
-        mensaje(
-          t('shift.identifyError')
-        );
-      }
-    },
-    { once: true }
-  );
-
-  mostrarPaso(1);
-  resumen();
-  aplicarTraducciones();
-
-  // Actualizar textos al cambiar idioma sin borrar datos ni cambiar el paso actual.
-  document.addEventListener('volunturno:idioma', () => {
+  async function verificarCoordinador(){
+    verificando=true;errorPersistente=false;actualizarEstadoUI();
+    const ctrl=new AbortController(); const timeout=window.setTimeout(()=>ctrl.abort(),15000);
+    try {
+      const respuesta=await fetch('http://localhost:3006/api/auth/me',{credentials:'include',signal:ctrl.signal});
+      if(respuesta.status===401){window.location.replace('/login');return;}
+      if(!respuesta.ok) throw new Error();
+      const datos=await respuesta.json(); const usuario=datos.usuario;
+      if(!usuario||usuario.rol!=='coordinador'||Boolean(usuario.requiereCambio||usuario.requiere_cambio_password)){window.location.replace('/login');return;}
+      nombreCoordinador=`${usuario.nombre||''} ${usuario.apellido||''}`.trim(); if(!nombreCoordinador) throw new Error();
+      autorizado=true; responsable.value=nombreCoordinador; limpiarErrorCampo(responsable); mensaje('');
+    } catch {autorizado=false;errorPersistente=true;mensaje('shift.identifyError');}
+    finally {window.clearTimeout(timeout);verificando=false;resumen();}
+  }
+  elemento('reintentar-coordinador').addEventListener('click',()=>void verificarCoordinador());
+  // Traducir las etiquetas del componente multimodal sin reemplazar sus controles.
+  for(const [selector,clave] of [['[data-sonido]','shiftLive.sound'],['[data-vibracion]','shiftLive.vibration']]){
+    const label=multimodal?.querySelector(selector)?.closest('label');
+    if(label){for(const n of Array.from(label.childNodes)) if(n.nodeType===Node.TEXT_NODE) n.remove(); const span=document.createElement('span'); marcarTexto(span,clave);label.append(span);}
+  }
+  function actualizarIdioma(){
     aplicarTraducciones();
-    const titulos = [t('shift.advice'), t('shift.adviceStaff'), t('shift.adviceReady')];
-    const consejos = [t('shift.adviceGeneral'), t('shift.adviceStaffText'), t('shift.adviceReadyText')];
-    elemento('titulo-lateral').textContent = titulos[paso - 1];
-    elemento('consejo-lateral').textContent = consejos[paso - 1];
-    elemento('numero-paso').textContent = t('shift.stepCounter').replace('{n}', String(paso));
-    elemento('etiqueta-estado').textContent = estadoGuardado === 'publicado' ? t('shift.publishedCheck') : estadoGuardado === 'borrador' ? t('shift.draftSavedCheck') : t('shift.draftUnsaved');
-    elemento('resultado-titulo').textContent = estadoGuardado === 'publicado' ? t('shift.published') : estadoGuardado === 'borrador' ? t('shift.draftSaved') : t('shift.saved');
-    if (!guardando) textoPublicar(t('shift.publish'));
-    if (!guardando) borrador.textContent = t('shift.saveDraft');
-    elemento('origen').textContent = modoDemostracion() ? t('shift.demoNote') : t('shift.realNote');
-    if (paso === 3) actualizarRevision();
+    const titulos=['shift.advice','shift.adviceStaff','shift.adviceReady'];
+    const consejos=['shift.adviceGeneral','shift.adviceStaffText','shift.adviceReadyText'];
+    elemento('titulo-lateral').textContent=t(titulos[paso-1]); elemento('consejo-lateral').textContent=t(consejos[paso-1]);
+    elemento('numero-paso').textContent=t('shift.stepCounter').replace('{n}',String(paso));
+    for(const [item,clave] of erroresCampos) errorEnCampo(item,clave);
+    if(claveMensaje) mensaje(claveMensaje,mensajeEsError);
+    textoPublicar(t(estadoEnviando==='publicado'?'shift.publishingShort':'shift.publish')); borrador.textContent=t(estadoEnviando==='borrador'?'shift.saving':'shift.saveDraft');
+    mostrarErrorEvento(errorEvento); actualizarFoto(); if(paso===3) actualizarRevision();
+    if(estadoGuardado) traducirResultado(); else elemento('etiqueta-estado').textContent=t('shift.draftUnsaved');
     resumen();
+  }
+  document.addEventListener('volunturno:idioma',actualizarIdioma);
+  elemento('cancelar-creacion').addEventListener('click',async()=>{
+    if(guardando||envioIncierto) return;
+    const revisado=camposValidables.map(c=>c.value); const eventoRevisado=firmaEvento();
+    if(!await confirmarDialogo(t('shift.cancelQuestion'),{tipo:'advertencia',titulo:t('shift.cancel'),aceptar:t('dialogos.discard'),cancelar:t('dialogos.keep')})) return;
+    if(guardando||envioIncierto||estadoGuardado||firmaEvento()!==eventoRevisado||camposValidables.some((c,i)=>c.value!==revisado[i]))return;
+    // Mantener el aviso visible en esta página: limpiar el formulario sin navegar.
+    reiniciarFormulario(); informarMultimodal('cancelacion',t('shift.cancelMessage'));
   });
-
-const cancelarCreacion = document.getElementById(
-  'cancelar-creacion'
-) as HTMLButtonElement | null;
-
-cancelarCreacion?.addEventListener('click', () => {
-  if (guardando) return;
-
-  // El usuario confirma que desea abandonar el formulario.
-  const confirmado = window.confirm(
-    '¿Deseas cancelar la creación del turno? ' +
-    'Los datos que no guardaste se perderán.'
-  );
-
-  if (!confirmado) return;
-
-  // Reproducir firma suave y descendente.
-  informarMultimodal(
-    'cancelacion',
-    t('shift.cancelMessage')
-  );
-
-  // Permitir que el usuario perciba la confirmación
-  // antes de salir del formulario.
-  window.setTimeout(() => {
-    window.location.assign('/calendario');
-  }, 900);
-});
-
+  mostrarPaso(1); actualizarIdioma(); void verificarCoordinador();
 </script>
+<style is:global>
+  .vt42-estado { border:1px solid var(--vt-border,#cbd5e1); background:var(--vt-card,#fff); color:var(--vt-foreground,#0f172a); }
+  .vt42-ideal { border-color:#15803d; } .vt42-partial { border-color:#b45309; } .vt42-error { border-color:#b91c1c; } .vt42-loading { border-color:#2563eb; }
+  .vt42-icono { display:inline-flex; vertical-align:middle; width:22px; height:22px; margin-inline-end:8px; }
+  .vt42-icono svg { width:100%; height:100%; }
+  .vt-turno-gris { background:#e2e8f0; color:#334155; } .dark .vt-turno-gris {background:#334155;color:#f1f5f9;}
+  [hidden] {display:none!important;}
+</style>

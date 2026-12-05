@@ -21,6 +21,7 @@
     "express-rate-limit": "^8.7.3",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.6",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "sharp": "^0.34.5"
   }
 }

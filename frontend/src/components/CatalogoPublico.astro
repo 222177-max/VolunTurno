@@ -1,0 +1,49 @@
+---
+import '../styles/catalogo-publico.css';
+import { CATEGORIAS_PUBLICAS } from '../utils/catalogo-publico.mjs';
+const base = import.meta.env.PUBLIC_API_URL || 'http://localhost:3006';
+const etiquetas = ['Medio ambiente','Rescate','Apoyo social','Educación','Salud','Otros'];
+---
+<div class="vt-catalogo" id="catalogo-publico" data-api={base}>
+  <section class="vt-banner" id="eventos-destacados" aria-labelledby="vt-banner-title" hidden>
+    <h2 class="vt-cat-sr" id="vt-banner-title" data-i18n="catalogo.destacados">Eventos destacados</h2>
+    <div class="vt-banner-stage" id="vt-banner-stage" role="group" aria-roledescription="carrusel" aria-label="Eventos destacados" data-i18n-aria-label="catalogo.destacados">
+      <div class="vt-bento"><div id="vt-banner-slide" aria-live="off"></div><aside class="vt-bento-aside"><div id="vt-banner-agenda" class="vt-agenda"></div><div class="vt-bento-org"><h3 data-i18n="publicV4.orgs">Organizaciones</h3><p data-i18n="publicV4.orgIntro">Conoce quién organiza las próximas actividades.</p><a href="#organizaciones-publicas" class="vt-ui-button vt-ui-button--outline" data-i18n="publicV4.orgExplore">Explorar organizaciones</a></div></aside></div>
+      <div class="vt-banner-controls" id="vt-banner-controls" hidden>
+        <button type="button" class="vt-ui-button vt-ui-button--outline" id="vt-anterior" aria-label="Anterior" data-i18n-aria-label="catalogo.anterior"><span aria-hidden="true">←</span></button>
+        <button type="button" class="vt-ui-button vt-ui-button--outline" id="vt-pausa" aria-pressed="false">Pausar rotación</button>
+        <span id="vt-banner-pos" aria-live="off"></span>
+        <button type="button" class="vt-ui-button vt-ui-button--outline" id="vt-siguiente" aria-label="Siguiente" data-i18n-aria-label="catalogo.siguiente"><span aria-hidden="true">→</span></button>
+      </div>
+      <p class="vt-cat-sr" id="vt-banner-live" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="eventos" class="vt-eventos" aria-labelledby="vt-eventos-title">
+    <div class="vt-cat-heading"><div><h2 id="vt-eventos-title" data-i18n="publicV4.upcoming">Próximas actividades</h2></div><button id="vt-catalogo-refresh" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.refresh">Actualizar</button></div>
+    <div id="vt-catalogo-status" class="vt-ui-alert vt-ui-alert--info vt-cat-status" role="status" aria-live="polite" data-i18n="catalogo.loading">Cargando eventos…</div>
+    <div id="vt-catalogo-loading" class="vt-catalogo-grid" aria-hidden="true"><div class="vt-ui-skeleton vt-evento-skeleton"></div><div class="vt-ui-skeleton vt-evento-skeleton"></div><div class="vt-ui-skeleton vt-evento-skeleton"></div></div>
+    <div id="vt-catalogo-content" hidden>
+      <div class="vt-filtros">
+        <div><label for="vt-busqueda" data-i18n="catalogo.buscar">Buscar eventos</label><input id="vt-busqueda" type="search" class="vt-ui-input" maxlength="120" placeholder="Evento, organización o lugar" data-i18n-placeholder="catalogo.buscarPlaceholder"/></div>
+        <div><label for="vt-categoria" data-i18n="eventos.categoria">Categoría</label><select id="vt-categoria" class="vt-ui-input"><option value="" data-i18n="catalogo.todas">Todas las categorías</option>{CATEGORIAS_PUBLICAS.map((c,i)=><option value={c} data-i18n={`eventos.${c}`}>{etiquetas[i]}</option>)}</select></div>
+        <button id="vt-limpiar" class="vt-ui-button vt-ui-button--outline" type="button" data-i18n="catalogo.limpiar">Limpiar filtros</button>
+      </div>
+      <p id="vt-resultados" class="vt-cat-results" role="status" aria-live="polite"></p>
+      <div id="vt-catalogo-grid" class="vt-catalogo-grid"></div>
+      <nav id="vt-paginas" class="vt-paginas" aria-label="Páginas de eventos" data-i18n-aria-label="catalogo.paginas" hidden><button id="vt-pagina-anterior" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.anterior">Anterior</button><span id="vt-pagina-actual"></span><button id="vt-pagina-siguiente" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.siguiente">Siguiente</button></nav>
+    </div>
+    <noscript><p data-i18n="catalogo.javascript">Activa JavaScript para consultar los eventos.</p></noscript>
+  </section>
+  <section id="organizaciones-publicas" class="vt-org-section" aria-labelledby="vt-org-title">
+    <h2 id="vt-org-title" data-i18n="publicV4.orgs">Organizaciones</h2>
+    <p class="vt-org-hint" data-i18n="publicV4.orgIntro">Conoce quién organiza las próximas actividades.</p>
+    <p id="vt-org-status" role="status" aria-live="polite" class="vt-org-hint"></p>
+    <div id="vt-org-grid" class="vt-org-grid"></div>
+  </section>
+</div>
+<script>
+import { iniciarCatalogo } from '../utils/catalogo-ui.mjs';
+import { traducir, traducirConDatos, idiomaActual } from '../utils/i18n';
+const raiz = document.getElementById('catalogo-publico');
+if(raiz) iniciarCatalogo(raiz, {traducir, traducirConDatos, idiomaActual});
+</script>

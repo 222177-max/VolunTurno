@@ -1,0 +1,11 @@
+.registro-site{min-height:100dvh;background:var(--vt-background);color:var(--vt-foreground)}
+.registro-main{width:min(100%,35rem);margin:auto;padding:clamp(1rem,5vw,3rem);box-sizing:border-box}
+.registro-card{display:grid;gap:1rem;padding:clamp(1rem,4vw,2rem);box-shadow:none;min-width:0}
+.registro-logo{width:190px;max-width:100%;height:auto;background:white;border-radius:.5rem;justify-self:center}
+.registro-card h1{text-align:center;font-size:clamp(1.4rem,4vw,1.8rem);font-weight:750;line-height:1.25}
+.registro-muted{color:var(--vt-muted-foreground);font-size:.9rem;line-height:1.65}
+.registro-card fieldset{padding:0;border:0;margin:0;min-width:0;display:grid;gap:.75rem}
+.registro-card label{font-weight:600;font-size:.9rem}.registro-card input:not([type=checkbox]){width:100%;min-width:0}.registro-card button,.registro-card a{min-height:44px;text-align:center}
+.registro-card .registro-back{display:grid;place-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--vt-foreground);font-size:.9rem}
+.registro-card [hidden]{display:none!important}.registro-check{display:flex;align-items:center;gap:.65rem;min-height:44px}.registro-check input{accent-color:var(--vt-primary);width:1.1rem;height:1.1rem}
+.registro-card [aria-invalid=true]{border-color:var(--vt-error,#b91c1c)}
