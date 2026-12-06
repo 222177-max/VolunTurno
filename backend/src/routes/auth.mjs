@@ -4,10 +4,14 @@
     import { rateLimit } from 'express-rate-limit';
     import db from '../config/db.mjs';
 import registroRouter from './registro.mjs';
+import recuperacionRouter from './recuperacion.mjs';
+import googleRouter, { completarVinculo, limpiarGoogle } from './google.mjs';
 
     // Crear las rutas de autenticación
     const router = Router();
     router.use(registroRouter);
+    router.use('/recuperacion', recuperacionRouter);
+    router.use('/google', googleRouter);
 
     // Nombre de la cookie que guardará la sesión
     const COOKIE = 'volunturno_sesion';
@@ -52,7 +56,7 @@ import registroRouter from './registro.mjs';
         // Buscar el usuario en MySQL
         const [usuarios] = await db.execute(
         `SELECT id_usuario, nombre, apellido, correo,
-                rol, requiere_cambio_password
+                rol, requiere_cambio_password, sesion_version
         FROM usuarios
         WHERE id_usuario = ? AND activo = 1 AND correo_verificado = 1
         LIMIT 1`,
@@ -63,6 +67,14 @@ import registroRouter from './registro.mjs';
         return res.status(401).json({
             mensaje: 'La cuenta no está disponible.'
         });
+        }
+
+        if (!Number.isInteger(datos.sv) ||
+            datos.sv !== usuarios[0].sesion_version) {
+          res.clearCookie(COOKIE, cookieOptions);
+          return res.status(401).json({
+            mensaje: 'Tu sesión ya no es válida. Inicia sesión nuevamente.'
+          });
         }
 
         req.usuario = usuarios[0];
@@ -95,7 +107,7 @@ import registroRouter from './registro.mjs';
         // Buscar el correo en MySQL
         const [usuarios] = await db.execute(
         `SELECT id_usuario, nombre, apellido, correo,
-                password_hash, rol, requiere_cambio_password
+                password_hash, rol, requiere_cambio_password, sesion_version
         FROM usuarios
         WHERE correo = ? AND activo = 1 AND correo_verificado = 1
         LIMIT 1`,
@@ -114,9 +126,15 @@ import registroRouter from './registro.mjs';
         });
         }
 
+        if (req.body?.vincularGoogle === true && !(await completarVinculo(req,res,usuario))) {
+          return res.status(409).json({mensaje: 'No se pudo vincular Google. Vuelve a iniciar el proceso o accede sin vincular.'});
+        }
+
+        limpiarGoogle(res);
+
         // Crear token de sesión válido durante 8 horas
         const token = jwt.sign(
-        { sub: String(usuario.id_usuario) },
+        { sub: String(usuario.id_usuario), sv: usuario.sesion_version },
         process.env.JWT_SECRET,
         { algorithm: 'HS256', expiresIn: '8h' }
         );
@@ -152,9 +170,10 @@ import registroRouter from './registro.mjs';
 
     // 2. CONSULTAR USUARIO ACTUAL
     router.get('/me', verificarSesion, (req, res) => {
+    const { sesion_version, ...usuarioPublico } = req.usuario;
     res.json({
         usuario: {
-        ...req.usuario,
+        ...usuarioPublico,
         requiereCambio:
             Boolean(req.usuario.requiere_cambio_password)
         }
@@ -248,13 +267,23 @@ router.post('/cambiar-password', verificarSesion, async (req, res) => {
     const nuevoHash = await bcrypt.hash(passwordNueva, 12);
 
     // Actualizar la cuenta
-    await db.execute(
+    const [resultado] = await db.execute(
       `UPDATE usuarios
        SET password_hash = ?,
-           requiere_cambio_password = 0
-       WHERE id_usuario = ?`,
-      [nuevoHash, req.usuario.id_usuario]
+           requiere_cambio_password = 0,
+           sesion_version = sesion_version + 1
+       WHERE id_usuario = ? AND activo = 1
+         AND correo_verificado = 1 AND sesion_version = ?
+         AND password_hash = ?`,
+      [nuevoHash, req.usuario.id_usuario, req.usuario.sesion_version, hashActual]
     );
+
+    if (resultado.affectedRows !== 1) {
+      res.clearCookie(COOKIE, cookieOptions);
+      return res.status(409).json({
+        mensaje: 'La cuenta cambió durante la operación. Inicia sesión nuevamente.'
+      });
+    }
 
     // Cerrar la sesión del navegador
     res.clearCookie(COOKIE, cookieOptions);
@@ -275,6 +304,7 @@ router.post('/cambiar-password', verificarSesion, async (req, res) => {
 
     // 4. CERRAR SESIÓN
     router.post('/logout', (req, res) => {
+    limpiarGoogle(res);
     res.clearCookie(COOKIE, cookieOptions);
 
     res.json({

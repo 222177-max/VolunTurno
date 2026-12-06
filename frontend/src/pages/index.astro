@@ -1,33 +1,61 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CabeceraPublica from '../components/CabeceraPublica.astro';
-import CatalogoPublico from '../components/CatalogoPublico.astro';
+import IconoPublico from '../components/IconoPublico.astro';
+import '../styles/portada-2026.css';
+const pasos = [
+  {icono:'user',titulo:'homeV5.step1',descripcion:'homeV5.step1Desc',es:'Crea tu cuenta',esDesc:'Regístrate como voluntario y verifica tu correo.'},
+  {icono:'team',titulo:'homeV5.step2',descripcion:'homeV5.step2Desc',es:'Elige y participa',esDesc:'Explora organizaciones y solicita tu ingreso.'},
+  {icono:'calendar',titulo:'homeV5.step3',descripcion:'homeV5.step3Desc',es:'Organiza tus turnos',esDesc:'Consulta tus actividades y confirma tu participación.'}
+];
 ---
-<Layout title="VolunTurno · Gestión de voluntariado">
-  <div class="public-site">
+<Layout title="VolunTurno · Voluntariado y comunidad">
+  <div class="vt-home">
     <CabeceraPublica portada={true}/>
-    <main id="contenido-principal" tabindex="-1" class="public-main">
-      <section class="public-intro" aria-labelledby="hero-title">
-        <div><h1 id="hero-title" data-i18n="publicV4.title">Haz que tu tiempo cuente.</h1><p data-i18n="publicV4.intro">Encuentra actividades y conecta con tu comunidad.</p></div>
-        <a href="#eventos" class="vt-ui-button vt-ui-button--outline" data-i18n="publicV4.explore">Explorar actividades</a>
+    <main id="contenido-principal" class="vt-home-main" tabindex="-1">
+      <section class="vt-home-hero" id="inicio" aria-labelledby="vt-home-title">
+        <div class="vt-home-hero-copy">
+          <p class="vt-home-eyebrow" data-i18n="homeV5.eyebrow">Voluntariado organizado</p>
+          <h1 id="vt-home-title"><span data-i18n="homeV5.hero1">Conecta tu tiempo con un</span> <span class="vt-home-hero-emphasis" data-i18n="homeV5.hero2">impacto real</span></h1>
+          <p class="vt-home-hero-lead" data-i18n="homeV5.lead">Organiza, participa y gestiona actividades de voluntariado en tu comunidad.</p>
+        </div>
+        <div class="vt-home-hero-art">
+          <img src="/img/portada-equipo.webp" alt="Voluntarios plantando un árbol" data-i18n-alt="homeV5.heroAlt" width="760" height="390" decoding="async" fetchpriority="high"/>
+        </div>
       </section>
-      <CatalogoPublico/>
+      <section class="vt-home-benefits" aria-label="Ventajas de VolunTurno" data-i18n-aria-label="homeV5.benefitsLabel">
+        {pasos.map((paso,i)=><article class="vt-home-benefit"><div class="vt-home-benefit-icon"><IconoPublico nombre={['calendar','team','sprout'][i]} size={26}/></div><div><h2 data-i18n={`homeV5.benefit${i+1}`}>{['Encuentra actividades','Colabora con organizaciones','Genera un impacto positivo'][i]}</h2><p data-i18n={`homeV5.benefit${i+1}Desc`}>{['Participa en campañas y eventos reales.','Apoya iniciativas de tu comunidad.','Contribuye con acciones reales.'][i]}</p></div></article>)}
+      </section>
+      <section class="vt-home-section" id="como-funciona" aria-labelledby="vt-home-feature-title">
+        <div class="vt-home-section-heading"><h2 id="vt-home-feature-title" data-i18n="publicV4.upcoming">Próximas actividades</h2><a class="vt-home-back" href="/actividades-publicas#eventos" data-i18n="catalogo.verTodos">Ver todos los eventos</a></div>
+        <div id="vt-home-feature" data-api={import.meta.env.PUBLIC_API_URL || 'http://localhost:3006'}>
+          <p id="vt-home-status" role="status" data-i18n="catalogo.loading">Cargando eventos…</p>
+          <div id="vt-home-cards" class="vt-home-cards"></div>
+          <nav id="vt-home-controls" class="vt-home-carousel-controls" aria-label="Páginas de eventos" data-i18n-aria-label="catalogo.paginas" hidden>
+            <button id="vt-home-prev" class="vt-home-btn vt-home-btn-outline" type="button" aria-label="Anterior" data-i18n-aria-label="catalogo.anterior"><span aria-hidden="true">←</span></button>
+            <span id="vt-home-position" role="status" aria-live="polite"></span>
+            <button id="vt-home-next" class="vt-home-btn vt-home-btn-outline" type="button" aria-label="Siguiente" data-i18n-aria-label="catalogo.siguiente"><span aria-hidden="true">→</span></button>
+          </nav>
+          <button id="vt-home-retry" class="vt-home-btn vt-home-btn-outline" type="button" hidden data-i18n="membership.refresh">Actualizar</button>
+        </div>
+      </section>
     </main>
-    <footer class="public-footer"><span>© 2026 VolunTurno</span><a href="/login" data-i18n="publicSite.login">Iniciar sesión</a></footer>
+    <footer class="vt-home-footer"><div class="vt-home-footer-inner"><span>© {new Date().getFullYear()} VolunTurno · <span data-i18n="publicSite.footer">Sistema de gestión de turnos y voluntarios</span></span></div></footer>
   </div>
 </Layout>
-<style>
-.public-site{min-height:100dvh;background:var(--vt-background);color:var(--vt-foreground);display:flex;flex-direction:column}
-.public-main{width:100%;max-width:76rem;margin:0 auto;flex:1;padding:0 clamp(1rem,3vw,2rem) 2rem;box-sizing:border-box;min-width:0}
-.public-intro{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.5rem 0 0}
-.public-intro h1{font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.2;font-weight:730;letter-spacing:-.035em;margin:0 0 .35rem;overflow-wrap:anywhere}
-.public-intro p{color:var(--vt-muted-foreground);font-size:.95rem;margin:0;line-height:1.55}
-.public-footer{border-top:1px solid var(--vt-border);display:flex;justify-content:space-between;gap:1rem;padding:1rem max(1rem,calc((100% - 72rem)/2));font-size:.82rem;color:var(--vt-muted-foreground);flex-wrap:wrap}
-.public-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:540px){.public-intro{padding-top:1rem}.public-intro>a{display:none}}
-</style>
 <script>
-import { traducir, marcarTexto } from '../utils/i18n';
-function actualizarPortada(){document.title=traducir('publicSite.pageTitle');document.querySelector('meta[name="description"]')?.setAttribute('content',traducir('publicSite.meta'));const saltar=document.querySelector<HTMLElement>('.vt-saltar');if(saltar)marcarTexto(saltar,'publicSite.skip');}
-actualizarPortada();document.addEventListener('volunturno:idioma',actualizarPortada);
+  import { traducir, marcarTexto, aplicarTraducciones } from '../utils/i18n';
+  function actualizarPortada(){
+    document.title = traducir('publicSite.pageTitle');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', traducir('homeV5.meta'));
+    const saltar = document.querySelector<HTMLElement>('.vt-saltar');
+    if(saltar) marcarTexto(saltar,'publicSite.skip');
+    document.querySelectorAll<HTMLImageElement>('[data-i18n-alt]').forEach(img => {img.alt = traducir(img.dataset.i18nAlt!);});
+    aplicarTraducciones();
+  }
+  import { iniciarDestacados } from '../utils/portada-destacados.mjs';
+  import { idiomaActual, traducirConDatos } from '../utils/i18n';
+  iniciarDestacados(document.getElementById('vt-home-feature'), { traducir, traducirConDatos, idiomaActual });
+  actualizarPortada();
+  document.addEventListener('volunturno:idioma',actualizarPortada);
 </script>

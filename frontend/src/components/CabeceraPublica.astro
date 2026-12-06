@@ -2,33 +2,55 @@
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
 interface Props { portada?: boolean }
 const { portada = false } = Astro.props;
+const navegacion = [
+  {href:'/#inicio',clave:'homeV5.home',texto:'Inicio'},
+  {href:'/actividades-publicas#organizaciones-publicas',clave:'publicV4.orgs',texto:'Organizaciones'},
+  {href:'/actividades-publicas#eventos',clave:'homeV5.activities',texto:'Actividades'},
+  {href:'/#como-funciona',clave:'publicSite.how',texto:'¿Cómo funciona?'}
+];
 ---
-<header class:list={["public-header", {"public-header--portada": portada}]}>
+<header class:list={["public-header",{"public-header--portada":portada}]}>
   <div class="public-header-inner">
     <a class="public-brand" href="/" data-i18n-aria-label="publicSite.home" aria-label="Inicio de VolunTurno"><img src="/img/volunturno-logo.png" alt="VolunTurno" width="132" height="74" class="brand-logo"/></a>
-    <nav class="public-nav" aria-label="Navegación principal" data-i18n-aria-label="publicSite.nav">
-      {portada && <><a href="#eventos" data-i18n="catalogo.nav">Eventos</a><a href="#organizaciones-publicas" data-i18n="publicV4.orgs">Organizaciones</a></>}
-    </nav>
+    {portada && <nav class="public-nav public-nav-desktop" aria-label="Navegación principal" data-i18n-aria-label="publicSite.nav">{navegacion.map(n=><a href={n.href} data-i18n={n.clave}>{n.texto}</a>)}</nav>}
     <div class="public-actions">
-      {portada && <><a class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="publicSite.login">Iniciar sesión</a><a class="vt-ui-button vt-ui-button--primary" href="/registro" data-i18n="publicV4.create">Crear cuenta</a></>}
+      {portada && <div class="public-auth-actions"><a class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="publicSite.login">Iniciar sesión</a><a class="vt-ui-button vt-ui-button--primary" href="/registro" data-i18n="publicV4.create">Crear cuenta</a></div>}
       <PreferenciasUsuario publico={true}/>
+      {portada && <details class="public-mobile-menu"><summary aria-label="Abrir menú" data-i18n-aria-label="homeV5.openMenu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Menú móvil" data-i18n-aria-label="homeV5.mobileNav">{navegacion.map(n=><a href={n.href} data-i18n={n.clave}>{n.texto}</a>)}<a href="/login" data-i18n="publicSite.login">Iniciar sesión</a><a href="/registro" data-i18n="publicV4.create">Crear cuenta</a></nav></details>}
     </div>
   </div>
 </header>
 <style>
 .public-header{border-bottom:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);position:relative;z-index:30}
-.public-header-inner{max-width:76rem;margin:auto;padding:.45rem clamp(1rem,3vw,2rem);display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
-.public-brand{display:inline-flex;align-items:center;gap:.65rem;font-size:1.1rem;font-weight:750;letter-spacing:-.035em;text-decoration:none;color:inherit}
-.brand-icon{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.65rem;color:var(--vt-primary-foreground);background:var(--vt-primary)}
-.public-nav{display:flex;align-items:center;justify-content:center;gap:1.5rem;flex:1;font-size:.875rem;color:var(--vt-muted-foreground)}
-.public-nav a{text-decoration:none;color:inherit;min-height:44px;display:flex;align-items:center}
-.public-nav a:hover{text-decoration:underline;color:var(--vt-foreground)}
-.public-actions{display:flex;align-items:center;gap:.65rem;margin-left:auto;min-width:0}
+.public-header--portada{position:sticky;top:0;box-shadow:0 2px 18px rgb(15 23 42 / .025)}
+.public-header-inner{max-width:1320px;margin:auto;padding:8px clamp(16px,4.3vw,54px);display:flex;align-items:center;gap:24px;box-sizing:border-box;min-height:78px}
+.public-brand{display:inline-flex;align-items:center;flex:none;text-decoration:none;color:inherit}
+.brand-logo{display:block;width:105px;height:auto;background:#fff;border-radius:6px}
+.public-header--portada .brand-logo{width:126px}
+.public-nav{display:flex;align-items:center;justify-content:center;gap:clamp(13px,2vw,28px);flex:1;font-size:.88rem;font-weight:650;min-width:0}
+.public-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--vt-foreground);text-decoration:none;white-space:nowrap;text-underline-offset:4px}
+.public-nav a:hover{color:var(--vt-primary);text-decoration:underline}
+.public-actions{display:flex;align-items:center;gap:10px;min-width:0;margin-left:auto}
+.public-auth-actions{display:flex;align-items:center;gap:8px}
+.public-auth-actions .vt-ui-button{white-space:nowrap;min-height:44px;border-radius:11px;padding:10px 15px;font-weight:720}
 .public-actions :global(#preferencias-abrir){background:var(--vt-primary);color:var(--vt-primary-foreground);height:44px;width:44px;flex-shrink:0}
-.public-actions :global(#preferencias-panel){max-height:calc(100dvh - 7rem);box-sizing:border-box}
-@media(max-width:650px){.public-header-inner{gap:.5rem}.public-nav{order:3;flex-basis:100%;justify-content:flex-start;gap:1rem}.public-nav:empty{display:none}.public-actions{margin-left:auto}.public-actions :global(.vt-ui-button){padding:.5rem .75rem}}
-.public-header--portada .public-header-inner{padding-block:.55rem}.public-header--portada .brand-logo{width:106px}.public-header--portada .public-nav{flex-wrap:wrap;gap:.5rem 1.2rem}
-.brand-logo{width:96px;height:auto;display:block;background:#fff;border-radius:.4rem}
-
-@media(max-width:450px){.public-header--portada .brand-logo{width:76px}.public-actions{gap:.35rem}.public-actions :global(.vt-ui-button){font-size:.76rem;padding:.4rem .55rem;min-height:44px}.public-actions :global(#preferencias-abrir){width:40px;height:44px}.public-header-inner{padding-inline:.75rem}.public-nav{font-size:.8rem}}
+.public-actions :global(#preferencias-panel){max-height:calc(100dvh - 6rem);box-sizing:border-box}
+.public-mobile-menu{display:none;position:relative}
+.public-mobile-menu summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--vt-border);border-radius:12px;background:var(--vt-card);color:var(--vt-foreground);cursor:pointer}
+.public-mobile-menu summary::-webkit-details-marker{display:none}
+.public-mobile-menu nav{position:absolute;right:0;top:calc(100% + 12px);display:grid;min-width:min(300px,calc(100vw - 30px));background:var(--vt-card);border:1px solid var(--vt-border);border-radius:16px;box-shadow:0 18px 45px rgb(15 23 42 / .18);padding:8px;z-index:50}
+.public-mobile-menu nav a{display:flex;align-items:center;text-decoration:none;font-weight:650;min-height:45px;padding:9px 12px;border-radius:9px;color:var(--vt-foreground)}
+.public-mobile-menu nav a:hover,.public-mobile-menu nav a:focus-visible{background:var(--vt-secondary);color:var(--vt-primary)}
+@media(max-width:1050px){.public-header-inner{gap:14px}.public-nav{gap:13px;font-size:.82rem}.public-header--portada .brand-logo{width:112px}.public-auth-actions .vt-ui-button{padding-inline:10px;font-size:.82rem}}
+@media(max-width:850px){.public-nav-desktop,.public-auth-actions{display:none}.public-mobile-menu{display:block}.public-header-inner{min-height:69px}.public-header--portada .brand-logo{width:110px}}
+@media(max-width:420px){.public-header-inner{padding-inline:13px;gap:7px}.public-actions{gap:6px}.public-header--portada .brand-logo{width:95px}.public-actions :global(#preferencias-abrir){width:42px;height:44px}}
 </style>
+<script>
+  // El menu es nativo (<details>) y funciona sin JavaScript; mejoramos el cierre.
+  const menu = document.querySelector<HTMLDetailsElement>('.public-mobile-menu');
+  if(menu){
+    menu.querySelectorAll('a').forEach(enlace=>enlace.addEventListener('click',()=>{menu.open=false}));
+    document.addEventListener('keydown',evento=>{if(evento.key==='Escape' && menu.open){menu.open=false;menu.querySelector('summary')?.focus()}});
+    document.addEventListener('click',evento=>{if(menu.open && evento.target instanceof Node && !menu.contains(evento.target))menu.open=false});
+  }
+</script>

@@ -1,39 +1,44 @@
 ---
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
+import IconoPortal from './IconoPortal.astro';
+import '../styles/portal-2026.css';
+import '../styles/portal-visual.css';
+import '../styles/portal-emerald.css';
 interface Props {titulo:string; descripcion?:string; pagina:string}
 const {titulo,descripcion='',pagina}=Astro.props;
 const menu=[
-  {id:'portal',ruta:'/portal',clave:'vol.myShifts',texto:'Mis turnos',icono:'▣'},
-  {id:'explorar',ruta:'/explorar-organizaciones',clave:'membership.explore',texto:'Explorar organizaciones',icono:'◇'},
-  {id:'disponibilidad',ruta:'/mi-disponibilidad',clave:'vol.availability',texto:'Mi disponibilidad',icono:'▦'},
-  {id:'organizacion',ruta:'/mi-organizacion',clave:'vol.organization',texto:'Mi organización',icono:'⌂'},
-  {id:'notificaciones',ruta:'/mis-notificaciones',clave:'vol.notifications',texto:'Notificaciones',icono:'♧'}
+  {id:'portal',ruta:'/portal',clave:'portal2026.home',texto:'Inicio',icono:'home'},
+  {id:'explorar',ruta:'/explorar-organizaciones',clave:'membership.explore',texto:'Explorar organizaciones',icono:'team'},
+  {id:'disponibilidad',ruta:'/mi-disponibilidad',clave:'vol.availability',texto:'Mi disponibilidad',icono:'clock'},
+  {id:'organizacion',ruta:'/mi-organizacion',clave:'vol.organization',texto:'Mi organización',icono:'building'},
+  {id:'notificaciones',ruta:'/mis-notificaciones',clave:'vol.notifications',texto:'Notificaciones',icono:'bell'},
+  {id:'perfil',ruta:'/mi-perfil',clave:'vol.profile',texto:'Mi perfil',icono:'user'}
 ];
 ---
-<div class="min-h-dvh bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-  <div class="mx-auto flex min-h-dvh max-w-[1600px] items-start gap-4 p-3 md:p-4">
-    <aside class="vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl bg-[#103D32] p-4 text-white shadow-sm md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start" aria-label="Navegación de voluntarios" data-i18n-aria-label="volLive.nav">
-      <a href="/portal" class="mb-1 text-base font-bold">🌱 VolunTurno</a>
+<div data-portal-page={pagina} class="vt-portal-shell min-h-dvh bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+  <div class="vt-portal-frame mx-auto flex min-h-dvh max-w-[1600px] items-start gap-4 p-3 md:p-4">
+    <aside class="vt-portal-nav vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl bg-[#103D32] p-4 text-white shadow-sm md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start" aria-label="Navegación de voluntarios" data-i18n-aria-label="volLive.nav">
+      <a href="/portal" class="vt-portal-brand mb-1 flex items-center gap-2 text-base font-bold"><img src="/img/volunturno-logo.png" alt="" width="42" height="42"/><span>VolunTurno</span></a>
       <p id="portal-org-lateral" class="mb-7 text-xs text-emerald-100" data-i18n="vol.volunteer">Voluntariado</p>
       <nav aria-label="Secciones del voluntario" data-i18n-aria-label="volLive.nav" class="min-h-0 flex-1 overflow-y-auto">
         <ul class="space-y-2">{menu.map(item=><li><a href={item.ruta} aria-current={pagina===item.id?'page':undefined}
           class:list={['flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white',pagina===item.id?'bg-emerald-700 font-semibold text-white':'']}>
-          <span aria-hidden="true" class="w-5">{item.icono}</span><span data-i18n={item.clave}>{item.texto}</span>
+          <span aria-hidden="true" class="shrink-0"><IconoPortal nombre={item.icono} size={20}/></span><span data-i18n={item.clave}>{item.texto}</span>
         </a></li>)}</ul>
       </nav>
-      <button type="button" data-portal-salir class="mt-6 min-h-11 rounded-lg border border-white/20 px-3 py-2.5 text-sm hover:bg-white/10" data-i18n="shell.logout">Cerrar sesión</button>
+      <button type="button" data-portal-salir class="vt-portal-logout mt-6 min-h-11 rounded-lg border border-white/20 px-3 py-2.5 text-sm hover:bg-white/10"><IconoPortal nombre="logout" size={20}/><span data-i18n="shell.logout">Cerrar sesión</span></button>
     </aside>
     <div class="min-w-0 flex-1">
-      <header class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4 shadow-sm dark:bg-slate-900">
+      <header class="vt-portal-header mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4 shadow-sm dark:bg-slate-900">
         <div><p class="text-sm font-semibold"><span data-i18n="volLive.orgLabel">Organización</span>: <span id="portal-org-nombre" data-i18n="shell.loadingOrganization">Cargando organización...</span></p>
         <p id="portal-nombre-usuario" class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="shell.verifying">Verificando usuario...</p></div>
-        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications">♧</a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /></div>
+        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications"><IconoPortal nombre="bell" /></a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /></div>
       </header>
-      <nav class="mb-4 flex gap-2 overflow-x-auto rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios" data-i18n-aria-label="volLive.mobileNav">
+      <nav class="vt-portal-mobile mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios" data-i18n-aria-label="volLive.mobileNav">
         {menu.map(item=><a href={item.ruta} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']} data-i18n={item.clave}>{item.texto}</a>)}
         <button type="button" data-portal-salir class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-i18n="shell.logout">Salir</button>
       </nav>
-      <section class="mb-5"><h1 class="text-2xl font-bold tracking-tight" data-i18n={`vol.page.${pagina}`}>{titulo}</h1>
+      <section class:list={["vt-portal-page-heading mb-5",pagina==='portal'?'vt-portal-heading':'']}><h1 class="text-2xl font-bold tracking-tight" data-i18n={`vol.page.${pagina}`}>{titulo}</h1>
         {descripcion&&<p class="mt-1 text-sm text-slate-600 dark:text-slate-400" data-i18n={`vol.description.${pagina}`}>{descripcion}</p>}</section>
       <main id="contenido-principal" tabindex="-1" class="hidden" aria-busy="true"><slot /></main>
       <div id="portal-verificando" role="status" class="space-y-3 rounded-xl border p-4"><p data-i18n="shell.verifying">Verificando usuario...</p><div class="vt-ui-skeleton h-12 rounded-lg" aria-hidden="true"></div></div>

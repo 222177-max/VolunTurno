@@ -1,0 +1,51 @@
+/* Plantilla comun de acceso: el contenido crece si hay errores o texto ampliado. */
+.vt-access-page--uniform .public-header .public-header-inner { min-height:62px; padding-block:4px; }
+.vt-access-page--uniform .public-header .brand-logo { width:88px; height:auto; }
+.vt-access-page--uniform .vt-access-main { flex:1 0 auto; min-height:0; padding:clamp(.65rem,2vw,1.4rem) clamp(.75rem,3vw,2rem); align-content:center; }
+.vt-access-page--uniform .vt-access-frame { width:min(100%,64rem); grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); border-radius:1rem; }
+.vt-access-page--uniform .vt-access-frame .vt-access-story { position:relative; isolation:isolate; padding:clamp(1.25rem,3vw,2rem); justify-content:flex-end; min-height:26rem; overflow:hidden; }
+.vt-access-page--uniform .vt-login-photo { position:absolute; inset:0; z-index:-2; }
+.vt-access-page--uniform .vt-login-photo img { width:100%; height:100%; object-fit:cover; display:block; object-position:center; }
+.vt-access-page--uniform .vt-access-story::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,rgba(6,39,30,.02) 12%,rgba(6,39,30,.15) 35%,#082e24 100%); }
+.vt-access-page--uniform .vt-access-frame .vt-access-story-copy { padding:0; gap:.45rem; }
+.vt-access-page--uniform .vt-access-story-copy h2 { font-size:clamp(1.55rem,2.6vw,2.1rem); line-height:1.15; max-width:19ch; color:#fff; }
+.vt-access-page--uniform .vt-access-story-copy p { font-size:.95rem; color:#f0f7f3; }
+.vt-access-page--uniform .vt-access-frame .vt-access-form { padding:clamp(1rem,2.5vw,1.8rem); }
+.vt-access-page--uniform .vt-access-frame :is(.login-card,.registro-card,.recuperar-card) { max-width:29rem; gap:.65rem; }
+.vt-access-page--uniform .vt-access-frame :is(.login-card,.registro-card,.recuperar-card) h1 { font-size:clamp(1.45rem,2.5vw,1.8rem); line-height:1.2; }
+.vt-access-page--uniform .vt-access-frame .login-card fieldset { gap:.6rem; }
+.vt-access-page--uniform .vt-access-frame .login-field { gap:.3rem; }
+.vt-access-page--uniform .vt-access-frame :is(.vt-ui-input,.vt-ui-button) { min-height:44px; border-radius:.6rem; }
+.vt-access-page--uniform .vt-access-frame .vt-ui-input { font-size:1rem; }
+.vt-access-page--uniform .vt-access-frame :is(.registro-otp,.recuperar-code-input) { font-size:1.5rem; }
+.vt-access-page--uniform .vt-access-frame .vt-login-create { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .55rem; border-top:1px solid var(--vt-border); padding-top:.35rem; }
+.vt-access-page--uniform .vt-login-create p { margin:0; color:var(--vt-muted-foreground); font-size:.875rem; line-height:1.5; }
+.vt-access-page--uniform .vt-login-create a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; color:var(--vt-foreground); font-size:.875rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.vt-access-page--uniform .vt-access-frame .login-back { min-height:44px; }
+.vt-access-page--uniform .vt-access-frame #reg-login.vt-reg-complete { background:var(--vt-primary); color:var(--vt-primary-foreground); text-decoration:none; }
+.vt-access-page--uniform .vt-access-form :is(a,button,input):focus-visible { outline:3px solid var(--vt-ring,var(--vt-primary)); outline-offset:2px; }
+html.vt-alto-contraste .vt-access-page--uniform .vt-access-story,html[data-vt-paleta]:not([data-vt-paleta="normal"]) .vt-access-page--uniform .vt-access-story { background:var(--vt-card); color:var(--vt-card-foreground); }
+html.vt-alto-contraste .vt-access-page--uniform .vt-login-photo,html.vt-alto-contraste .vt-access-page--uniform .vt-access-story::after,html[data-vt-paleta]:not([data-vt-paleta="normal"]) .vt-access-page--uniform .vt-login-photo,html[data-vt-paleta]:not([data-vt-paleta="normal"]) .vt-access-page--uniform .vt-access-story::after { display:none; }
+html.vt-alto-contraste .vt-access-page--uniform .vt-access-story-copy :is(h2,p),html[data-vt-paleta]:not([data-vt-paleta="normal"]) .vt-access-page--uniform .vt-access-story-copy :is(h2,p) { color:var(--vt-foreground); }
+@media(min-width:801px) and (max-height:740px) {
+ .vt-access-page--uniform .vt-access-main { padding-block:.65rem; }
+ .vt-access-page--uniform .vt-access-frame .vt-access-form { padding-block:.85rem; }
+ .vt-access-page--uniform .vt-access-frame .vt-access-story { min-height:24rem; }
+ .vt-access-page--uniform .vt-access-frame :is(.login-card,.registro-card,.recuperar-card) { gap:.45rem; }
+}
+@media(max-width:800px) {
+ .vt-access-page--uniform .vt-access-frame { grid-template-columns:minmax(0,1fr); max-width:32rem; }
+ .vt-access-page--uniform .vt-access-frame .vt-access-story { display:none; }
+ .vt-access-page--uniform .vt-access-main { padding:.8rem; align-content:start; }
+ .vt-access-page--uniform .vt-access-frame .vt-access-form { padding:1.15rem; }
+}
+/* El acceso Google aparece solo cuando el backend lo habilita. */
+.vt-google[hidden],.vt-google-link-choice[hidden],.vt-google-status[hidden],.registro-card:has(#registro-form[hidden]) .vt-google{display:none!important;}
+.vt-google{display:grid;gap:.75rem;}
+.vt-google-button{display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:44px;border:1px solid var(--vt-border);background:var(--vt-card,var(--vt-background));color:var(--vt-foreground);text-decoration:none;font-weight:600;border-radius:.6rem;}
+.vt-google-button:hover{background:var(--vt-muted);}
+.vt-google-separator{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.65rem;font-size:.85rem;color:var(--vt-muted-foreground);}
+.vt-google-separator>span:first-child,.vt-google-separator>span:last-child{height:1px;background:var(--vt-border);}
+.vt-google-link-choice{display:flex;align-items:center;gap:.5rem;font-size:.875rem;min-height:44px;}
+.vt-google-link-choice input{width:18px;height:18px;flex:none;}
+.vt-google-status{font-size:.875rem;line-height:1.5;margin:0;}

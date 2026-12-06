@@ -1,14 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MarcoAcceso from '../components/MarcoAcceso.astro';
+import '../styles/registro.css';
 ---
 <Layout title="Activar cuenta · VolunTurno">
   <MarcoAcceso>
       <section class="vt-ui-card registro-card" aria-labelledby="activar-title">
         
-        <h1 id="activar-title" data-i18n="register.activateTitle">Activa tu cuenta</h1>
-        <p class="registro-muted" data-i18n="register.activateIntro">Completa tus datos y elige tu contraseña definitiva.</p>
-        <form id="activar-form" novalidate method="post" action="/activar-cuenta">
+        <h1 id="activar-title" data-i18n="register.linkTitle">Activa tu cuenta</h1>
+        <div id="activar-exito" hidden aria-hidden="true" style="margin:auto;width:64px;height:64px;place-items:center;border:2px solid var(--vt-primary);border-radius:50%;color:var(--vt-primary);font-size:2rem;line-height:60px;text-align:center">✓</div>
+        <p id="activar-intro" class="registro-muted" data-i18n="register.linkActivating">Activando tu cuenta…</p>
+        <form id="activar-form" hidden novalidate method="post" action="/activar-cuenta">
           <fieldset id="activar-fields" disabled>
             <div class="vt-auth-names"><div class="vt-auth-field"><label for="nombre" data-i18n="adminLive.name">Nombre</label><input id="nombre" class="vt-ui-input" name="nombre" required minlength="2" maxlength="100" autocomplete="given-name" /></div>
             <div class="vt-auth-field"><label for="apellido" data-i18n="adminLive.surname">Apellido</label><input id="apellido" class="vt-ui-input" name="apellido" required minlength="2" maxlength="100" autocomplete="family-name" /></div></div>
@@ -20,31 +22,47 @@ import MarcoAcceso from '../components/MarcoAcceso.astro';
           </fieldset>
         </form>
         <p id="activar-msg" role="status" aria-live="polite" class="vt-ui-alert" hidden></p>
+        <a id="activar-continuar" class="vt-ui-button vt-ui-button--primary" href="/portal" data-i18n="register.linkContinue" hidden>Comenzar</a>
         <a id="activar-login" class="vt-ui-button vt-ui-button--primary" href="/login" data-i18n="publicSite.login" hidden>Iniciar sesión</a>
-        <a class="vt-ui-button vt-ui-button--outline" href="/registro" data-i18n="register.newLink">Solicitar otro enlace</a>
+        <a id="activar-otro" class="vt-ui-button vt-ui-button--outline" href="/registro" data-i18n="register.linkRetry">Solicitar otro enlace</a>
       </section>
   </MarcoAcceso>
 </Layout>
 <script>
   import { marcarTexto, traducir } from '../utils/i18n';
+  import { orgIntencion, eventoIntencion, rutaIntencion, destinoParticipacion } from '../utils/evento-participacion.mjs';
+  import { solicitarEnlace } from '../utils/registro-enlace.mjs';
   import { retroalimentar } from '../utils/feedback.mjs';
-  import { enviarRegistro, nombreValido, passwordValido, tokenValido } from '../utils/registro.mjs';
+  import { nombreValido, passwordValido, tokenValido } from '../utils/registro.mjs';
   const form=document.querySelector<HTMLFormElement>('#activar-form')!,fields=document.querySelector<HTMLFieldSetElement>('#activar-fields')!,msg=document.getElementById('activar-msg')!,submit=document.getElementById('activar-submit')!;
   const input=(id:string)=>document.getElementById(id) as HTMLInputElement;
   const nombre=input('nombre'),apellido=input('apellido'),password=input('password'),confirmar=input('confirmar'),show=input('reg-show');
   let token=new URLSearchParams(location.hash.slice(1)).get('token')||'';
   // No persiste el secreto ni lo deja en la URL o en referrers. Si se recarga,
   // se debe volver al enlace original del correo/terminal.
-  history.replaceState(null,'',location.pathname);
+  const search=location.search, org=orgIntencion(search), evento=eventoIntencion(search);
+  history.replaceState(null,'',location.pathname+search);
+  document.getElementById('activar-login')!.setAttribute('href',rutaIntencion('/login',org,evento));
+  document.getElementById('activar-otro')!.setAttribute('href',rutaIntencion('/registro',org,evento));
   function mensaje(clave:string,error=true){msg.className='vt-ui-alert '+(error?'vt-ui-alert--error':'vt-ui-alert--success');marcarTexto(msg,clave);msg.hidden=false;retroalimentar(error?'error':'exito');}
   function invalido(n:HTMLInputElement,clave:string){n.setAttribute('aria-invalid','true');mensaje(clave);n.focus();}
   for(const n of [nombre,apellido,password,confirmar])n.addEventListener('input',()=>{n.removeAttribute('aria-invalid');msg.hidden=true;});
   show.addEventListener('change',()=>{password.type=confirmar.type=show.checked?'text':'password';});
-  if(tokenValido(token))fields.disabled=false;else{form.hidden=true;mensaje('register.invalidToken');}
+  function completado(sesion=false){
+    token='';form.hidden=true;document.getElementById('activar-exito')!.hidden=false;document.getElementById('activar-intro')!.hidden=true;document.getElementById('activar-otro')!.hidden=true;marcarTexto(document.getElementById('activar-title')!,'register.linkSuccess');mensaje('register.activated',false);const a=document.getElementById(sesion?'activar-continuar':'activar-login')!;if(sesion)a.setAttribute('href',destinoParticipacion('/portal',org,evento));a.hidden=false;a.focus();
+  }
+  async function activar(){
+    if(!tokenValido(token)){document.getElementById('activar-intro')!.hidden=true;mensaje('register.linkInvalid');return;}
+    const r=await solicitarEnlace('activar-enlace',{token},{search});
+    if(r.ok){completado(r.sesion);return;}
+    if(r.confirmar){form.hidden=false;fields.disabled=false;marcarTexto(document.getElementById('activar-title')!,'register.linkConfirm');marcarTexto(document.querySelector('.registro-muted')!,'register.activateIntro');nombre.focus();return;}
+    document.getElementById('activar-intro')!.hidden=true;mensaje(r.clave||'register.unavailable');
+  }
+  activar();
   form.addEventListener('submit',async e=>{e.preventDefault();if(fields.disabled||!tokenValido(token))return;
     if(!nombreValido(nombre.value))return invalido(nombre,'register.invalidName');if(!nombreValido(apellido.value))return invalido(apellido,'register.invalidName');if(!passwordValido(password.value))return invalido(password,'register.invalidPassword');if(password.value!==confirmar.value)return invalido(confirmar,'register.mismatch');
     const body={token,nombre:nombre.value.trim(),apellido:apellido.value.trim(),password:password.value};fields.disabled=true;form.setAttribute('aria-busy','true');marcarTexto(submit,'register.activating');msg.hidden=true;
-    try{const r=await enviarRegistro('activar-cuenta',body);mensaje(r.clave,!r.ok);if(r.ok){token='';form.reset();password.type=confirmar.type='password';form.hidden=true;const a=document.getElementById('activar-login')!;a.hidden=false;a.focus();}else if(r.clave==='register.invalidToken'){token='';form.reset();form.hidden=true;}}
+    try{const r=await solicitarEnlace('activar-cuenta',body,{search});if(r.ok){form.reset();password.type=confirmar.type='password';completado();}else {mensaje(r.clave||'register.unavailable');if(r.clave==='register.linkInvalid'){token='';form.reset();form.hidden=true;}}}
     finally{body.password='';fields.disabled=form.hidden;form.setAttribute('aria-busy','false');marcarTexto(submit,'register.activate');}
   });
   function titulo(){document.title=traducir('register.activateTitle')+' · VolunTurno';}titulo();document.addEventListener('volunturno:idioma',titulo);

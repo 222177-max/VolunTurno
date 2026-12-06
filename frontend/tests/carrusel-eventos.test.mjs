@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import { tarjetasPorVista } from '../src/utils/carrusel-eventos.mjs';
+import { seleccionarPortada } from '../src/utils/portada-destacados.mjs';
+import { paginar } from '../src/utils/catalogo-publico.mjs';
+import {readFileSync} from 'node:fs';
+const items=Array.from({length:8},(_,i)=>({id_turno:i+1,fecha:'2026-12-'+String(i+10),destacado:i===7}));
+test('los eventos no se truncan a tres; destacados primero',()=>{const r=seleccionarPortada(items);assert.equal(r.length,8);assert.equal(r[0].id_turno,8);assert.equal(items[0].id_turno,1);});
+test('tres tarjetas escritorio, dos tablet y una movil',()=>{for(const [w,n] of [[320,1],[680,1],[681,2],[980,2],[981,3],[1440,3]])assert.equal(tarjetasPorVista(w),n);});
+test('todos los eventos son alcanzables por paginas, sin duplicados',()=>{for(const tam of [1,2,3]){const total=paginar(items,1,tam).paginas;assert.deepEqual(Array.from({length:total},(_,i)=>paginar(items,i+1,tam).eventos).flat(),items);assert.equal(paginar(items.slice(0,1),1,tam).paginas,1);}});
+test('portada conserva enlace al evento y controles manuales',()=>{const s=readFileSync(new URL('../src/utils/portada-destacados.mjs',import.meta.url),'utf8');assert.match(s,/rutaEvento\(e.id_turno\)/);assert.match(s,/controls.hidden=p.paginas<=1/);assert.doesNotMatch(s,/setInterval/);});

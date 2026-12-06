@@ -1,0 +1,311 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MarcoAcceso from '../components/MarcoAcceso.astro';
+import { textoAcceso } from '../utils/acceso-textos.mjs';
+import '../styles/recuperar.css';
+const t = (clave: string) => textoAcceso('es', clave);
+---
+<Layout title={t('pageTitle')}>
+  <MarcoAcceso>
+    <section class="recuperar-card" id="recuperar-card" aria-labelledby="recuperar-title">
+      <header class="recuperar-heading">
+        <div id="recuperar-progreso">
+          <p id="recuperar-paso" class="recuperar-step">Paso 1 de 3 · Tu correo</p>
+          <div class="recuperar-progress" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div>
+        </div>
+        <div class="recuperar-success-icon" id="recuperar-exito" aria-hidden="true" hidden>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>
+        </div>
+        <h1 id="recuperar-title" tabindex="-1">{t('titleEmail')}</h1>
+        <p id="recuperar-intro" class="recuperar-muted">{t('introEmail')}</p>
+      </header>
+
+      <div id="recuperar-correo-indicado" class="recuperar-email-summary" hidden>
+        <div><span class="recuperar-muted" data-acceso="emailIndicated">{t('emailIndicated')}</span><strong id="recuperar-direccion"></strong></div>
+        <button type="button" id="recuperar-editar" class="recuperar-text-button" data-acceso="editEmail">{t('editEmail')}</button>
+      </div>
+
+      <div id="recuperar-mensaje" class="vt-ui-alert" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+      <form id="recuperar-correo-form" method="post" action="/recuperar" novalidate aria-busy="false">
+        <fieldset disabled>
+          <div class="recuperar-field">
+            <label for="recuperar-correo" data-acceso="email">{t('email')}</label>
+            <input class="vt-ui-input" id="recuperar-correo" name="correo" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="150" required placeholder={t('emailPlaceholder')} data-acceso-placeholder="emailPlaceholder" aria-describedby="recuperar-correo-error"/>
+            <p id="recuperar-correo-error" class="vt-ui-field-error" hidden></p>
+          </div>
+          <button class="vt-ui-button vt-ui-button--primary" type="submit"><span class="recuperar-spinner" aria-hidden="true" hidden></span><span data-action-label="send" data-acceso="send">{t('send')}</span></button>
+        </fieldset>
+      </form>
+
+      <form id="recuperar-codigo-form" method="post" action="/recuperar" novalidate aria-busy="false" hidden>
+        <fieldset disabled>
+          <div class="recuperar-field">
+            <label for="recuperar-codigo" data-acceso="code">{t('code')}</label>
+            <input class="vt-ui-input recuperar-code-input" id="recuperar-codigo" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="12" required placeholder="000000" aria-describedby="recuperar-intro recuperar-code-hint recuperar-codigo-error recuperar-vencido"/>
+            <p class="recuperar-muted" id="recuperar-code-hint" data-acceso="codeHint">{t('codeHint')}</p>
+            <p id="recuperar-codigo-error" class="vt-ui-field-error" hidden></p>
+            <p id="recuperar-vencido" class="vt-ui-field-error" data-acceso="codeExpired" hidden>{t('codeExpired')}</p>
+          </div>
+          <button class="vt-ui-button vt-ui-button--primary" type="submit"><span class="recuperar-spinner" aria-hidden="true" hidden></span><span data-action-label="verify" data-acceso="verify">{t('verify')}</span></button>
+          <div class="recuperar-resend">
+            <div class="recuperar-resend-actions">
+              <button id="recuperar-reenviar" type="button" class="recuperar-text-button" data-acceso="resend">{t('resend')}</button>
+              <span id="recuperar-espera" class="recuperar-muted" aria-live="off"></span>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <form id="recuperar-password-form" method="post" action="/recuperar" novalidate aria-busy="false" hidden>
+        <fieldset disabled>
+          <input id="recuperar-usuario-password" name="username" autocomplete="username" type="email" hidden/>
+          <div class="recuperar-field">
+            <label for="recuperar-password" data-acceso="newPassword">{t('newPassword')}</label>
+            <input class="vt-ui-input" id="recuperar-password" name="password" type="password" autocomplete="new-password" required aria-describedby="recuperar-password-hint recuperar-password-error"/>
+            <p id="recuperar-password-error" class="vt-ui-field-error" hidden></p>
+          </div>
+          <div class="recuperar-field">
+            <label for="recuperar-confirmacion" data-acceso="confirmPassword">{t('confirmPassword')}</label>
+            <input class="vt-ui-input" id="recuperar-confirmacion" name="confirmacion" type="password" autocomplete="new-password" required aria-describedby="recuperar-confirmacion-error"/>
+            <p id="recuperar-confirmacion-error" class="vt-ui-field-error" hidden></p>
+          </div>
+          <p class="recuperar-muted" id="recuperar-password-hint" data-acceso="passwordHint">{t('passwordHint')}</p>
+          <button id="recuperar-mostrar" type="button" class="recuperar-text-button recuperar-show" aria-pressed="false" aria-label={t('showPasswords')}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>{t('showPasswords')}</span>
+          </button>
+          <button class="vt-ui-button vt-ui-button--primary" type="submit"><span class="recuperar-spinner" aria-hidden="true" hidden></span><span data-action-label="save" data-acceso="save">{t('save')}</span></button>
+        </fieldset>
+      </form>
+
+      <a href="/login?cambio=ok" id="recuperar-completado" class="vt-ui-button vt-ui-button--primary" data-acceso="login" hidden>{t('login')}</a>
+      <a href="/login" id="recuperar-intentar-login" class="recuperar-link" data-acceso="tryLogin" hidden>{t('tryLogin')}</a>
+      <a href="/login" id="recuperar-volver" class="recuperar-back"><span aria-hidden="true">←</span><span data-acceso="backLogin">{t('backLogin')}</span></a>
+      <noscript><p>{t('noScript')}</p></noscript>
+    </section>
+  </MarcoAcceso>
+</Layout>
+
+<script>
+  import { idiomaActual } from '../utils/i18n';
+  import { orgIntencion, eventoIntencion, rutaIntencion } from '../utils/evento-participacion.mjs';
+  for (const id of ['recuperar-completado','recuperar-intentar-login','recuperar-volver']) {
+    const enlace=document.getElementById(id) as HTMLAnchorElement | null;
+    if(enlace){const ruta=id==='recuperar-completado'?'/login?cambio=ok':'/login';enlace.setAttribute('href',rutaIntencion(ruta,orgIntencion(location.search),eventoIntencion(location.search)));}
+  }
+  import { textoAcceso, traducirAcceso } from '../utils/acceso-textos.mjs';
+  import { normalizarCorreo, correoValido, normalizarCodigo, codigoValido, problemaPassword, solicitarRecuperacion, verificarRecuperacion, restablecerContrasena } from '../utils/recuperacion.mjs';
+
+  type Paso = 'correo' | 'codigo' | 'password' | 'listo';
+  const buscar = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const card = buscar<HTMLElement>('recuperar-card');
+  const forms = {
+    correo: buscar<HTMLFormElement>('recuperar-correo-form'),
+    codigo: buscar<HTMLFormElement>('recuperar-codigo-form'),
+    password: buscar<HTMLFormElement>('recuperar-password-form')
+  };
+  const correo = buscar<HTMLInputElement>('recuperar-correo');
+  const codigo = buscar<HTMLInputElement>('recuperar-codigo');
+  const password = buscar<HTMLInputElement>('recuperar-password');
+  const confirmacion = buscar<HTMLInputElement>('recuperar-confirmacion');
+  const reenviar = buscar<HTMLButtonElement>('recuperar-reenviar');
+  const editar = buscar<HTMLButtonElement>('recuperar-editar');
+  const mostrar = buscar<HTMLButtonElement>('recuperar-mostrar');
+  const resumen = buscar<HTMLElement>('recuperar-mensaje');
+  const errores = new Map<string, string>();
+  let paso: Paso = 'correo';
+  let ocupado = false, activo = true, visible = false, cambioIncierto = false;
+  let solicitud = '', token = '', correoSolicitado = '', claveResumen = '';
+  let reenvioEn = 0, venceEn = 0, generacion = 0;
+  let controller: AbortController | null = null;
+  const t = (clave: string, datos = {}) => textoAcceso(idiomaActual(), clave, datos);
+
+  function aviso(clave = '', tipo: 'error' | 'info' = 'error') {
+    claveResumen = clave;
+    resumen.className = `vt-ui-alert vt-ui-alert--${tipo}`;
+    resumen.hidden = !clave;
+    resumen.textContent = clave ? t(clave) : '';
+  }
+  function errorCampo(campo: HTMLInputElement, clave: string | null) {
+    const nodo = buscar<HTMLElement>(`${campo.id}-error`);
+    if (clave) errores.set(campo.id, clave); else errores.delete(campo.id);
+    campo.setAttribute('aria-invalid', String(!!clave));
+    nodo.hidden = !clave;
+    nodo.textContent = clave ? t(clave) : '';
+  }
+  function actualizarEspera() {
+    const segundos = Math.max(0, Math.ceil((reenvioEn - Date.now()) / 1000));
+    const espera = buscar<HTMLElement>('recuperar-espera');
+    espera.textContent = segundos ? t('resendWait', { segundos }) : '';
+    espera.hidden = !segundos;
+    reenviar.disabled = ocupado || segundos > 0;
+    reenviar.setAttribute('aria-describedby', segundos ? 'recuperar-espera' : 'recuperar-code-hint');
+    buscar('recuperar-vencido').hidden = paso !== 'codigo' || !venceEn || Date.now() < venceEn;
+  }
+  function carga(valor: boolean, formulario?: HTMLFormElement) {
+    ocupado = valor;
+    for (const form of Object.values(forms)) {
+      form.querySelector('fieldset')!.disabled = valor || form.hidden;
+      const enviando = valor && form === formulario;
+      form.setAttribute('aria-busy', String(enviando));
+      form.querySelector<HTMLElement>('.recuperar-spinner')!.hidden = !enviando;
+      const etiqueta = form.querySelector<HTMLElement>('[data-action-label]')!;
+      const accion = etiqueta.dataset.actionLabel!;
+      etiqueta.dataset.acceso = enviando ? ({ send: 'sending', verify: 'verifying', save: 'saving' } as Record<string, string>)[accion] : accion;
+      etiqueta.textContent = t(etiqueta.dataset.acceso!);
+    }
+    editar.disabled = valor;
+    actualizarEspera();
+  }
+  function pintarTextos() {
+    traducirAcceso(card, idiomaActual());
+    const claves = {
+      correo: ['titleEmail', 'introEmail', 'stepEmail', 1],
+      codigo: ['titleCode', 'introCode', 'stepCode', 2],
+      password: ['titlePassword', 'introPassword', 'stepPassword', 3],
+      listo: ['titleDone', 'introDone', 'stepPassword', 3]
+    } as const;
+    const [titulo, intro, nombre, numero] = claves[paso];
+    buscar('recuperar-title').textContent = t(titulo);
+    buscar('recuperar-intro').textContent = t(intro);
+    buscar('recuperar-paso').textContent = t('step', { paso: numero, nombre: t(nombre) });
+    document.title = t('pageTitle');
+    card.querySelectorAll('.recuperar-progress span').forEach((nodo, i) => nodo.classList.toggle('is-active', i < numero));
+    mostrar.querySelector('span')!.textContent = t(visible ? 'hidePasswords' : 'showPasswords');
+    mostrar.setAttribute('aria-label', t(visible ? 'hidePasswords' : 'showPasswords'));
+    if (claveResumen) resumen.textContent = t(claveResumen);
+    for (const [id, clave] of errores) buscar(`${id}-error`).textContent = t(clave);
+    const salto = document.querySelector('.vt-saltar');
+    if (salto) salto.textContent = t('skip');
+    actualizarEspera();
+  }
+  function cambiarPaso(nuevo: Paso, enfocar?: HTMLElement) {
+    paso = nuevo;
+    for (const [nombre, form] of Object.entries(forms)) form.hidden = nombre !== nuevo;
+    buscar('recuperar-correo-indicado').hidden = nuevo !== 'codigo';
+    buscar('recuperar-direccion').textContent = correoSolicitado;
+    buscar<HTMLInputElement>('recuperar-usuario-password').value = correoSolicitado;
+    buscar('recuperar-progreso').hidden = nuevo === 'listo';
+    buscar('recuperar-exito').hidden = nuevo !== 'listo';
+    buscar('recuperar-completado').hidden = nuevo !== 'listo';
+    buscar('recuperar-volver').hidden = nuevo === 'listo';
+    buscar('recuperar-intentar-login').hidden = !cambioIncierto || nuevo === 'listo';
+    pintarTextos();
+    carga(false);
+    enfocar?.focus();
+  }
+  function limpiarPasswords() {
+    password.value = ''; confirmacion.value = '';
+    password.type = 'password'; confirmacion.type = 'password'; visible = false;
+    mostrar.setAttribute('aria-pressed', 'false');
+    errorCampo(password, null); errorCampo(confirmacion, null);
+  }
+  async function enviar(formulario: HTMLFormElement, accion: (signal: AbortSignal) => Promise<any>) {
+    if (ocupado) return null;
+    const turno = generacion;
+    controller = new AbortController();
+    carga(true, formulario); aviso();
+    try {
+      const resultado = await accion(controller.signal);
+      return activo && turno === generacion && resultado.clave !== 'cancelled' ? resultado : null;
+    } catch {
+      return activo && turno === generacion ? { ok: false, clave: 'network' } : null;
+    } finally {
+      if (turno === generacion) { controller = null; carga(false); }
+    }
+  }
+  function fallo(r: any, foco: HTMLElement) {
+    if (r.clave === 'rate' && r.reintentarEn) reenvioEn = Date.now() + r.reintentarEn * 1000;
+    aviso(r.clave || 'response'); actualizarEspera(); foco.focus();
+  }
+  function aceptarSolicitud(r: any) {
+    solicitud = r.solicitud; token = ''; codigo.value = '';
+    reenvioEn = Date.now() + r.reintentarEn * 1000;
+    venceEn = Date.now() + r.venceEn * 1000;
+    errorCampo(codigo, null); limpiarPasswords();
+  }
+  forms.correo.addEventListener('submit', async evento => {
+    evento.preventDefault(); if (ocupado) return;
+    const clave = !correo.value.trim() ? 'emailRequired' : !correoValido(correo.value) ? 'emailInvalid' : null;
+    errorCampo(correo, clave);
+    if (clave) { aviso('checkFields'); correo.focus(); return; }
+    const direccion = normalizarCorreo(correo.value);
+    const r = await enviar(forms.correo, signal => solicitarRecuperacion(direccion, idiomaActual(), { signal }));
+    if (!r) return;
+    if (!r.ok) { fallo(r, correo); return; }
+    correo.value = direccion; correoSolicitado = direccion;
+    aceptarSolicitud(r); cambiarPaso('codigo', codigo);
+  });
+  reenviar.addEventListener('click', async () => {
+    if (ocupado || Date.now() < reenvioEn || paso !== 'codigo') return;
+    const r = await enviar(forms.codigo, signal => solicitarRecuperacion(correoSolicitado, idiomaActual(), { signal }));
+    if (!r) return;
+    if (!r.ok) { fallo(r, codigo); return; }
+    aceptarSolicitud(r); aviso('resent', 'info'); pintarTextos(); codigo.focus();
+  });
+  forms.codigo.addEventListener('submit', async evento => {
+    evento.preventDefault(); if (ocupado) return;
+    codigo.value = normalizarCodigo(codigo.value);
+    const clave = codigoValido(codigo.value) ? null : 'codeRequired';
+    errorCampo(codigo, clave);
+    if (clave) { aviso('checkFields'); codigo.focus(); return; }
+    const r = await enviar(forms.codigo, signal => verificarRecuperacion(solicitud, codigo.value, { signal }));
+    if (!r) return;
+    if (!r.ok) {
+      if (r.clave === 'invalidCode') errorCampo(codigo, r.clave);
+      fallo(r, codigo); codigo.select(); return;
+    }
+    token = r.token; codigo.value = ''; solicitud = ''; cambiarPaso('password', password);
+  });
+  forms.password.addEventListener('submit', async evento => {
+    evento.preventDefault(); if (ocupado) return;
+    const errorPassword = problemaPassword(password.value);
+    const errorConfirmacion = !confirmacion.value ? 'confirmRequired' : password.value !== confirmacion.value ? 'mismatch' : null;
+    errorCampo(password, errorPassword); errorCampo(confirmacion, errorConfirmacion);
+    if (errorPassword || errorConfirmacion) { aviso('checkFields'); (errorPassword ? password : confirmacion).focus(); return; }
+    const r = await enviar(forms.password, signal => restablecerContrasena(token, password.value, { signal }));
+    if (!r) return;
+    if (!r.ok) {
+      if (['network', 'timeout', 'response'].includes(r.clave)) {
+        cambioIncierto = true; aviso('saveUncertain'); buscar('recuperar-intentar-login').hidden = false;
+        forms.password.querySelector<HTMLButtonElement>('[type="submit"]')!.focus(); return;
+      }
+      if (r.clave === 'expired') {
+        token = ''; limpiarPasswords(); cambiarPaso('correo', correo); aviso(cambioIncierto ? 'saveUncertain' : 'expired'); return;
+      }
+      if (r.clave === 'passwordPolicy') errorCampo(password, r.clave);
+      fallo(r, password); return;
+    }
+    token = ''; solicitud = ''; correoSolicitado = ''; codigo.value = ''; correo.value = '';
+    limpiarPasswords(); cambioIncierto = false; aviso(); cambiarPaso('listo', buscar('recuperar-title'));
+  });
+  editar.addEventListener('click', () => {
+    if (ocupado) return;
+    solicitud = ''; token = ''; codigo.value = ''; venceEn = 0;
+    limpiarPasswords(); errorCampo(codigo, null); aviso(); cambiarPaso('correo', correo);
+  });
+  mostrar.addEventListener('click', () => {
+    visible = !visible;
+    password.type = visible ? 'text' : 'password'; confirmacion.type = visible ? 'text' : 'password';
+    mostrar.setAttribute('aria-pressed', String(visible)); pintarTextos();
+  });
+  for (const campo of [correo, codigo, password, confirmacion]) campo.addEventListener('input', () => {
+    errorCampo(campo, null);
+    if (campo === codigo) campo.value = normalizarCodigo(campo.value);
+    if (claveResumen === 'checkFields' || claveResumen === 'invalidCode') aviso();
+  });
+  document.addEventListener('volunturno:idioma', pintarTextos);
+  let intervalo = window.setInterval(actualizarEspera, 1000);
+  window.addEventListener('pagehide', () => {
+    activo = false; generacion++; controller?.abort(); controller = null;
+    window.clearInterval(intervalo);
+    token = ''; solicitud = ''; codigo.value = ''; limpiarPasswords();
+  });
+  window.addEventListener('pageshow', evento => {
+    if (!evento.persisted) return;
+    activo = true; ocupado = false; cambioIncierto = false; venceEn = 0;
+    aviso(); cambiarPaso('correo'); intervalo = window.setInterval(actualizarEspera, 1000);
+  });
+  cambiarPaso('correo');
+</script>

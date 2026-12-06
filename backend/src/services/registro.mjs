@@ -40,14 +40,14 @@ export async function solicitarRegistro(db, correo, hashPassword, enviar) {
   if(creado) await enviar(correo,token);
   // La ruta devuelve el mismo resultado para cuenta existente, pendiente y nueva.
 }
-export async function activarRegistro(db, datos, hashPassword) {
+export async function activarRegistro(db, datos, hashPassword, { devolverUsuario = false } = {}) {
   const digest=hashToken(datos.token);
   const [[referencia]]=await db.execute("SELECT id_usuario FROM tokens_cuenta WHERE token_hash=? AND tipo='verificar' AND usado_en IS NULL AND vence_en>NOW()",[digest]);
   if(!referencia)return false;
   const hash=await hashPassword(datos.password);
   return transaccion(db,async c=>{
     // Mismo orden de bloqueo que emisión: usuario primero, token después.
-    const [[u]]=await c.execute('SELECT id_usuario,rol,activo,correo_verificado FROM usuarios WHERE id_usuario=? FOR UPDATE',[referencia.id_usuario]);
+    const [[u]]=await c.execute('SELECT id_usuario,rol,activo,correo_verificado,sesion_version FROM usuarios WHERE id_usuario=? FOR UPDATE',[referencia.id_usuario]);
     if(!u || u.rol!=='voluntario' || Number(u.activo)!==1 || Number(u.correo_verificado)!==0)return false;
     const [[t]]=await c.execute("SELECT id_token FROM tokens_cuenta WHERE id_usuario=? AND token_hash=? AND tipo='verificar' AND usado_en IS NULL AND vence_en>NOW() FOR UPDATE",[u.id_usuario,digest]);
     if(!t)return false;
@@ -55,7 +55,7 @@ export async function activarRegistro(db, datos, hashPassword) {
     if(Number(m.total)>0)return false;
     await c.execute('UPDATE usuarios SET nombre=?,apellido=?,password_hash=?,correo_verificado=1,requiere_cambio_password=0 WHERE id_usuario=?',[datos.nombre,datos.apellido,hash,u.id_usuario]);
     await c.execute("UPDATE tokens_cuenta SET usado_en=NOW() WHERE id_usuario=? AND tipo='verificar' AND usado_en IS NULL",[u.id_usuario]);
-    return true;
+    return devolverUsuario ? {id_usuario:u.id_usuario,sesion_version:u.sesion_version} : true;
   });
 }
 export function configuracionRegistro(env, ip, origin) {

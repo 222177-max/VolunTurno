@@ -136,7 +136,10 @@ router.patch('/usuarios/:id/estado', async (req, res) => {
         return res.status(409).json({ mensaje: 'Debe permanecer al menos un administrador activo.' });
       }
     }
-    await conexion.execute('UPDATE usuarios SET activo = ? WHERE id_usuario = ?', [activo ? 1 : 0, id]);
+    await conexion.execute(
+      'UPDATE usuarios SET sesion_version = sesion_version + IF(activo <> ?, 1, 0), activo = ? WHERE id_usuario = ?',
+      [activo ? 1 : 0, activo ? 1 : 0, id]
+    );
     await conexion.commit();
     res.json({ estado: 'ok', mensaje: activo ? 'Cuenta activada.' : 'Cuenta desactivada.' });
   } catch (error) {

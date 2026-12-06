@@ -9,3 +9,108 @@
 .registro-card .registro-back{display:grid;place-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--vt-foreground);font-size:.9rem}
 .registro-card [hidden]{display:none!important}.registro-check{display:flex;align-items:center;gap:.65rem;min-height:44px}.registro-check input{accent-color:var(--vt-primary);width:1.1rem;height:1.1rem}
 .registro-card [aria-invalid=true]{border-color:var(--vt-error,#b91c1c)}
+
+.registro-card .registro-otp{font-size:1.65rem;letter-spacing:.35em;text-align:center;min-height:52px;font-variant-numeric:tabular-nums}
+.registro-card :focus-visible{outline:2px solid var(--vt-foreground);outline-offset:3px}
+.vt-reg-heading{display:grid;gap:.65rem}.registro-card .vt-reg-heading h1{text-align:left;letter-spacing:-.035em}.vt-reg-progress{display:flex;gap:.4rem}.vt-reg-progress span{height:4px;flex:1;background:var(--vt-border);border-radius:8px}.vt-reg-progress span:first-child,.vt-reg-progress .is-active{background:var(--vt-primary)}.vt-reg-field{display:grid;gap:.35rem;min-width:0}.registro-card .vt-auth-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.vt-reg-recipient{display:grid;gap:.25rem;padding:.85rem;border:1px solid var(--vt-border);border-radius:.65rem;overflow-wrap:anywhere}.vt-reg-recipient span{font-size:.85rem;color:var(--vt-muted-foreground)}@media(max-width:420px){.registro-card .vt-auth-names{grid-template-columns:1fr}.registro-card .registro-otp{letter-spacing:.25em}}
+
+/* Acabado responsive del registro: no afecta al login ni a otros paneles. */
+.vt-access-page:has(#registro-form) .vt-access-main{padding:1rem clamp(.75rem,3vw,2rem);}
+.vt-access-frame:has(#registro-form) .vt-access-form{padding:1.35rem clamp(1rem,3vw,2rem);}
+.vt-access-frame:has(#registro-form) .registro-card{gap:.55rem;max-width:28rem;}
+.vt-access-frame:has(#registro-form) .vt-reg-heading{gap:.4rem;}
+.vt-access-frame:has(#registro-form) .vt-reg-field{gap:.22rem;align-content:start;}
+.vt-access-frame:has(#registro-form) .registro-card :is(#registro-fields,#codigo-fields){gap:.5rem;}
+.vt-access-frame:has(#registro-form) .registro-muted{line-height:1.4;}
+.vt-access-frame:has(#registro-form) .vt-reg-recipient{padding:.5rem .75rem;gap:.15rem;}
+.vt-access-frame:has(#registro-form) .registro-otp{min-height:48px;}
+.vt-access-frame:has(#registro-form) #codigo-fields{grid-template-columns:repeat(2,minmax(0,1fr));}
+.vt-access-frame:has(#registro-form) #codigo-fields > :not(#reenviar):not(#otro-correo){grid-column:1/-1;}
+.vt-access-frame:has(#registro-form) #reg-login{border:0;background:transparent;color:var(--vt-foreground);text-decoration:underline;text-underline-offset:3px;}
+.vt-access-frame:has(#registro-form) .vt-access-story{gap:.75rem;}
+.vt-access-frame:has(#registro-form) .vt-access-photo{aspect-ratio:2/1;max-height:clamp(9rem,30dvh,17rem);}
+.vt-access-frame:has(#registro-form) .vt-access-story-copy{gap:.4rem;padding:.25rem .5rem;}
+.vt-access-frame:has(#registro-form) .vt-access-story-copy h2{font-size:clamp(1.6rem,2.5vw,2rem);}
+.vt-access-frame:has(#registro-form) .vt-access-event{padding:.5rem .65rem;}
+@media(min-width:801px){
+  .vt-access-page:has(#registro-form) .vt-access-main{align-content:safe center;justify-content:center;grid-template-columns:minmax(0,64rem);}
+  .vt-access-frame:has(#registro-form) #registro-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+  .vt-access-frame:has(#registro-form) #registro-fields > :not(:has(> #password)):not(:has(> #confirmar)){grid-column:1/-1;}
+  .vt-access-frame:has(#registro-form) #registro-fields .registro-check{min-height:44px;}
+}
+@media(min-width:801px) and (max-height:740px){
+  .vt-access-page:has(#registro-form) .vt-access-main{padding-block:.65rem;}
+  .vt-access-frame:has(#registro-form) .vt-access-form{padding-block:1rem;}
+  .vt-access-frame:has(#registro-form) .vt-access-photo{max-height:26dvh;}
+  .vt-access-frame:has(#registro-form) .registro-card{gap:.4rem;}
+  .vt-access-frame:has(#registro-form) .registro-card .vt-ui-alert{margin:0;padding:.5rem .65rem;overflow-wrap:anywhere;}
+}
+@media(max-width:800px){
+  .vt-access-page:has(#registro-form) .vt-access-main{align-items:start;}
+  .vt-access-frame:has(#registro-form) .vt-access-form{padding:1rem;}
+}
+@media(max-width:420px){
+  .vt-access-frame:has(#registro-form) #codigo-fields{grid-template-columns:1fr;}
+}
+
+/* Registro final: compactar sin recortar contenido ni reducir el zoom. */
+.vt-access-page:has(#registro-form) .vt-access-main {
+  flex: 1 0 auto;
+  min-height: 0;
+  align-content: center;
+  padding: .75rem clamp(.75rem,3vw,2rem);
+}
+.vt-access-frame:has(#registro-form) .registro-card {
+  gap: .4rem;
+  max-width: 30rem;
+}
+.vt-access-frame:has(#registro-form) .vt-reg-heading { gap: .3rem; }
+.vt-access-frame:has(#registro-form) #reg-policy {
+  grid-column: 1 / -1;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+.vt-access-frame:has(#registro-form) #registro-fields,
+.vt-access-frame:has(#registro-form) #codigo-fields { gap: .4rem .75rem; }
+.vt-access-frame:has(#registro-form) .registro-card .vt-ui-input {
+  min-height: 44px;
+  padding-block: .45rem;
+}
+.vt-access-frame:has(#registro-form) .registro-card .registro-otp {
+  min-height: 48px;
+  letter-spacing: .5em;
+  padding-inline: .5em;
+  font-size: 1.5rem;
+}
+.vt-access-frame:has(#registro-form) .registro-otp::placeholder { opacity: .7; }
+.vt-access-frame:has(#registro-form) .registro-card .vt-ui-alert {
+  margin: 0;
+  padding: .45rem .65rem;
+  font-size: .82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.vt-access-frame:has(#registro-form) #reg-login { min-height: 44px; padding-block: .35rem; }
+@media(min-width:801px) {
+  .vt-access-frame:has(#registro-form) .vt-access-form { padding: 1rem clamp(1rem,3vw,2rem); }
+  .vt-access-frame:has(#registro-form) .vt-access-story { padding: 1.25rem; gap: .65rem; }
+  .vt-access-frame:has(#registro-form) .vt-access-photo { aspect-ratio: 16/9; max-height: 33dvh; }
+  .vt-access-frame:has(#registro-form) .vt-access-story-copy { padding: .25rem 0; }
+  .vt-access-frame:has(#registro-form) .registro-card .vt-reg-heading h1 { font-size: clamp(1.4rem,2.1vw,1.7rem); }
+}
+@media(min-width:801px) and (max-height:740px) {
+  .vt-access-page:has(#registro-form) .vt-access-main { padding-block: .5rem; }
+  .vt-access-frame:has(#registro-form) .vt-access-form { padding-block: .75rem; }
+  .vt-access-frame:has(#registro-form) .registro-card { gap: .25rem; }
+  .vt-access-frame:has(#registro-form) .vt-reg-heading { gap: .25rem; }
+  .vt-access-frame:has(#registro-form) #registro-fields,
+  .vt-access-frame:has(#registro-form) #codigo-fields { row-gap: .3rem; }
+  .vt-access-frame:has(#registro-form) .vt-access-photo { max-height: 30dvh; }
+}
+@media(max-width:800px) {
+  .vt-access-page:has(#registro-form) .vt-access-main { align-content: start; }
+  .vt-access-frame:has(#registro-form) .registro-card { gap: .65rem; }
+}
+@media(max-width:420px) {
+  .vt-access-frame:has(#registro-form) .registro-card .registro-otp { letter-spacing: .3em; }
+}

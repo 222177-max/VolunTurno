@@ -13,3 +13,4 @@ test('JSON inválido',async()=>assert.deepEqual(await iniciarSesion('a@b.com','p
 test('respuesta sin usuario',async()=>assert.deepEqual(await iniciarSesion('a@b.com','prueba',async()=>({ok:true,json:async()=>({})})),{clave:'publicLogin.invalidResponse'}));
 test('error de red',async()=>assert.deepEqual(await iniciarSesion('a@b.com','prueba',async()=>{throw new TypeError('red');}),{clave:'publicLogin.network'}));
 test('tiempo agotado',async()=>assert.deepEqual(await iniciarSesion('a@b.com','prueba',async()=>{throw new DOMException('tiempo','TimeoutError');}),{clave:'publicLogin.timeout'}));
+test('vincular Google solo con eleccion expresa',async()=>{await iniciarSesion('a@b.com','prueba',async(_url,op)=>{assert.deepEqual(JSON.parse(op.body),{email:'a@b.com',password:'prueba',vincularGoogle:true});return {ok:false,status:409};},true);assert.equal(claveErrorLogin(409),'googleAccess.linkFailed');});

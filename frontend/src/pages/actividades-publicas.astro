@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CabeceraPublica from '../components/CabeceraPublica.astro';
+import CatalogoPublico from '../components/CatalogoPublico.astro';
+import '../styles/portada-2026.css';
+---
+<Layout title="VolunTurno · Actividades y organizaciones">
+  <div class="vt-home">
+    <CabeceraPublica portada={true}/>
+    <main id="contenido-principal" class="vt-home-main vt-home-directory" tabindex="-1">
+      <a class="vt-home-back" href="/" data-i18n="homeCompact.back">← Volver al inicio</a>
+      <h1 data-i18n="homeCompact.directory">Explora y participa</h1>
+      <CatalogoPublico/>
+    </main>
+  </div>
+</Layout>
+<script>
+  import { traducir } from '../utils/i18n';
+  function actualizar(){document.title='VolunTurno · '+traducir('homeCompact.directory');}
+  actualizar(); document.addEventListener('volunturno:idioma',actualizar);
+</script>

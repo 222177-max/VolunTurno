@@ -1,37 +1,58 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MarcoAcceso from '../components/MarcoAcceso.astro';
+import AccesoGoogle from '../components/AccesoGoogle.astro';
+import '../styles/registro.css';
 ---
-<Layout title="Registro de voluntarios · VolunTurno">
-  <MarcoAcceso>
-      <section class="vt-ui-card registro-card" aria-labelledby="registro-title">
-        
-        <h1 id="registro-title" data-i18n="register.title">Crea tu cuenta de voluntario</h1>
-        <p class="registro-muted" data-i18n="register.intro">Primero verifica tu correo. Después elegirás tu nombre y contraseña.</p>
-        <form id="registro-form" novalidate method="post" action="/registro">
-          <fieldset id="registro-fields" disabled>
-            <label for="correo" data-i18n="publicLogin.email">Correo electrónico</label>
-            <input id="correo" name="correo" class="vt-ui-input" type="email" required maxlength="150" autocomplete="email" aria-describedby="registro-msg" placeholder="correo@ejemplo.com" />
-            <button id="registro-submit" type="submit" class="vt-ui-button vt-ui-button--primary" data-i18n="register.send">Solicitar enlace de activación</button>
-          </fieldset>
-        </form>
-        <p id="registro-msg" role="status" aria-live="polite" class="vt-ui-alert" hidden></p>
-        <a class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="register.haveAccount">Ya tengo una cuenta</a>
-        <a class="registro-back" href="/" data-i18n="publicLogin.back">Volver al inicio</a>
-      </section>
-  </MarcoAcceso>
+<Layout title="Registro · VolunTurno">
+ <MarcoAcceso>
+  <section class="registro-card vt-ui-card" aria-labelledby="registro-title">
+   <header class="vt-reg-heading"><p id="reg-step" class="registro-muted" data-i18n="register.step1">Paso 1 de 2 · Tu cuenta</p><div class="vt-reg-progress" aria-hidden="true"><span></span><span id="reg-progress2"></span></div><h1 id="registro-title" data-i18n="register.title">Crea tu cuenta de voluntario</h1><p id="reg-intro" class="registro-muted" data-i18n="register.intro">Únete a tu comunidad y participa en actividades de voluntariado.</p></header>
+   <AccesoGoogle/>
+   <form id="registro-form" method="post" novalidate>
+    <fieldset id="registro-fields" disabled>
+     <div class="vt-auth-names"><div class="vt-reg-field"><label for="nombre" data-i18n="adminLive.name">Nombres</label><input id="nombre" class="vt-ui-input" autocomplete="given-name" required maxlength="100" aria-describedby="nombre-error"/><p id="nombre-error" class="vt-ui-field-error" hidden></p></div><div class="vt-reg-field"><label for="apellido" data-i18n="adminLive.surname">Apellidos</label><input id="apellido" class="vt-ui-input" autocomplete="family-name" required maxlength="100" aria-describedby="apellido-error"/><p id="apellido-error" class="vt-ui-field-error" hidden></p></div></div>
+     <div class="vt-reg-field"><label for="correo" data-i18n="publicLogin.email">Correo electrónico</label><input id="correo" class="vt-ui-input" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="150" placeholder="nombre@correo.com" aria-describedby="correo-error"/><p id="correo-error" class="vt-ui-field-error" hidden></p></div>
+     <div class="vt-reg-field"><label for="password" data-i18n="publicLogin.password">Contraseña</label><input id="password" class="vt-ui-input" type="password" autocomplete="new-password" required aria-describedby="reg-policy password-error"/><p id="password-error" class="vt-ui-field-error" hidden></p></div>
+     <div class="vt-reg-field"><label for="confirmar" data-i18n="register.confirm">Confirmar contraseña</label><input id="confirmar" class="vt-ui-input" type="password" autocomplete="new-password" required aria-describedby="confirmar-error"/><p id="confirmar-error" class="vt-ui-field-error" hidden></p></div>
+     <p id="reg-policy" class="registro-muted" data-i18n="register.policy">Mínimo 12 caracteres, mayúscula, minúscula, número y símbolo.</p>
+     <label class="registro-check"><input type="checkbox" id="mostrar"/><span data-i18n="publicLogin.showPassword">Mostrar contraseña</span></label>
+     <button id="registro-submit" class="vt-ui-button vt-ui-button--primary" type="submit" data-i18n="register.continue">Crear cuenta</button>
+    </fieldset>
+   </form>
+   <div id="registro-enlace" hidden>
+     <div class="vt-reg-recipient"><span data-i18n="register.recipient">Correo indicado</span><strong id="reg-email"></strong></div>
+     <p class="registro-muted" data-i18n="register.linkHint">Abre el enlace en este navegador para activar tu cuenta. Revisa también Spam.</p>
+     <button id="otro-correo" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="register.linkRetry">Corregir correo o solicitar otro enlace</button>
+   </div>
+   <p id="registro-msg" role="status" aria-live="polite" class="vt-ui-alert" hidden></p>
+   <a id="reg-login" class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="register.haveAccount">Ya tengo una cuenta</a>
+   <noscript><p>JavaScript es necesario para completar el registro.</p></noscript>
+  </section>
+ </MarcoAcceso>
 </Layout>
 <script>
-  import { marcarTexto, traducir } from '../utils/i18n';
-  import { retroalimentar } from '../utils/feedback.mjs';
-  import { enviarRegistro, correoValido } from '../utils/registro.mjs';
-  const form=document.querySelector<HTMLFormElement>('#registro-form')!,fields=document.querySelector<HTMLFieldSetElement>('#registro-fields')!,correo=document.querySelector<HTMLInputElement>('#correo')!,msg=document.getElementById('registro-msg')!,submit=document.getElementById('registro-submit')!;
-  function mensaje(clave:string,error=true){msg.className='vt-ui-alert '+(error?'vt-ui-alert--error':'vt-ui-alert--success');marcarTexto(msg,clave);msg.hidden=false;retroalimentar(error?'error':'exito');}
-  correo.addEventListener('input',()=>{correo.removeAttribute('aria-invalid');msg.hidden=true;});
-  form.addEventListener('submit',async e=>{e.preventDefault();if(fields.disabled)return;if(!correoValido(correo.value)){correo.setAttribute('aria-invalid','true');mensaje('register.invalidEmail');correo.focus();return;}
-    const valor=correo.value.trim();fields.disabled=true;form.setAttribute('aria-busy','true');marcarTexto(submit,'register.sending');msg.hidden=true;
-    try{const r=await enviarRegistro('registro',{correo:valor});mensaje(r.clave,!r.ok);if(r.ok)correo.value='';}
-    finally{fields.disabled=false;form.setAttribute('aria-busy','false');marcarTexto(submit,'register.send');}
-  });
-  function titulo(){document.title=traducir('register.title')+' · VolunTurno';}titulo();document.addEventListener('volunturno:idioma',titulo);fields.disabled=false;
+ import { orgIntencion, eventoIntencion, rutaIntencion } from '../utils/evento-participacion.mjs';
+ import { marcarTexto, idiomaActual, traducir } from '../utils/i18n';
+ import { retroalimentar } from '../utils/feedback.mjs';
+ import { correoValido, nombreValido, passwordValido } from '../utils/registro.mjs';
+ import { solicitarEnlace } from '../utils/registro-enlace.mjs';
+ const el=(id:string)=>document.getElementById(id)!;
+ const input=(id:string)=>el(id) as HTMLInputElement;
+ const form=el('registro-form') as HTMLFormElement, fields=el('registro-fields') as HTMLFieldSetElement;
+ const nombre=input('nombre'),apellido=input('apellido'),correo=input('correo'),password=input('password'),confirmar=input('confirmar');
+ const search=location.search;let googleDisponible=false;
+ el('reg-login').setAttribute('href',rutaIntencion('/login',orgIntencion(search),eventoIntencion(search)));
+ function mensaje(k:string,error=true){const m=el('registro-msg');m.className='vt-ui-alert '+(error?'vt-ui-alert--error':'vt-ui-alert--success');marcarTexto(m,k);m.hidden=false;retroalimentar(error?'error':'exito');}
+ function error(n:HTMLInputElement,k:string){n.setAttribute('aria-invalid','true');const p=el(n.id+'-error');marcarTexto(p,k);p.hidden=false;n.focus();}
+ for(const n of [nombre,apellido,correo,password,confirmar])n.addEventListener('input',()=>{n.removeAttribute('aria-invalid');el(n.id+'-error').hidden=true;});
+ input('mostrar').addEventListener('change',()=>{password.type=confirmar.type=input('mostrar').checked?'text':'password';});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(fields.disabled)return;
+  if(!nombreValido(nombre.value))return error(nombre,'register.invalidName');if(!nombreValido(apellido.value))return error(apellido,'register.invalidName');if(!correoValido(correo.value))return error(correo,'register.invalidEmail');if(new TextEncoder().encode(password.value).length>72)return error(password,'register.passwordTooLong');if(!passwordValido(password.value))return error(password,'register.invalidPassword');if(password.value!==confirmar.value)return error(confirmar,'register.mismatch');
+  fields.disabled=true;form.setAttribute('aria-busy','true');marcarTexto(el('registro-submit'),'register.sending');
+  try{const r=await solicitarEnlace('registro-enlace',{correo:correo.value.trim(),nombre:nombre.value.trim(),apellido:apellido.value.trim(),password:password.value},{search,idioma:idiomaActual()});mensaje(r.clave||'register.unavailable',!r.ok);if(r.ok){el('reg-email').textContent=correo.value.trim();password.value=confirmar.value='';password.type=confirmar.type='password';form.hidden=true;el('registro-enlace').hidden=false;const google=document.querySelector<HTMLElement>('.vt-google');googleDisponible=!!google&&!google.hidden;if(google)google.hidden=true;marcarTexto(el('registro-title'),'register.linkTitle');marcarTexto(el('reg-intro'),'register.linkIntro');marcarTexto(el('reg-step'),'register.step2');el('reg-progress2').classList.add('is-active');el('registro-title').setAttribute('tabindex','-1');el('registro-title').focus();}}finally{fields.disabled=false;form.setAttribute('aria-busy','false');marcarTexto(el('registro-submit'),'register.continue');}
+ });
+ el('otro-correo').addEventListener('click',()=>{form.hidden=false;const google=document.querySelector<HTMLElement>('.vt-google');if(google&&googleDisponible)google.hidden=false;el('registro-enlace').hidden=true;el('registro-msg').hidden=true;marcarTexto(el('registro-title'),'register.title');marcarTexto(el('reg-intro'),'register.intro');marcarTexto(el('reg-step'),'register.step1');el('reg-progress2').classList.remove('is-active');correo.focus();});
+ window.addEventListener('pagehide',()=>{password.value=confirmar.value='';});
+ const titulo=()=>{document.title=traducir('register.title')+' · VolunTurno';};titulo();document.addEventListener('volunturno:idioma',titulo);fields.disabled=false;
 </script>

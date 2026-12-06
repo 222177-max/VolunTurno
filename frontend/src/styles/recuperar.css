@@ -1,0 +1,84 @@
+/* Acabado del acceso: estos selectores no modifican el registro. */
+.vt-access-form .recuperar-card {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 27rem;
+  min-width: 0;
+}
+.recuperar-heading { display: grid; gap: .6rem; }
+.recuperar-card h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.5vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  font-weight: 730;
+}
+.recuperar-card h1:focus { outline: none; }
+.recuperar-muted { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--vt-muted-foreground); }
+.recuperar-step { margin: 0 0 .35rem; font-size: .8rem; color: var(--vt-muted-foreground); }
+.recuperar-progress { display: flex; gap: .4rem; }
+.recuperar-progress span { height: .22rem; flex: 1; border-radius: 1rem; background: var(--vt-border); }
+.recuperar-progress .is-active { background: var(--vt-primary); }
+.recuperar-card fieldset { display: grid; gap: .8rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.recuperar-field { display: grid; gap: .35rem; min-width: 0; }
+.recuperar-field label { font-size: .875rem; font-weight: 600; }
+.recuperar-card .vt-ui-input { min-height: 46px; font-size: 1rem; padding: .65rem .8rem; }
+.recuperar-card .vt-ui-field-error { margin: 0; font-size: .82rem; }
+.recuperar-card .vt-ui-alert { margin: 0; font-size: .875rem; padding: .65rem .8rem; line-height: 1.45; overflow-wrap: anywhere; }
+.recuperar-email-summary { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; justify-content: space-between; padding: .6rem .75rem; border: 1px solid var(--vt-border); border-radius: .65rem; }
+.recuperar-email-summary > div { min-width: 0; flex: 1 1 10rem; display: grid; gap: .1rem; }
+.recuperar-email-summary strong { font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
+.recuperar-email-summary .recuperar-muted { font-size: .75rem; }
+.recuperar-text-button, .recuperar-link, .recuperar-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  color: var(--vt-foreground);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  padding: .25rem;
+  cursor: pointer;
+}
+.recuperar-text-button:disabled { opacity: .6; cursor: default; text-decoration: none; }
+.recuperar-text-button:focus-visible, .recuperar-link:focus-visible, .recuperar-back:focus-visible,
+.vt-access-form .acceso-password-toggle:focus-visible, .vt-access-form .acceso-forgot:focus-visible { outline: 3px solid var(--vt-ring, var(--vt-primary)); outline-offset: 3px; }
+.recuperar-back { font-weight: 500; }
+.recuperar-code-input { text-align: center; letter-spacing: .35em; font-size: 1.55rem !important; font-variant-numeric: tabular-nums; }
+.recuperar-show { justify-self: start; justify-content: flex-start; padding-inline: 0; }
+.recuperar-resend { display: grid; gap: .3rem; padding-top: .65rem; border-top: 1px solid var(--vt-border); }
+.recuperar-resend-actions { display: flex; flex-wrap: wrap; gap: .15rem .65rem; align-items: center; justify-content: space-between; }
+.recuperar-resend-actions .recuperar-muted { font-size: .8rem; }
+.recuperar-success-icon { display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--vt-primary); background: var(--vt-muted); border: 1px solid var(--vt-border); border-radius: 50%; }
+.recuperar-spinner { width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: recuperar-giro .8s linear infinite; }
+@keyframes recuperar-giro { to { transform: rotate(360deg); } }
+.vt-access-frame:has(#recuperar-card) .vt-access-photo { aspect-ratio: 2.1; }
+.vt-access-frame:has(#recuperar-card) .vt-access-story-copy { gap: .55rem; }
+.vt-access-form .acceso-password-wrap { position: relative; min-width: 0; }
+.vt-access-form .acceso-password-wrap .vt-ui-input { padding-right: 7rem; }
+.vt-access-form .acceso-password-toggle { position: absolute; right: .25rem; top: 0; bottom: 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 44px; min-width: 44px; padding: .35rem .45rem; border: 0; border-radius: .35rem; background: transparent; color: var(--vt-foreground); font-size: .8rem; font-weight: 600; cursor: pointer; }
+.vt-access-form .acceso-password-toggle svg { flex: none; }
+.vt-access-form .acceso-forgot { display: inline-flex; align-items: center; justify-self: end; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; color: var(--vt-foreground); font-size: .875rem; font-weight: 600; }
+@media (min-width: 801px) and (max-height: 740px) {
+  .vt-access-page:has(#login-form) .vt-access-main { padding-block: .9rem; }
+  .vt-access-page:has(#login-form) .vt-access-form { padding-block: 1.15rem; }
+  .vt-access-page:has(#login-form) .vt-access-photo { aspect-ratio: 2.2; }
+  .vt-access-page:has(#recuperar-card) .vt-access-main { padding-block: .9rem; }
+  .vt-access-frame:has(#recuperar-card) .vt-access-form { padding-block: 1.15rem; }
+  .vt-access-form .recuperar-card { gap: .7rem; }
+  .recuperar-heading { gap: .45rem; }
+  .recuperar-card fieldset { gap: .65rem; }
+}
+@media (max-width: 800px) {
+  .vt-access-page:has(#recuperar-card) .vt-access-main { align-items: center; padding-block: 1rem; }
+  .vt-access-frame:has(#recuperar-card) .vt-access-form { padding: clamp(1rem, 4.5vw, 1.5rem); }
+}
+@media (prefers-reduced-motion: reduce) { .recuperar-spinner { animation: none; } }

@@ -1,0 +1,107 @@
+/* Etapa 5B: solo superficies del portal. Conserva tokens, controles y rutas. */
+.vt-portal-shell{--portal-gap:clamp(.85rem,1.5vw,1.4rem);background:var(--vt-background)}
+.vt-portal-shell .vt-portal-frame{max-width:100rem;gap:var(--portal-gap);padding:clamp(.85rem,1.6vw,1.5rem);width:100%}
+.vt-portal-shell .vt-portal-nav{width:15.5rem;padding:1.15rem .9rem;border-radius:1rem;box-shadow:none;background:#103d32}
+.vt-portal-shell .vt-portal-brand{padding:.25rem .4rem;font-size:1.125rem;gap:.65rem}
+.vt-portal-shell #portal-org-lateral{font-size:.85rem;padding:.35rem .5rem .85rem;margin-bottom:.8rem;border-bottom:1px solid #ffffff30;overflow-wrap:anywhere}
+.vt-portal-shell .vt-portal-nav nav a{min-height:3rem;font-size:.95rem;padding:.75rem .8rem;gap:.7rem;border-radius:.65rem}
+.vt-portal-shell .vt-portal-nav nav a[aria-current=page]{background:#087b59;box-shadow:inset 3px 0 #b3f5d8;font-weight:650}
+.vt-portal-shell .vt-portal-logout{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem}
+.vt-portal-shell .vt-portal-header{min-height:4.6rem;padding:.95rem 1.35rem;border-radius:.9rem;margin-bottom:1.4rem}
+.vt-portal-shell #portal-nombre-usuario{font-size:.85rem;color:var(--vt-muted-foreground);overflow-wrap:anywhere}
+.vt-portal-shell .vt-portal-header>div:first-child{min-width:0;overflow-wrap:anywhere}
+.vt-portal-shell .vt-portal-header>div>a,.vt-portal-shell .vt-portal-header #preferencias-abrir{min-height:2.75rem;min-width:2.75rem;display:inline-flex;align-items:center;justify-content:center}
+.vt-portal-shell .vt-portal-header a[href="/mi-perfil"]{font-size:.875rem}
+.vt-portal-shell .vt-portal-page-heading{margin-bottom:1.1rem}
+.vt-portal-shell .vt-portal-page-heading h1{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.2;font-weight:750;letter-spacing:-.025em}
+.vt-portal-shell .vt-portal-page-heading p{font-size:.95rem;line-height:1.55;margin-top:.4rem}
+.vt-portal-shell #contenido-principal{padding-bottom:5.5rem;min-width:0}
+.vt-portal-shell #contenido-principal>section,.vt-portal-shell .vt-portal-panel,.vt-portal-shell #solicitudes-organizacion,.vt-portal-shell #invitaciones-organizacion{border:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);border-radius:1rem;box-shadow:var(--vt-shadow-sm);max-width:none}
+.vt-portal-shell .vt-portal-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.35rem;min-width:0}
+.vt-portal-shell .vt-portal-section-heading h2{font-size:1.2rem;line-height:1.3;font-weight:700}
+.vt-portal-shell .vt-portal-section-heading .vt-portal-metric-icon{width:3rem;height:3rem}
+.vt-portal-shell #vol-estado[data-estado-ui=ideal],.vt-portal-shell #sol-estado[data-estado-ui=ideal],.vt-portal-shell #inv-estado[data-estado-ui=ideal]{background:transparent;border-color:transparent;color:var(--vt-success);padding:.35rem .1rem;font-size:.875rem;box-shadow:none}
+.vt-portal-shell #vol-estado[data-estado-ui=empty],.vt-portal-shell #inv-estado[data-estado-ui=empty]{border-color:var(--vt-border);background:var(--vt-muted);color:var(--vt-muted-foreground)}
+.vt-portal-shell .vt-portal-toolbar{gap:.65rem}
+.vt-portal-shell .vt-portal-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);min-height:12.5rem;background:var(--vt-secondary);border-radius:1rem}
+.vt-portal-shell .vt-portal-hero-copy{padding:clamp(1.2rem,2.6vw,2rem);gap:.65rem}
+.vt-portal-shell .vt-portal-hero h2{font-size:clamp(1.7rem,3vw,2.25rem);font-weight:750;letter-spacing:-.035em}
+.vt-portal-shell .vt-portal-hero-copy>p:not(.vt-portal-eyebrow){font-size:1rem;max-width:48ch}
+.vt-portal-shell .vt-portal-hero img{max-height:17rem;object-position:center}
+.vt-portal-shell .vt-portal-metric{padding:1rem;gap:.8rem;min-height:6.25rem;box-shadow:none;border-radius:.9rem;align-items:center}
+.vt-portal-shell .vt-portal-metric strong{font-size:1.85rem;letter-spacing:-.04em}
+.vt-portal-shell .vt-portal-metric div span,.vt-portal-shell .vt-portal-metric div a{font-size:.875rem;line-height:1.4}
+.vt-portal-shell .vt-portal-metric:nth-child(2) .vt-portal-metric-icon{background:var(--vt-warning-bg);color:var(--vt-warning)}
+.vt-portal-shell .vt-portal-metric:nth-child(3) .vt-portal-metric-icon{background:var(--vt-success-bg);color:var(--vt-success)}
+.vt-portal-shell .vt-portal-metric:nth-child(4) .vt-portal-metric-icon{background:var(--vt-info-bg);color:var(--vt-info)}
+.vt-portal-shell .vt-portal-quick{padding:1.1rem 1.2rem}
+.vt-portal-shell .vt-portal-quick h2{font-size:1.05rem;font-weight:700;margin:0 0 .8rem}
+.vt-portal-shell .vt-portal-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.vt-portal-shell .vt-portal-quick-grid a{display:flex;align-items:center;gap:.6rem;min-width:0;min-height:3.9rem;padding:.6rem;border:1px solid var(--vt-border);border-radius:.7rem;background:var(--vt-card);color:var(--vt-card-foreground);font-size:.875rem;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.vt-portal-shell .vt-portal-quick-grid a:hover{border-color:var(--vt-primary);background:var(--vt-secondary)}
+.vt-portal-shell .vt-quick-arrow{margin-left:auto;flex-shrink:0;color:var(--vt-muted-foreground)}
+.vt-portal-shell .vt-portal-panel{padding:1.2rem;gap:1rem}
+.vt-portal-shell .vt-portal-panel-head h2{font-size:1.15rem}
+.vt-portal-shell .vt-portal-empty{padding:1.6rem 1.2rem;border:1px dashed var(--vt-border);background:var(--vt-background);color:var(--vt-muted-foreground);line-height:1.6;text-align:center}
+.vt-portal-shell .vt-portal-shift{padding:1rem;border:1px solid var(--vt-border);border-left:3px solid var(--vt-primary);border-radius:.75rem;margin-bottom:.65rem;background:var(--vt-card)}
+.vt-portal-shell .vt-portal-shift:first-child{padding-top:1rem}.vt-portal-shell .vt-portal-shift:last-child{border-bottom:1px solid var(--vt-border);margin-bottom:0}
+.vt-portal-shell #portal-org-panel{background:var(--vt-secondary);color:var(--vt-secondary-foreground)}
+.vt-portal-shell #portal-organizacion-resumen .vt-portal-org-name{font-size:1.35rem}
+.vt-portal-shell #portal-organizacion-resumen .vt-portal-shift-meta{color:inherit}
+/* Explorar: tarjetas reales, sin fotos que atribuyan actividades inexistentes. */
+.vt-portal-shell #solicitudes-organizacion,.vt-portal-shell #invitaciones-organizacion{padding:clamp(1rem,2vw,1.5rem)}
+.vt-portal-shell #solicitudes-organizacion h2,.vt-portal-shell #invitaciones-organizacion h2{font-size:1.25rem}
+.vt-portal-shell #sol-catalogo{grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:1rem}
+.vt-portal-shell #sol-catalogo .sol-card{padding:1.2rem;border-radius:.85rem;border-top:3px solid var(--vt-primary);gap:.65rem;align-content:start;background:var(--vt-card)}
+.vt-portal-shell #sol-catalogo .sol-name{font-size:1.12rem;line-height:1.35}
+.vt-portal-shell #sol-catalogo .sol-meta{line-height:1.55}
+.vt-portal-shell .sol-note{background:var(--vt-secondary);color:var(--vt-secondary-foreground);padding:.8rem 1rem;border-radius:.65rem;margin:.65rem 0}
+.vt-portal-shell .sol-state,.vt-portal-shell .inv-state{padding:.3rem .6rem;border-radius:.45rem;justify-self:start;background:var(--vt-muted);color:var(--vt-muted-foreground)}
+.vt-portal-shell #sol-organizacion-seleccionada{outline:2px solid var(--vt-ring);outline-offset:2px}
+.vt-portal-shell #sol-historial .sol-card,.vt-portal-shell .inv-card{border-left:3px solid var(--vt-primary)}
+/* Disponibilidad: agenda compacta; solo los dias seleccionados habilitan las horas. */
+.vt-portal-shell #form-disponibilidad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.vt-portal-shell #form-disponibilidad> *{margin:0;min-width:0}
+.vt-portal-shell #form-disponibilidad fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .75rem;padding:.8rem 1rem;border:1px solid var(--vt-border);border-radius:.75rem;background:var(--vt-background)}
+.vt-portal-shell #form-disponibilidad fieldset:has(.dia-habilitado:checked){border-color:var(--vt-primary);background:var(--vt-secondary)}
+.vt-portal-shell #form-disponibilidad fieldset>label:first-child{grid-column:1/-1;font-weight:650;font-size:1rem;min-height:2.75rem;cursor:pointer}
+.vt-portal-shell #form-disponibilidad fieldset input[type=checkbox]{width:1.2rem;height:1.2rem;flex-shrink:0}
+.vt-portal-shell #form-disponibilidad fieldset input[type=time]{background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-input);min-width:0;font-size:1rem}
+.vt-portal-shell #form-disponibilidad>p,.vt-portal-shell #form-disponibilidad>button{grid-column:1/-1}
+.vt-portal-shell #form-disponibilidad>button{justify-self:end}
+/* Ficha organizacion: se conservan los datos de la API. */
+.vt-portal-shell [aria-labelledby=org-titulo],.vt-portal-shell [aria-labelledby=org-pertenencia-titulo]{background:var(--vt-card);border-color:var(--vt-border);padding:1.4rem;border-radius:1rem;min-width:0;min-height:0}
+.vt-portal-shell #org-detalles{display:grid;gap:.75rem;color:var(--vt-muted-foreground)}
+.vt-portal-shell #org-detalles.hidden{display:none}
+.vt-portal-shell #org-detalles>p{margin:0;padding:.65rem 0;border-bottom:1px solid var(--vt-border);overflow-wrap:anywhere}
+.vt-portal-shell #org-detalles .vt-org-identity{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;background:var(--vt-secondary);color:var(--vt-secondary-foreground);padding:1.1rem;border:0;border-radius:.8rem}
+.vt-portal-shell #org-nombre{font-weight:750;font-size:1.55rem;line-height:1.2;overflow-wrap:anywhere}
+.vt-portal-shell #org-tipo{font-size:.85rem;padding:.25rem .55rem;border:1px solid currentColor;border-radius:.4rem}
+.vt-portal-shell #org-estado{background:var(--vt-secondary);color:var(--vt-secondary-foreground);overflow-wrap:anywhere}
+/* Avisos: lectura distinguida por texto y borde; no depender solo del color. */
+.vt-portal-shell #lista-notificaciones{display:grid;gap:.8rem}
+.vt-portal-shell #lista-notificaciones>li{margin:0;min-width:0;overflow-wrap:anywhere}
+.vt-portal-shell #lista-notificaciones>li[data-leida]{padding:1.1rem 1.25rem;border:1px solid var(--vt-border);border-left:4px solid var(--vt-border);background:var(--vt-card);border-radius:.75rem}
+.vt-portal-shell #lista-notificaciones>li[data-leida="0"]{border-left-color:var(--vt-primary);background:var(--vt-secondary);color:var(--vt-secondary-foreground)}
+.vt-portal-shell #lista-notificaciones>li[data-leida] p:first-child{font-size:1.05rem;font-weight:700}
+.vt-portal-shell #lista-notificaciones>li[data-leida] p:nth-child(3){color:var(--vt-muted-foreground);font-size:.85rem}
+.vt-portal-shell #lista-notificaciones>li[data-leida] p:nth-child(4){display:inline-block;padding:.25rem .5rem;border-radius:.4rem;border:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground)}
+.vt-portal-shell #lista-notificaciones>li[data-leida] button{display:block;min-height:2.75rem;font-weight:600;background:var(--vt-card);color:var(--vt-primary);border-color:var(--vt-primary)}
+/* Perfil: avatar real con iniciales, no fotos ficticias. */
+.vt-portal-shell .vt-profile-heading{padding:1.1rem 1.25rem;border-radius:.85rem;background:var(--vt-secondary);color:var(--vt-secondary-foreground);flex-wrap:wrap}
+.vt-portal-shell .vt-profile-avatar{width:4.5rem;height:4.5rem;display:grid;place-items:center;border-radius:50%;background:var(--vt-primary);color:var(--vt-primary-foreground);font-size:1.6rem;font-weight:700;flex-shrink:0}
+.vt-portal-shell .vt-profile-name{font-size:1.15rem;font-weight:650;overflow-wrap:anywhere;margin-top:.25rem}
+.vt-portal-shell .vt-profile-role{font-size:.875rem;margin-top:.2rem}
+.vt-portal-shell #perfil-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1rem;max-width:62rem}
+.vt-portal-shell #perfil-form>*{margin:0;min-width:0}
+.vt-portal-shell #perfil-form label{font-weight:600;font-size:.95rem}
+.vt-portal-shell #perfil-form input{font-size:1rem;background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-input);min-height:3rem}
+.vt-portal-shell #perfil-form input:disabled{background:var(--vt-muted);color:var(--vt-muted-foreground)}
+.vt-portal-shell #perfil-form button{grid-column:1/-1;justify-self:end;min-height:2.75rem}
+.vt-portal-shell #contenido-principal input:focus-visible,.vt-portal-shell #contenido-principal select:focus-visible,.vt-portal-shell #contenido-principal [tabindex="-1"]:focus-visible{outline:3px solid var(--vt-ring);outline-offset:2px}
+html.vt-alto-contraste .vt-portal-shell :is(.vt-portal-hero,.vt-portal-quick-grid a,.vt-profile-heading,#portal-org-panel,#org-estado,.vt-org-identity,.sol-note,#form-disponibilidad fieldset,#lista-notificaciones>li[data-leida]){background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-border)}
+html.vt-alto-contraste .vt-portal-shell .vt-portal-metric-icon{background:var(--vt-card);color:var(--vt-card-foreground)}
+@media(max-width:78rem){.vt-portal-shell .vt-portal-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:56rem){.vt-portal-shell .vt-portal-nav{display:none}.vt-portal-shell .vt-portal-mobile{display:flex;gap:.45rem}.vt-portal-shell .vt-portal-mobile a,.vt-portal-shell .vt-portal-mobile button{flex:1 1 9rem;justify-content:center;text-align:center}.vt-portal-shell .vt-portal-content{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:40rem){.vt-portal-shell .vt-portal-frame{padding:.75rem}.vt-portal-shell .vt-portal-header{padding:.85rem;margin-bottom:.85rem}.vt-portal-shell .vt-portal-page-heading h1{font-size:1.55rem}.vt-portal-shell .vt-portal-hero{grid-template-columns:1fr}.vt-portal-shell .vt-portal-hero img{max-height:9rem;min-height:0}.vt-portal-shell .vt-portal-quick-grid,.vt-portal-shell #form-disponibilidad,.vt-portal-shell #perfil-form{grid-template-columns:minmax(0,1fr)}.vt-portal-shell .vt-portal-quick-grid a{min-height:3.5rem}.vt-portal-shell #form-disponibilidad>button,.vt-portal-shell #perfil-form button{width:100%}.vt-portal-shell .vt-portal-metric{padding:.7rem;min-height:5.25rem;gap:.5rem}.vt-portal-shell .vt-portal-metric strong{font-size:1.5rem}.vt-portal-shell #contenido-principal>section{padding:1rem}.vt-portal-shell .vt-profile-heading{padding:1rem}.vt-portal-shell .vt-profile-avatar{width:3.5rem;height:3.5rem}}
+@media(prefers-reduced-motion:reduce){.vt-portal-shell *{scroll-behavior:auto;transition:none!important}}

@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {validarIdentidad,destinoGoogle,iguales,desafio,aleatorio} from '../src/services/google-identidad.mjs';
+import {resolverGoogle,vincularGoogle} from '../src/services/google-cuentas.mjs';
+const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+const key={...publicKey.export({format:'jwk'}),kid:'test',alg:'RS256'};
+const base={iss:'https://accounts.google.com',aud:'client',exp:2000,iat:1000,nonce:'n',sub:'12345',email:'test@gmail.com',email_verified:true,given_name:'Ana',family_name:'Perez'};
+const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+const token=(patch={},header={alg:'RS256',kid:'test'})=>{const data=enc(header)+'.'+enc({...base,...patch});return data+'.'+sign('RSA-SHA256',Buffer.from(data),privateKey).toString('base64url');};
+const validar=t=>validarIdentidad(t,[key],{clientId:'client',nonce:'n',ahora:1100});
+test('identidad firmada y correo autorizado',()=>assert.deepEqual(validar(token()),{sub:'12345',correo:'test@gmail.com',nombre:'Ana',apellido:'Perez'}));
+for(const patch of [{iss:'https://evil.test'},{aud:'otro'},{exp:1000},{nonce:'otra'},{email_verified:false},{email:'test@example.com'},{sub:''}])test('rechaza '+JSON.stringify(patch),()=>assert.throws(()=>validar(token(patch))));
+test('rechaza firma modificada y algoritmo ajeno',()=>{assert.throws(()=>validar(token().split('.').slice(0,2).join('.')+'.AAAA'));assert.throws(()=>validar(token({}, {alg:'none',kid:'test'})));});
+test('PKCE y comparacion de estado',()=>{assert.equal(desafio(aleatorio()).length,43);assert.equal(iguales('a','a'),true);assert.equal(iguales('a','b'),false);assert.equal(iguales('a',['a']),false);});
+test('destinos protegidos',()=>{for(const [rol,ruta] of Object.entries({admin:'/admin',coordinador:'/dashboard'}))assert.equal(destinoGoogle({rol},{organizacion:'1',evento:'2'}),ruta);assert.equal(destinoGoogle({rol:'voluntario'},{organizacion:'1',evento:'2'}),'/explorar-organizaciones?organizacion=1&evento=2');assert.equal(destinoGoogle({rol:'voluntario'},{organizacion:'https://otro.test'}),'/portal');assert.equal(destinoGoogle({rol:'coordinador',requiere_cambio_password:1}),'/cambiar-password');});
+const usuario={id_usuario:9,rol:'admin',activo:1,correo_verificado:1,correo:'test@gmail.com',sesion_version:0};
+const identidad=validar(token());
+function mock(respuestas){const llamadas=[];const c={beginTransaction:async()=>{},commit:async()=>{},rollback:async()=>{},release:()=>{},execute:async(sql,args)=>{llamadas.push({sql,args});if(!respuestas.length)throw Error('consulta inesperada');return [respuestas.shift()];}};return {db:{getConnection:async()=>c},llamadas};}
+test('correo existente no concede acceso por coincidencia',async()=>{const {db,llamadas}=mock([[],[usuario],[]]);const r=await resolverGoogle(db,identidad,()=>assert.fail('no cambia password'));assert.equal(r.vincular.id,9);assert.equal(r.usuario,undefined);assert.ok(llamadas.every(x=>!x.sql.includes('INSERT')));});
+test('cuenta deshabilitada no se activa',async()=>{const {db}=mock([[],[{...usuario,activo:0}]]);assert.equal((await resolverGoogle(db,identidad,()=>{})).error,'no_disponible');});
+test('cuenta vinculada conserva rol',async()=>{const {db}=mock([[{id_usuario:9}],[usuario]]);assert.equal((await resolverGoogle(db,identidad,()=>{})).usuario.rol,'admin');});
+test('registro nuevo asigna solo voluntario',async()=>{const {db,llamadas}=mock([[],[],{insertId:9},{},[{...usuario,rol:'voluntario'}]]);assert.equal((await resolverGoogle(db,identidad,async()=> 'hash')).usuario.rol,'voluntario');assert.match(llamadas[2].sql,/'voluntario',1,1,0/);});
+test('vinculo exige misma cuenta y version',async()=>{const {db}=mock([]);assert.equal(await vincularGoogle(db,usuario,{id:8,sv:0,correo:usuario.correo,sub:'12345'}),false);assert.equal(await vincularGoogle(db,usuario,{id:9,sv:1,correo:usuario.correo,sub:'12345'}),false);});
+test('vinculo autorizado no cambia rol ni password',async()=>{const {db,llamadas}=mock([[usuario],[],{}]);assert.equal(await vincularGoogle(db,usuario,{id:9,sv:0,correo:usuario.correo,sub:'12345'}),true);assert.match(llamadas[2].sql,/INSERT INTO identidades_google/);assert.ok(llamadas.every(x=>!x.sql.includes('UPDATE usuarios')));});

@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {ahoraPeru,resumenPortal} from '../src/utils/resumen-portal.mjs';
+const base={fecha:'2026-12-07',hora_inicio:'09:00',hora_fin:'13:00',estado_turno:'publicado',estado_asignacion:'pendiente'};
+const t=(id,props={})=>({...base,id_turno:id,...props});
+const ahora={dia:'2026-12-06',hora:'10:00'};
+test('hora de Peru no usa la zona del dispositivo',()=>assert.deepEqual(ahoraPeru(new Date('2026-12-06T03:00:00Z')),{dia:'2026-12-05',hora:'22:00'}));
+test('sin turnos no inventa estadisticas',()=>{const r=resumenPortal([],[],0,ahora);assert.equal(r.proximos.length,0);assert.equal(r.confirmados,0);assert.equal(r.pendientes,0);assert.equal(r.avisos,0);});
+test('filtra vencidos, cancelados, rechazados y ordena sin perder historial',()=>{const turnos=[t(1,{fecha:'2026-12-09',estado_asignacion:'confirmado'}),t(2),t(3,{fecha:'2026-12-05'}),t(4,{estado_asignacion:'cancelado'}),t(5,{estado_turno:'cancelado'}),t(6,{estado_asignacion:'rechazado'}),t(7,{fecha:ahora.dia,hora_fin:ahora.hora})];const r=resumenPortal(turnos,[],3,ahora);assert.deepEqual(r.proximos.map(x=>x.id_turno),[2,1]);assert.equal(r.pendientes,1);assert.equal(r.confirmados,1);assert.equal(r.anteriores.length,5);assert.equal(turnos[0].id_turno,1);});
+test('horarios multiples no inflan dias; no inventa avisos ante dato invalido',()=>{assert.equal(resumenPortal([], [{dia_semana:1},{dia_semana:1},{dia_semana:2}], '4',ahora).dias,2);assert.equal(resumenPortal([],[], '4',ahora).avisos,4);for(const x of [null,undefined,-1,'',false,1.5])assert.equal(resumenPortal([],[],x,ahora).avisos,null);});
+test('mantiene guardia, consulta real y enlaces de detalle',()=>{const p=readFileSync(new URL('../src/pages/portal.astro',import.meta.url),'utf8');const s=readFileSync(new URL('../src/components/PortalShell.astro',import.meta.url),'utf8');assert.match(p,/alAutorizar\(/);assert.match(p,/apiVol\('\/api\/voluntario\/resumen'\)/);assert.match(p,/detalle-mi-turno\?id=/);assert.match(s,/apiVol\('\/api\/auth\/me'\)/);assert.match(s,/apiVol\('\/api\/auth\/logout'/);assert.match(s,/PreferenciasUsuario/);});
+test('las tres traducciones contienen todas las claves nuevas',()=>{const dict=['es','en','qu'].map(l=>JSON.parse(readFileSync(new URL(`../src/i18n/${l}.json`,import.meta.url),'utf8')));const keys=Object.keys(dict[0].portal2026);for(const d of dict){assert.deepEqual(Object.keys(d.portal2026),keys);assert.ok(d.portal2026.hello.includes('{nombre}'));assert.equal(d.vol.page.portal,d.portal2026.home);}});

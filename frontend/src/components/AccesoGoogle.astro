@@ -1,0 +1,28 @@
+---
+---
+<div class="vt-google" hidden>
+  <a class="vt-ui-button vt-google-button" href="/login" data-google-link>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.2H24v8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-8.9 6-15.2z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.6-4.9l-6.7-5.2a12.4 12.4 0 0 1-18.4-6.5H5.6v5.4A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.5 27.4a12.4 12.4 0 0 1 0-6.8v-5.4H5.6a20 20 0 0 0 0 17.6z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.9-5.9A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.6 15.2l6.9 5.4A12.4 12.4 0 0 1 24 12z"/></svg>
+    <span data-i18n="googleAccess.continue">Continuar con Google</span>
+  </a>
+  <div class="vt-google-separator"><span></span><span data-i18n="googleAccess.or">o con tu correo</span><span></span></div>
+</div>
+<script>
+  import { baseApi } from '../utils/catalogo-publico.mjs';
+  import { orgIntencion, eventoIntencion } from '../utils/evento-participacion.mjs';
+  import { marcarTexto } from '../utils/i18n';
+  const bloque=document.querySelector<HTMLElement>('.vt-google');
+  async function activarGoogle(){
+    if(!bloque)return;
+    try{
+      const api=baseApi(import.meta.env.PUBLIC_API_URL||'http://localhost:3006');
+      const r=await fetch(`${api}/api/auth/google/estado`,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+      if(!r.ok||(await r.json()).disponible!==true)return;
+      const u=new URL(`${api}/api/auth/google/iniciar`),org=orgIntencion(location.search),evento=eventoIntencion(location.search);
+      if(org)u.searchParams.set('organizacion',String(org));if(evento)u.searchParams.set('evento',String(evento));
+      bloque.querySelector<HTMLAnchorElement>('[data-google-link]')!.href=u.href;
+      bloque.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el=>marcarTexto(el,el.dataset.i18n!));bloque.hidden=false;
+    }catch{/* El acceso manual permanece disponible. */}
+  }
+  activarGoogle();
+</script>

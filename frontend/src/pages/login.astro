@@ -1,41 +1,67 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MarcoAcceso from '../components/MarcoAcceso.astro';
-import IconoPublico from '../components/IconoPublico.astro';
+import AccesoGoogle from '../components/AccesoGoogle.astro';
+import '../styles/recuperar.css';
 ---
 <Layout title="Iniciar sesión · VolunTurno">
-  <MarcoAcceso>
+  <MarcoAcceso login={true}>
       <section class="login-card vt-ui-card" aria-labelledby="login-title">
         <div class="login-card-heading"><div><h1 id="login-title" data-i18n="publicLogin.title">Bienvenido de nuevo</h1><p class="login-muted" data-i18n="publicLogin.subtitle">Ingresa tus credenciales para acceder a tu espacio.</p></div></div>
+        <AccesoGoogle/>
+        <p id="google-status" class="vt-google-status vt-ui-alert" role="status" hidden></p>
         <form id="login-form" method="post" action="/login" novalidate aria-busy="false">
           <fieldset id="login-fields" disabled>
-            <div class="login-field"><label for="email" data-i18n="publicLogin.email">Correo electrónico</label><input class="vt-ui-input" id="email" name="email" type="email" autocomplete="username" required placeholder="correo@ejemplo.com" data-i18n-placeholder="publicLogin.emailPlaceholder" aria-describedby="login-email-error"/><p class="vt-ui-field-error" id="login-email-error" hidden></p></div>
-            <div class="login-field"><label for="password" data-i18n="publicLogin.password">Contraseña</label><input class="vt-ui-input" id="password" name="password" type="password" autocomplete="current-password" required data-i18n-placeholder="publicLogin.passwordPlaceholder" placeholder="Ingresa tu contraseña" aria-describedby="login-password-error"/><p class="vt-ui-field-error" id="login-password-error" hidden></p></div>
-            <label class="login-check"><input type="checkbox" id="mostrar-password"/><span data-i18n="publicLogin.showPassword">Mostrar contraseña</span></label>
+            <div class="login-field"><label for="email" data-i18n="publicLogin.email">Correo electrónico</label><input class="vt-ui-input" id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="correo@ejemplo.com" data-i18n-placeholder="publicLogin.emailPlaceholder" aria-describedby="login-email-error"/><p class="vt-ui-field-error" id="login-email-error" hidden></p></div>
+            <div class="login-field">
+              <label for="password" data-i18n="publicLogin.password">Contraseña</label>
+              <div class="acceso-password-wrap">
+                <input class="vt-ui-input" id="password" name="password" type="password" autocomplete="current-password" required data-i18n-placeholder="publicLogin.passwordPlaceholder" placeholder="Ingresa tu contraseña" aria-describedby="login-password-error"/>
+                <button id="mostrar-password" class="acceso-password-toggle" type="button" aria-pressed="false" aria-label="Mostrar contraseña" aria-controls="password">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>Mostrar</span>
+                </button>
+              </div>
+              <p class="vt-ui-field-error" id="login-password-error" hidden></p>
+            </div>
+            <label class="vt-google-link-choice" id="google-link-choice" hidden><input type="checkbox" id="google-link-confirm"/><span data-i18n="googleAccess.confirmLink">Vincular esta cuenta con Google</span></label>
+            <a href="/recuperar" class="acceso-forgot" data-acceso="forgot">¿Olvidaste tu contraseña?</a>
             <div id="mensaje" class="vt-ui-alert" hidden role="status" aria-live="polite" aria-atomic="true"><span id="login-msg-icon" aria-hidden="true"></span><span id="login-msg-text"></span></div>
             <button id="login-button" class="vt-ui-button vt-ui-button--primary" type="submit"><span class="login-spinner" aria-hidden="true" hidden></span><span id="login-button-label" data-i18n="publicSite.login">Iniciar sesión</span></button>
           </fieldset>
           <noscript><p>Activa JavaScript para iniciar sesión. Enable JavaScript to sign in.</p></noscript>
         </form>
-        <a href="/registro" class="vt-ui-button vt-ui-button--outline" data-i18n="publicV4.create">Crear cuenta</a>
-        <div class="login-help"><IconoPublico nombre="shield" size={20}/><p data-i18n="publicLogin.help">Si no tienes acceso, solicita tus credenciales a tu organización o al administrador.</p></div>
+        <div class="vt-login-create"><p data-acceso="loginHelp">¿Aún no tienes cuenta?</p><a href="/registro" data-i18n="publicV4.create">Crear cuenta</a></div>
         <a href="/" class="login-back"><span aria-hidden="true">←</span><span data-i18n="publicLogin.back">Volver al inicio</span></a>
       </section>
   </MarcoAcceso>
 </Layout>
 <script>
+  import { orgIntencion, eventoIntencion, rutaIntencion, destinoParticipacion } from '../utils/evento-participacion.mjs';
+  const organizacionIntencion=orgIntencion(location.search), eventoSeleccionado=eventoIntencion(location.search);
+  for (const ruta of ['/registro','/recuperar']) document.querySelector<HTMLAnchorElement>(`.login-card a[href="${ruta}"]`)?.setAttribute('href',rutaIntencion(ruta,organizacionIntencion,eventoSeleccionado));
   import { iniciarSesion } from '../utils/login.mjs';
-  import { marcarTexto, textoOriginal, traducir } from '../utils/i18n';
+  import { marcarTexto, textoOriginal, traducir, idiomaActual } from '../utils/i18n';
+  import { textoAcceso, traducirAcceso } from '../utils/acceso-textos.mjs';
   import { retroalimentar } from '../utils/feedback.mjs';
   const form = document.querySelector<HTMLFormElement>('#login-form')!;
   const fields = document.querySelector<HTMLFieldSetElement>('#login-fields')!;
   const email = document.querySelector<HTMLInputElement>('#email')!;
   const password = document.querySelector<HTMLInputElement>('#password')!;
-  const mostrar = document.querySelector<HTMLInputElement>('#mostrar-password')!;
+  const mostrar = document.querySelector<HTMLButtonElement>('#mostrar-password')!;
   const mensaje = document.querySelector<HTMLElement>('#mensaje')!;
   const etiqueta = document.querySelector<HTMLElement>('#login-button-label')!;
   const spinner = document.querySelector<HTMLElement>('.login-spinner')!;
   let ocupado = false;
+  const googleEstado=new URLSearchParams(location.search).get('google');
+  const googleChoice=document.getElementById('google-link-choice')!;
+  const googleConfirm=document.getElementById('google-link-confirm') as HTMLInputElement;
+  const googleStatus=document.getElementById('google-status')!;
+  if(googleEstado){
+    const estados:Record<string,string>={vincular:'link',cancelado:'cancel',no_configurado:'disabled',no_disponible:'unavailable',correo_externo:'external',error:'error'};
+    if(Object.hasOwn(estados,googleEstado)){marcarTexto(googleStatus,'googleAccess.'+estados[googleEstado]);googleStatus.hidden=false;}
+    if(googleEstado==='vincular')googleChoice.hidden=false;
+  }
   function aviso(clave:string, tipo:'error'|'success'|'info') {
     mensaje.className = 'vt-ui-alert vt-ui-alert--'+tipo;
     document.getElementById('login-msg-icon')!.textContent = tipo==='error'?'!':tipo==='success'?'✓':'i';
@@ -56,17 +82,31 @@ import IconoPublico from '../components/IconoPublico.astro';
     return true;
   }
   function carga(activo:boolean) {ocupado=activo;fields.disabled=activo;form.setAttribute('aria-busy',String(activo));spinner.hidden=!activo;marcarTexto(etiqueta,activo?'publicLogin.loading':'publicSite.login');}
-  mostrar.addEventListener('change',()=>{password.type=mostrar.checked?'text':'password';});
+  function actualizarMostrar() {
+    const visible=password.type==='text';
+    mostrar.setAttribute('aria-pressed', String(visible));
+    mostrar.setAttribute('aria-label', textoAcceso(idiomaActual(),visible?'hidePassword':'showPassword'));
+    mostrar.querySelector('span')!.textContent=textoAcceso(idiomaActual(),visible?'hide':'show');
+  }
+  mostrar.addEventListener('click',()=>{password.type=password.type==='password'?'text':'password';actualizarMostrar();});
   for(const n of [email,password])n.addEventListener('input',()=>{campo(n,null);mensaje.hidden=true;});
   if(new URLSearchParams(location.search).get('cambio')==='ok') aviso('publicLogin.passwordChanged','success');
   form.addEventListener('submit',async evento=>{
     evento.preventDefault();if(ocupado)return;mensaje.hidden=true;if(!validar())return;
     const correo=email.value, clave=password.value; carga(true);
-    const r=await iniciarSesion(correo,clave);
-    if(r.destino){password.value='';password.type='password';mostrar.checked=false;aviso('publicLogin.success','success');retroalimentar('exito');location.replace(r.destino);return;}
+    let r: {destino?: string, clave?: string};
+    try { r=googleEstado==='vincular'&&googleConfirm.checked ? await iniciarSesion(correo,clave,fetch,true) : await iniciarSesion(correo,clave); }
+    catch { r={clave:'publicLogin.network'}; }
+    if(r.destino){password.value='';password.type='password';actualizarMostrar();aviso('publicLogin.success','success');retroalimentar('exito');location.replace(destinoParticipacion(r.destino,organizacionIntencion,eventoSeleccionado));return;}
     carga(false);aviso(r.clave||'publicLogin.server','error');
     if(r.clave==='publicLogin.invalid'){password.focus();password.select();}else document.getElementById('login-button')?.focus();
   });
-  function titulo(){document.title=traducir('publicLogin.pageTitle');const skip=document.querySelector<HTMLElement>('.vt-saltar');if(skip)marcarTexto(skip,'publicSite.skip');}
+  function titulo(){
+    document.title=traducir('publicLogin.pageTitle');
+    traducirAcceso(document.querySelector('.login-card')!,idiomaActual());actualizarMostrar();
+    const skip=document.querySelector<HTMLElement>('.vt-saltar');if(skip)marcarTexto(skip,'publicSite.skip');
+  }
   titulo();document.addEventListener('volunturno:idioma',titulo);fields.disabled=false;
+  window.addEventListener('pagehide',()=>{password.value='';password.type='password';actualizarMostrar();});
+  window.addEventListener('pageshow',evento=>{if(evento.persisted)carga(false);});
 </script>

@@ -41,3 +41,7 @@ backend/instalar_admin_volunturno_v1.cjs
 backend/volunturno_asignaciones_org_patch_v2.cjs
 
 backend/src/scripts/restablecer-coordinador.mjs
+
+# Respaldos locales de las etapas de VolunTurno
+.volunturno_*_backups/
+*.tmp

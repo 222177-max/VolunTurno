@@ -1,0 +1,62 @@
+/* Portal del voluntario. Estilos limitados al shell privado; respeta tokens y rem. */
+.vt-portal-shell{background:var(--vt-background);color:var(--vt-foreground)}
+.vt-portal-frame{gap:1rem;padding:1rem;max-width:1600px}
+.vt-portal-nav{background:#103d32;color:#fff;border:1px solid transparent;border-radius:1rem;width:14.5rem}
+.vt-portal-brand{min-height:3rem;text-decoration:none;font-size:1.05rem}
+.vt-portal-brand img{object-fit:contain;width:2.6rem;height:2.6rem;background:#fff;border-radius:.55rem;padding:.15rem;flex-shrink:0}
+.vt-portal-nav nav a[aria-current=page]{background:#087b59;box-shadow:0 2px 8px #052e2440}
+.vt-portal-nav nav a{line-height:1.35;overflow-wrap:anywhere}
+.vt-portal-header{border:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);box-shadow:var(--vt-shadow-sm)}
+.vt-portal-mobile{border:1px solid var(--vt-border);background:var(--vt-card)}
+.vt-portal-mobile a,.vt-portal-mobile button{min-height:2.75rem;white-space:normal;overflow-wrap:anywhere;max-width:100%;display:inline-flex;align-items:center}
+.vt-portal-heading{margin-bottom:.65rem}
+.vt-portal-heading h1{font-size:1.15rem}
+.vt-portal-dashboard{display:grid;gap:1rem;padding-bottom:5rem;min-width:0}
+.vt-portal-dashboard [hidden]{display:none!important}
+.vt-portal-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;border:1px solid var(--vt-border);border-radius:1rem;overflow:hidden;background:var(--vt-secondary);color:var(--vt-secondary-foreground);min-height:12rem}
+.vt-portal-hero-copy{padding:clamp(1rem,2.2vw,1.75rem);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.55rem;min-width:0}
+.vt-portal-eyebrow{font-size:.7rem;letter-spacing:.09em;font-weight:700}
+.vt-portal-hero h2{font-size:clamp(1.4rem,2.45vw,2rem);line-height:1.2;font-weight:750;overflow-wrap:anywhere}
+.vt-portal-hero-copy>p:not(.vt-portal-eyebrow){font-size:.92rem;line-height:1.55;max-width:38ch}
+.vt-portal-hero a{margin-top:.35rem;max-width:100%;text-align:center}
+.vt-portal-hero img{width:100%;height:100%;min-height:12rem;max-height:19rem;object-fit:cover;object-position:center}
+.vt-portal-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.vt-portal-toolbar #vol-estado{flex:1;min-width:min(100%,12rem)}
+.vt-portal-toolbar #vol-estado:empty{display:none}
+.vt-portal-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.vt-portal-metric{display:flex;align-items:center;gap:.75rem;padding:.9rem;min-width:0}
+.vt-portal-metric-icon{display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;width:2.55rem;height:2.55rem;border-radius:.75rem;background:var(--vt-secondary);color:var(--vt-secondary-foreground)}
+.vt-portal-metric strong{display:block;font-size:1.65rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.vt-portal-metric div{min-width:0}
+.vt-portal-metric div span,.vt-portal-metric div a{display:block;font-size:.82rem;color:var(--vt-muted-foreground);line-height:1.4;overflow-wrap:anywhere}
+.vt-portal-metric div a{text-decoration:underline;text-underline-offset:3px;min-height:2.75rem;display:flex;align-items:center}
+.vt-portal-content{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:1rem}
+.vt-portal-content--new{grid-template-columns:minmax(0,1fr)}
+.vt-portal-content--new .vt-portal-side{max-width:42rem;width:100%}
+.vt-portal-side{display:grid;gap:1rem;min-width:0}
+.vt-portal-panel{display:grid;gap:.85rem;min-width:0;padding:1rem}
+.vt-portal-panel-head{display:flex;align-items:center;gap:.65rem;min-width:0}
+.vt-portal-panel-head h2{font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}
+.vt-portal-panel>a{width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.vt-portal-shift{padding:.85rem 0;border-bottom:1px solid var(--vt-border);display:grid;gap:.45rem;min-width:0}
+.vt-portal-shift:first-child{padding-top:0}
+.vt-portal-shift:last-child{border-bottom:0}
+.vt-portal-shift-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem}
+.vt-portal-shift h3,.vt-portal-org-name{font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+.vt-portal-status{font-size:.75rem;font-weight:650;border-radius:.5rem;padding:.25rem .5rem;background:var(--vt-muted);color:var(--vt-muted-foreground);overflow-wrap:anywhere}
+.vt-portal-status--pendiente{background:var(--vt-warning-bg);color:var(--vt-warning)}
+.vt-portal-status--confirmado{background:var(--vt-success-bg);color:var(--vt-success)}
+.vt-portal-shift-meta,.vt-portal-schedule,.vt-portal-empty{font-size:.875rem;line-height:1.5;color:var(--vt-muted-foreground);overflow-wrap:anywhere}
+.vt-portal-shift-link{justify-self:start;margin-top:.25rem;max-width:100%;white-space:normal}
+.vt-portal-empty{background:var(--vt-muted);padding:1rem;border-radius:.65rem}
+.vt-portal-schedule li+li{margin-top:.45rem}
+.vt-portal-panel details{border-top:1px solid var(--vt-border);padding-top:.5rem}
+.vt-portal-panel summary{font-size:.9rem;font-weight:600;cursor:pointer;min-height:2.75rem;padding:.6rem 0;list-style-position:inside}
+.vt-portal-shell :is(a,button,summary):focus-visible{outline:3px solid var(--vt-ring);outline-offset:3px}
+.vt-portal-nav :is(a,button):focus-visible{outline-color:#fff}
+html.vt-alto-contraste .vt-portal-hero{background:var(--vt-card);color:var(--vt-card-foreground)}
+html.vt-alto-contraste .vt-portal-nav{border-color:var(--vt-border)}
+html.vt-alto-contraste .vt-portal-metric-icon,html.vt-alto-contraste .vt-portal-status{background:var(--vt-card);color:var(--vt-card-foreground);border:1px solid var(--vt-border)}
+@media(max-width:1100px){.vt-portal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.vt-portal-content{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.vt-portal-frame{padding:.75rem}.vt-portal-nav{display:none}.vt-portal-hero{grid-template-columns:minmax(0,1fr)}.vt-portal-hero img{min-height:0;max-height:10rem}.vt-portal-hero-copy{padding:1.15rem}.vt-portal-panel{padding:.9rem}.vt-portal-metric{padding:.7rem;gap:.55rem}.vt-portal-metric-icon{width:2.25rem;height:2.25rem}.vt-portal-metric strong{font-size:1.35rem}}
+@media(max-width:360px){.vt-portal-metrics{grid-template-columns:minmax(0,1fr)}.vt-portal-hero a,.vt-portal-shift-link{width:100%}}
