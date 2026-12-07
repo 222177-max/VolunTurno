@@ -460,7 +460,7 @@ const menu = [
 
       // Separar coordinador y voluntario
       if (usuario.rol !== 'coordinador') {
-        window.location.replace('/portal');
+        window.location.replace(usuario.rol === 'admin' ? '/admin' : ['voluntario', 'personal'].includes(usuario.rol) ? '/portal' : '/login');
         return;
       }
 

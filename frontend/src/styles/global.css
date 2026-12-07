@@ -35,6 +35,7 @@
 /* La misma preferencia Claro/Oscuro también abarca inicio de sesión y cambio
    de contraseña: ambos usan Layout pero no muestran el avatar antes del login. */
 html.dark:not(.vt-alto-contraste) body { color-scheme: dark; background: #020617; color: #f8fafc; }
+html.dark:not(.vt-alto-contraste) .vt-auth.bg-slate-50,
 html.dark:not(.vt-alto-contraste) .vt-auth .bg-slate-50 { background-color: #020617; }
 html.dark:not(.vt-alto-contraste) .vt-auth .bg-white { background-color: #0f172a; }
 html.dark:not(.vt-alto-contraste) .vt-auth :is(.text-slate-900, .text-slate-800, .text-slate-700) { color: #f1f5f9; }

@@ -753,7 +753,7 @@
     "teamMissing": "Team not found.",
     "otherVolunteer": "The volunteer does not belong to your organization.",
     "noOrg": "You have no active organization assigned.",
-    "noSingleOrg": "You must have exactly one active organization assigned.",
+    "noSingleOrg": "You need exactly one active organization assigned. Ask the administrator to review your assignment, then try again.",
     "memberMissing": "Member not found in this team.",
     "memberDuplicate": "The volunteer already belongs to this team.",
     "invalidTeamMember": "Invalid team or volunteer.",
@@ -899,7 +899,7 @@
     "network": "Unable to connect to the server."
   },
   "dashboardLive": {
-    "realData": "Live MySQL data",
+    "realData": "Your organization information",
     "period": "Chart period",
     "last6": "Last 6 months",
     "last12": "Last 12 months",

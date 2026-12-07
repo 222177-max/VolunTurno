@@ -11,7 +11,7 @@ import AppShell from '../components/AppShell.astro';
   >
     <section class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
       <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-i18n="dashboardLive.realData">Información de MySQL</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-i18n="dashboardLive.realData">Información de tu organización</p>
         <h2 id="organizacion-dashboard" class="mt-1 break-words text-lg font-bold">Cargando organización...</h2>
         <p id="estado-dashboard" role="status" aria-live="polite" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Consultando estadísticas...</p>
       </div>
@@ -534,7 +534,10 @@ import AppShell from '../components/AppShell.astro';
     const titulo = buscar('dash-estado-titulo');
     const nota = buscar('dash-estado-mensaje');
     if (titulo) marcarTexto(titulo, `dashboardLive.${config.titulo}`);
-    if (nota) marcarTexto(nota, `dashboardLive.${config.nota}`);
+    if (nota) {
+      if (estado === 'error' && errorActual) marcarTexto(nota, errorActual.clave, errorActual.datos ?? {});
+      else marcarTexto(nota, `dashboardLive.${config.nota}`);
+    }
     const icono = buscar('dash-estado-icono');
     if (icono) icono.innerHTML = obtenerIcono(config.tipo); // SVG fijo del sistema, nunca de la API.
     const contenido = buscar('dash-datos');

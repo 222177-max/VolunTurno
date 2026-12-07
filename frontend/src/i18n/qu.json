@@ -753,7 +753,7 @@
     "teamMissing": "Huñu mana tarikunchu.",
     "otherVolunteer": "Yanapaq manam huñunakuynikipachu.",
     "noOrg": "Manam llamkaq huñunakuy churasqa kanchu.",
-    "noSingleOrg": "Huklla llamkaq huñunakuy churasqa kanan.",
+    "noSingleOrg": "Huklla llamkaq huñunakuy churasqa kanan. Hatun kamachiqwan rimay, hinaspa musuqmanta ruray.",
     "memberMissing": "Kay huñupi runa mana tarikunchu.",
     "memberDuplicate": "Yanapaq ñam kay huñupi kachkan.",
     "invalidTeamMember": "Huñu utaq yanapaq mana allinchu.",
@@ -899,7 +899,7 @@
     "network": "Servidorwan mana tinkiy atikunchu."
   },
   "dashboardLive": {
-    "realData": "MySQL chiqap willakuy",
+    "realData": "Huñunakuynikipa willakuynin",
     "period": "Qhaway pachakuna",
     "last6": "Qhipa 6 killa",
     "last12": "Qhipa 12 killa",

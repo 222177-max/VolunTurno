@@ -753,7 +753,7 @@
     "teamMissing": "Equipo no encontrado.",
     "otherVolunteer": "El voluntario no pertenece a tu organización.",
     "noOrg": "No tienes una organización activa asignada.",
-    "noSingleOrg": "No tienes una única organización activa asignada.",
+    "noSingleOrg": "Necesitas una sola organización activa asignada. Pide al administrador que revise tu asignación y luego vuelve a intentarlo.",
     "memberMissing": "Integrante no encontrado en este equipo.",
     "memberDuplicate": "El voluntario ya pertenece a este equipo.",
     "invalidTeamMember": "Equipo o voluntario inválido.",
@@ -899,7 +899,7 @@
     "network": "NetworkError when attempting to fetch resource."
   },
   "dashboardLive": {
-    "realData": "Información de MySQL",
+    "realData": "Información de tu organización",
     "period": "Periodo de la gráfica",
     "last6": "Últimos 6 meses",
     "last12": "Últimos 12 meses",
