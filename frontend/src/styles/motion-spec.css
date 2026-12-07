@@ -1,0 +1,41 @@
+/* Actividades 21–23: contratos de movimiento comunes, sin retardar operaciones. */
+:root {
+  --vt-motion-fast:120ms; --vt-motion-choice:160ms; --vt-motion-menu:180ms;
+  --vt-motion-state:200ms; --vt-motion-success:240ms; --vt-motion-error:150ms;
+  --vt-motion-change:cubic-bezier(.4,0,.2,1); --vt-motion-enter:cubic-bezier(.16,1,.3,1);
+  --vt-transition:var(--vt-motion-fast) var(--vt-motion-change);
+  --vt-cancel:var(--vt-muted-foreground); --vt-cancel-bg:var(--vt-muted);
+  --vt-wait:var(--vt-info); --vt-wait-bg:var(--vt-info-bg);
+}
+html :is(.vt-ui-button,.vt-preferencias-trigger,.vt-nav-lateral nav a,.vt-portal-nav nav a, .vt-admin nav a){transition:background-color var(--vt-motion-fast) var(--vt-motion-change),border-color var(--vt-motion-fast) var(--vt-motion-change),box-shadow var(--vt-motion-fast) var(--vt-motion-change);}
+html :is(.vt-portal-status,.vt-ui-alert){transition:background-color var(--vt-motion-state) var(--vt-motion-change),border-color var(--vt-motion-state) var(--vt-motion-change);}
+html .vt-toast--cancelacion{--vt-toast-color:var(--vt-cancel);--vt-toast-bg:var(--vt-cancel-bg);}
+html .vt-ui-alert[data-estado-ui="loading"]{color:var(--vt-wait);background:var(--vt-wait-bg);}
+html :is(#form-disponibilidad fieldset[data-dia],.vt-sam-option){transition:background-color var(--vt-motion-choice) var(--vt-motion-change),border-color var(--vt-motion-choice) var(--vt-motion-change);}
+html #form-disponibilidad fieldset[data-dia]:has(.dia-habilitado:checked){background:var(--vt-muted);border-color:var(--vt-ring);box-shadow:inset 3px 0 var(--vt-ring);}
+html #form-disponibilidad fieldset[data-dia]:has([aria-invalid="true"]){border-color:var(--vt-error);}
+html #form-disponibilidad [aria-invalid="true"]{outline:1px solid var(--vt-error);outline-offset:0;transition:border-color var(--vt-motion-error) var(--vt-motion-change);}
+html #form-disponibilidad [aria-invalid="true"]:focus-visible{outline:2px solid var(--vt-ring);outline-offset:2px;}
+html #form-disponibilidad .vt-emerald-field-error{color:var(--vt-error);}
+html .vt-motion-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;color:var(--vt-muted-foreground);font-size:.875rem;margin-block:0 .85rem;}
+html .vt-motion-summary[hidden]{display:none!important;}
+html .vt-motion-summary strong{color:var(--vt-card-foreground);}
+html .vt-motion-empty{display:grid;justify-items:center;gap:.65rem;text-align:center;}
+html .vt-motion-empty::before{content:"";display:block;width:3.5rem;height:3.5rem;background:currentColor;mask:url('/img/vt-estado-companero.svg') center/contain no-repeat;opacity:.85;}
+html .vt-motion-empty[data-vt-estado-ilustrado="busqueda"]::before{mask-image:url('/img/vt-estado-busqueda.svg');}
+html .vt-motion-empty[data-vt-estado-ilustrado="busqueda"]{padding:1rem;}
+@keyframes vt-motion-enter {from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes vt-motion-menu {from{opacity:.75;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+html :is(.vt-dialogo-global,.vt-evento-dialog,#detalle-turno,#voz-conflicto,.vt-sam-dialog)[open]{animation:vt-motion-enter var(--vt-motion-state) var(--vt-motion-enter) both;}
+html [data-preferencias] .vt-preferencias-panel:not([hidden]){animation:vt-motion-menu var(--vt-motion-menu) var(--vt-motion-enter) both;}
+html .vt-toast{animation:vt-motion-enter var(--vt-motion-state) var(--vt-motion-enter) both;}
+html .vt-toast--exito{animation-duration:var(--vt-motion-success);}
+html .vt-toast--error{animation-duration:var(--vt-motion-error);transform:none;animation-name:none;}
+/* El cierre nativo es inmediato: sin overlay residual, ni temporizadores de navegación. */
+html.vt-alto-contraste #form-disponibilidad fieldset[data-dia]:has(.dia-habilitado:checked),html.vt-alto-contraste .vt-sam-option:has(input:checked){background:var(--vt-card);color:var(--vt-card-foreground);outline:2px solid currentColor;outline-offset:-3px;box-shadow:none;}
+html.vt-alto-contraste .vt-ui-alert[data-estado-ui="loading"]{color:var(--vt-card-foreground);background:var(--vt-card);}
+html.vt-alto-contraste .vt-motion-empty::before{display:none;}
+html.vt-alto-contraste :is(.vt-toast,.vt-dialogo-global,.vt-evento-dialog,#detalle-turno,#voz-conflicto,.vt-sam-dialog,.vt-preferencias-panel,.vt-ui-alert,.vt-ui-button,.vt-preferencias-trigger,.vt-nav-lateral nav a,.vt-portal-nav nav a,.vt-admin nav a,.vt-portal-status,#form-disponibilidad fieldset,.vt-sam-option,.vt-ui-skeleton,.animate-spin),
+html[data-vt-movimiento="reduce"] :is(.vt-toast,.vt-dialogo-global,.vt-evento-dialog,#detalle-turno,#voz-conflicto,.vt-sam-dialog,.vt-preferencias-panel,.vt-ui-alert,.vt-ui-button,.vt-preferencias-trigger,.vt-nav-lateral nav a,.vt-portal-nav nav a,.vt-admin nav a,.vt-portal-status,#form-disponibilidad fieldset,.vt-sam-option,.vt-ui-skeleton,.animate-spin){animation:none!important;transition:none!important;}
+@media(prefers-reduced-motion:reduce){html :is(.vt-toast,.vt-dialogo-global,.vt-evento-dialog,#detalle-turno,#voz-conflicto,.vt-sam-dialog,.vt-preferencias-panel,.vt-ui-alert,.vt-ui-button,.vt-preferencias-trigger,.vt-nav-lateral nav a,.vt-portal-nav nav a,.vt-admin nav a,.vt-portal-status,#form-disponibilidad fieldset,.vt-sam-option,.vt-ui-skeleton,.animate-spin){animation:none!important;transition:none!important;}}
+@media(forced-colors:active){html .vt-motion-empty::before{display:none;}html #form-disponibilidad fieldset[data-dia]:has(.dia-habilitado:checked){outline:2px solid Highlight;outline-offset:-3px;box-shadow:none;}}

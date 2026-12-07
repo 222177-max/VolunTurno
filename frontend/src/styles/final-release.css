@@ -1,0 +1,14 @@
+/* Shared release layout. Keep text visible, touch targets and keyboard focus. */
+.vt-final-actions{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;min-width:0}
+.vt-final-actions[hidden]{display:none!important}
+.vt-final-actions :is(a,button,select){max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.vt-final-favorite-image{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:var(--vt-muted);border-radius:.65rem}
+.vt-final-favorite-image[hidden]{display:none!important}
+#me-favorites article,#me-requests article,#mt-list article,.tg-card{min-width:0;overflow-wrap:anywhere}
+#me-favorites article h3{line-height:1.35}
+#me-favorites article .vt-final-actions{margin-top:auto;align-items:center}
+#equipo-asignacion{scroll-margin-top:5rem}
+#equipo-asignacion label{display:grid;gap:.35rem}
+#equipo-asignacion select{min-width:0}
+@media(max-width:480px){.vt-final-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}.vt-final-actions :is(button,a){width:100%}}
+@media(prefers-reduced-motion:reduce){.vt-final-actions *{scroll-behavior:auto}}

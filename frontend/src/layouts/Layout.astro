@@ -3,6 +3,13 @@ import '../styles/global.css';
 import '../styles/design-system.css';
 import '../styles/feedback.css';
 import '../styles/dialogos.css';
+import '../styles/accesibilidad-3a.css';
+import '../styles/motion-spec.css';
+import '../styles/recuperacion-24.css';
+import '../styles/pwa-4a.css';
+import '../styles/mobile-4b.css';
+import '../styles/admin-4d.css';
+import '../styles/final-release.css';
 import DialogoGlobal from '../components/DialogoGlobal.astro';
 
 import AsistenteVozGlobal
@@ -24,7 +31,7 @@ const {
 
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
 
     <meta
@@ -34,12 +41,24 @@ const {
     />
 
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#15392b" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/pwa/icon-192.png" />
 
     <!-- Restaurar preferencias antes de mostrar la página -->
 
     <script is:inline>
       (() => {
         const raiz = document.documentElement;
+        // Seleccionar la vista de /portal antes del primer pintado, incluso con enlace directo.
+        if (/^\/portal\/?$/.test(location.pathname)) {
+          const vista = () => {
+            raiz.dataset.vtPortalVista = location.hash === '#portal-turnos' ? 'turnos' :
+              location.hash === '#eventos' || /^#evento-publico-[0-9]+$/.test(location.hash) ? 'eventos' : 'inicio';
+          };
+          vista();
+          window.addEventListener('hashchange', vista);
+        }
 
         const temaSistema = window.matchMedia(
           '(prefers-color-scheme: dark)'
@@ -119,6 +138,8 @@ raiz.dataset.vtTexto =
     ? tamanoTexto
     : 'normal';
 
+        raiz.dataset.vtMovimiento = obtenerPreferencia('volunturno-movimiento') === 'reduce' ? 'reduce' : 'system';
+
         // Restaurar idioma
 
         const idioma = obtenerPreferencia(
@@ -144,6 +165,7 @@ raiz.dataset.vtTexto =
     <a
       class="vt-saltar"
       href="#contenido-principal"
+      data-i18n="access3a.skip"
     >
       Saltar al contenido principal
     </a>
@@ -155,6 +177,12 @@ raiz.dataset.vtTexto =
     <!-- Asistente de voz global -->
 
     <AsistenteVozGlobal />
+    <script>
+      import { iniciarNavegacionMovil } from '../utils/mobile-4b.mjs';
+      import { iniciarBarrasInteligentes } from '../utils/mobile-smart.mjs';
+      iniciarNavegacionMovil(document, window);
+      iniciarBarrasInteligentes(document, window);
+    </script>
     <DialogoGlobal />
 
     <!-- Funciones compartidas -->
@@ -172,9 +200,26 @@ raiz.dataset.vtTexto =
     iniciarFeedback
   } from '../utils/feedback.mjs';
 
+  import { iniciarPWA } from '../utils/pwa-client';
+  iniciarPWA();
   aplicarTraducciones();
   iniciarCompatibilidadPersonal();
   iniciarFeedback();
+  const cabecera = document.querySelector<HTMLElement>('.vt-portal-header,.vt-shared-header');
+  if(cabecera && typeof ResizeObserver !== 'undefined') {
+    const actualizar = () => {
+      const altura = Math.ceil(cabecera.getBoundingClientRect().height);
+      cabecera.dataset.vtHeaderTall = String(altura > window.innerHeight / 3);
+      document.documentElement.style.setProperty('--vt-header-offset', `${cabecera.dataset.vtHeaderTall==='true'?0:altura+20}px`);
+    };
+    new ResizeObserver(actualizar).observe(cabecera); window.addEventListener('resize',actualizar); actualizar();
+    document.addEventListener('focusin', e => {
+      const n=e.target;
+      if(!(n instanceof HTMLElement)||cabecera.contains(n)||n.closest('dialog')||getComputedStyle(cabecera).position!=='sticky')return;
+      const h=cabecera.getBoundingClientRect(),r=n.getBoundingClientRect();
+      if(r.top<h.bottom&&r.bottom>h.top&&r.left<h.right&&r.right>h.left)n.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  }
 </script>
 
   </body>

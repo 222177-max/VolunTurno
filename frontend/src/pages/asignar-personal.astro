@@ -81,6 +81,17 @@ import AppShell from '../components/AppShell.astro';
       </div>
     </section>
 
+    <section id="equipo-asignacion" hidden class="vt-ui-card mt-4 p-4 space-y-3" aria-labelledby="equipo-titulo">
+      <h2 id="equipo-titulo" class="font-semibold" data-i18n="finalRelease.teamAssign">Asignar equipo completo</h2>
+      <p class="text-sm" data-i18n="finalRelease.teamHelp">Todos los integrantes activos deben estar disponibles y tener cupo. Cada uno deberá confirmar su turno.</p>
+      <button id="equipo-cargar" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="finalRelease.teamLoad">Consultar equipos</button>
+      <div id="equipo-form" hidden class="vt-final-actions">
+        <label class="min-w-0 flex-1"><span data-i18n="finalRelease.teamChoose">Seleccionar equipo</span><select id="equipo-select" class="vt-ui-input w-full"></select></label>
+        <button id="equipo-confirmar" type="button" class="vt-ui-button vt-ui-button--primary" disabled data-i18n="finalRelease.teamAssign">Asignar equipo completo</button>
+      </div>
+      <p id="equipo-estado" role="status" aria-live="polite"></p>
+    </section>
+
     <!-- ASIGNACIONES REALES YA EXISTENTES -->
     <section id="seccion-asignados" class="mt-4 hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900" aria-labelledby="titulo-asignados">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -94,6 +105,8 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { confirmarDialogo } from '../utils/dialogos';
   import { marcarTexto, marcarAria, marcarMensajePersonal, textoOriginal, idiomaActual, traducir, traducirConDatos } from '../utils/i18n';
   import { mostrarUI, estadoAsignaciones, avisoUI, avisoError, consultarJSON, ErrorSolicitud, respuestaAsignaciones } from '../utils/personal-stack';
@@ -105,6 +118,7 @@ import AppShell from '../components/AppShell.astro';
     hora_fin: string;
     cupos: number;
     estado: string;
+    tipo_participante?: string;
   };
 
   type Persona = {
@@ -125,7 +139,7 @@ import AppShell from '../components/AppShell.astro';
     estado: string;
   };
 
-  const API = import.meta.env.PUBLIC_API_URL || 'http://localhost:3006';
+  const API = API_BASE;
   const idTexto = new URLSearchParams(window.location.search).get('id_turno');
   const idTurno = idTexto && /^[1-9]\d*$/.test(idTexto) && Number.isSafeInteger(Number(idTexto))
     ? Number(idTexto)
@@ -156,6 +170,31 @@ import AppShell from '../components/AppShell.astro';
   let procesando = false;
   let permiteAsignar = false;
   const seleccion = new Set<number>();
+  const teamSection=el<HTMLElement>('#equipo-asignacion')!, teamLoad=el<HTMLButtonElement>('#equipo-cargar')!, teamForm=el<HTMLElement>('#equipo-form')!, teamSelect=el<HTMLSelectElement>('#equipo-select')!, teamConfirm=el<HTMLButtonElement>('#equipo-confirmar')!, teamStatus=el<HTMLElement>('#equipo-estado')!;
+  let teamBusy=false;
+  function teamControls(){teamSection.hidden=!permiteAsignar;teamLoad.disabled=teamBusy||procesando||cargandoDatos;teamConfirm.disabled=teamBusy||procesando||cargandoDatos||!permiteAsignar||!teamSelect.value;}
+  teamSelect.addEventListener('change',teamControls);
+  teamLoad.addEventListener('click',async()=>{
+    if(teamBusy||procesando||cargandoDatos||!permiteAsignar)return;
+    teamBusy=true;teamControls();marcarTexto(teamStatus,'vol.loading');teamForm.hidden=true;
+    try{const d=await consultar('/api/equipos');if(!Array.isArray(d.equipos))throw Error('assignments.invalidResponse');
+      teamSelect.replaceChildren();const primero=new Option(traducir('finalRelease.teamChoose'),'');teamSelect.append(primero);
+      for(const e of d.equipos){if(!Number.isSafeInteger(e.id_equipo)||typeof e.nombre!=='string'||Number(e.integrantes)<1)continue;
+        const o=new Option(`${e.nombre} (${e.integrantes})`,String(e.id_equipo));o.disabled=Number(e.integrantes)>cuposDisponibles;teamSelect.append(o);}
+      teamForm.hidden=teamSelect.options.length===1;marcarTexto(teamStatus,teamForm.hidden?'finalRelease.teamEmpty':'finalRelease.teamHelp');
+    }catch(e){marcarTexto(teamStatus,'finalRelease.teamError');agregarDetalle(String((e as Error).message));}finally{teamBusy=false;teamControls();}
+  });
+  teamConfirm.addEventListener('click',async()=>{
+    if(teamBusy||procesando||cargandoDatos||!permiteAsignar||!turno||!teamSelect.value)return;
+    const idEquipo=Number(teamSelect.value), idTurnoGuardado=turno.id_turno;
+    teamBusy=true;teamControls();
+    try{
+      if(!await confirmarDialogo(traducir('finalRelease.teamConfirm'),{titulo:traducir('finalRelease.teamAssign'),aceptar:traducir('assignments.confirm')}))return;
+      const d=await consultar('/api/asignaciones/equipo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_turno:idTurnoGuardado,id_equipo:idEquipo})});
+      if(!Array.isArray(d.asignaciones)||!d.asignaciones.length)throw Error('assignments.invalidResponse');
+      await cargarPersonal(false,true);teamForm.hidden=true;marcarTexto(teamStatus,'finalRelease.teamSaved');avisoUI('exito','finalRelease.teamSaved');
+    }catch(e){const detalle=String((e as Error).message);await cargarPersonal(false,true);teamForm.hidden=true;marcarTexto(teamStatus,'finalRelease.teamError');avisar(detalle,'error');}finally{teamBusy=false;teamControls();}
+  });
 
   function avisar(texto: string, tipo: 'exito' | 'error' | 'aviso' = 'aviso') {
     if (!mensaje) return;
@@ -194,6 +233,7 @@ import AppShell from '../components/AppShell.astro';
   }
 
   function resumenSeleccion() {
+    teamControls();
     const total = seleccion.size;
     const resumen = el<HTMLElement>('#resumen-seleccion');
     const ocupados = turno ? turno.cupos - cuposDisponibles : 0;
@@ -327,6 +367,7 @@ import AppShell from '../components/AppShell.astro';
             ? 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
             : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200');
       fila.append(nombre, estado);
+      if(asignacion.tipo_participante){const tipo=document.createElement('span');tipo.className='text-xs';marcarTexto(tipo,'fase43b2.'+(asignacion.tipo_participante==='afiliado'?'afiliado':'invitado'));fila.append(tipo);}
       listadoAsignados.append(fila);
     }
   }
@@ -362,9 +403,10 @@ import AppShell from '../components/AppShell.astro';
   }
 
   async function cargarPersonal(manual = false, interno = false) {
-    if (cargandoDatos || (procesando && !interno)) return;
+    if (cargandoDatos || ((procesando||teamBusy) && !interno)) return;
     cargandoDatos = true;
     if(reintentar) reintentar.disabled=true;
+    teamForm.hidden=true;teamSection.hidden=true;
     mostrarUI(estadoUI,'loading');
     if (cargando) cargando.classList.remove('hidden');
     if (seccionPersonal) seccionPersonal.classList.add('hidden');
@@ -442,14 +484,14 @@ import AppShell from '../components/AppShell.astro';
       marcarTexto(el<HTMLElement>('#titulo-turno')!, 'assignments.shiftFailed');
       seccionPersonal?.classList.add('hidden'); seccionAsignados?.classList.add('hidden');
       marcarTexto(el<HTMLElement>('#datos-turno')!, 'assignments.returnCalendar');
-    } finally { cargandoDatos=false; if(reintentar) reintentar.disabled=procesando; }
+    } finally { cargandoDatos=false; if(reintentar) reintentar.disabled=procesando; teamControls(); }
   }
 
   async function confirmarSeleccion() {
-    if (procesando || cargandoDatos || !permiteAsignar || !turno || !seleccion.size || seleccion.size > cuposDisponibles) return;
+    if (teamBusy || procesando || cargandoDatos || !permiteAsignar || !turno || !seleccion.size || seleccion.size > cuposDisponibles) return;
     const turnoRevisado = turno; const seleccionRevisada = [...seleccion];
     if(!await confirmarDialogo(traducirConDatos('personalLive.confirmQuestion',{n:seleccion.size}), { titulo: traducir('assignments.confirm'), aceptar: traducir('assignments.confirm') })) { avisoUI('cancelacion','shiftLive.cancelled'); return; }
-    if(procesando||cargandoDatos||!permiteAsignar||turno!==turnoRevisado||seleccion.size!==seleccionRevisada.length||seleccionRevisada.some(id=>!seleccion.has(id))||seleccion.size>cuposDisponibles)return;
+    if(teamBusy||procesando||cargandoDatos||!permiteAsignar||turno!==turnoRevisado||seleccion.size!==seleccionRevisada.length||seleccionRevisada.some(id=>!seleccion.has(id))||seleccion.size>cuposDisponibles)return;
     procesando = true; if(reintentar) reintentar.disabled=true; mostrarUI(estadoUI,'loading','assignments.saving');
     dibujarPersonal();
 

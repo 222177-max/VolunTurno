@@ -2,6 +2,7 @@ import { Router } from 'express';
 import db from '../config/db.mjs';
 import { verificarSesion } from './auth.mjs';
 
+import { accesoParticipanteSQL, miembroTurnoSQL } from '../services/participacion-publica.mjs';
 const router = Router();
 
 router.use(verificarSesion, (req, res, next) => {
@@ -28,6 +29,7 @@ function momentoPeru() {
 
 function puedeRegistrar(turno) {
   if (!['publicado', 'completado'].includes(turno.estado)) return false;
+  if (turno.minimo_confirmados != null && turno.estado !== 'completado' && !turno.iniciado_en) return false;
   const ahora = momentoPeru();
   return turno.fecha < ahora.fecha ||
     (turno.fecha === ahora.fecha && `${turno.hora_inicio}:00`.slice(0, 8) <= ahora.hora);
@@ -47,7 +49,7 @@ async function organizacionCoordinador(conexion, idUsuario) {
 
 async function turnoPropio(conexion, idTurno, idOrg, idCoordinador) {
   const [turnos] = await conexion.execute(
-    `SELECT t.id_turno, t.titulo, t.estado,
+    `SELECT t.id_turno, t.titulo, t.estado, t.minimo_confirmados, t.iniciado_en,
             DATE_FORMAT(t.fecha, '%Y-%m-%d') AS fecha,
             TIME_FORMAT(t.hora_inicio, '%H:%i') AS hora_inicio,
             TIME_FORMAT(t.hora_fin, '%H:%i') AS hora_fin, t.ubicacion
@@ -134,9 +136,11 @@ router.get('/turno/:id', async (req, res) => {
     const [personas] = await db.execute(
       `SELECT a.id_asignacion, a.id_usuario, a.estado AS estado_asignacion,
               u.nombre, u.apellido, u.correo,
+              CASE WHEN ${miembroTurnoSQL} THEN 'afiliado' ELSE 'invitado' END tipo_participante,
               s.estado AS estado_asistencia, s.observaciones,
               DATE_FORMAT(s.fecha_registro, '%Y-%m-%d %H:%i') AS fecha_registro
        FROM asignaciones a
+       INNER JOIN turnos t ON t.id_turno=a.id_turno
        INNER JOIN usuarios u ON u.id_usuario = a.id_usuario
        LEFT JOIN asistencias s ON s.id_asignacion = a.id_asignacion
        WHERE a.id_turno = ? AND (a.estado = 'confirmado' OR s.id_asistencia IS NOT NULL)
@@ -173,16 +177,13 @@ router.put('/:idAsignacion', async (req, res) => {
       return res.status(403).json({ mensaje: 'No tienes una organización activa asignada.' });
     }
     const [filas] = await conexion.execute(
-      `SELECT a.id_asignacion, a.estado AS estado_asignacion, t.estado,
+      `SELECT a.id_asignacion, a.estado AS estado_asignacion, t.estado, t.minimo_confirmados, t.iniciado_en,
               DATE_FORMAT(t.fecha, '%Y-%m-%d') AS fecha,
               TIME_FORMAT(t.hora_inicio, '%H:%i') AS hora_inicio
        FROM asignaciones a
        INNER JOIN turnos t ON t.id_turno = a.id_turno
-       INNER JOIN miembros_organizacion m
-         ON m.id_usuario = a.id_usuario
-        AND m.id_organizacion = t.id_organizacion
-        AND m.rol_miembro = 'voluntario'
        WHERE a.id_asignacion = ? AND t.id_organizacion = ? AND t.id_coordinador = ?
+         AND ${accesoParticipanteSQL}
        LIMIT 1 FOR UPDATE`,
       [Number(req.params.idAsignacion), org.id_organizacion, req.usuario.id_usuario]
     );

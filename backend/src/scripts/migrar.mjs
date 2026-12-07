@@ -87,7 +87,11 @@ async function ejecutar() {
       console.log(`Aplicando: ${archivo}`);
       // DDL en MySQL no es transaccional: si falla, inspeccionar el estado
       // y corregir manualmente antes de reintentar; nunca repetir a ciegas.
-      for (const sentencia of sentencias(sql.replace(/^\s*--[^\n]*$/gm, ''))) await db.query(sentencia);
+      for (const sentencia of sentencias(sql.replace(/^\s*--[^\n]*$/gm, ''))) {
+        // Las migraciones históricas usan USE volunturno; mantener DB_NAME sin cambiar sus hashes.
+        if (/^USE\s+`?volunturno`?$/i.test(sentencia)) continue;
+        await db.query(sentencia);
+      }
       await db.execute('INSERT INTO schema_migrations (nombre, sha256) VALUES (?, ?)', [archivo, hash]);
       console.log(`Correcto: ${archivo}`);
     }

@@ -59,6 +59,7 @@ import AppShell from '../components/AppShell.astro';
         id="tabla-personal"
         class="hidden overflow-x-auto rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"
       >
+        <div class="vt-admin-pagination mb-4" id="personal-paginacion"><p id="personal-pagina" aria-live="polite"></p><div class="items-center"><label for="personal-tamano" data-i18n="admin4d.size">Por página</label><select id="personal-tamano" class="vt-ui-input" disabled><option>10</option><option>20</option><option>50</option></select><button id="personal-prev" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.anterior" disabled>Anterior</button><button id="personal-next" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.siguiente" disabled>Siguiente</button></div></div>
         <table class="w-full text-left text-sm">
           <thead class="bg-emerald-50 text-slate-700 dark:bg-emerald-950 dark:text-slate-200">
             <tr>
@@ -66,12 +67,25 @@ import AppShell from '../components/AppShell.astro';
               <th scope="col" class="p-3" data-i18n="staffLegacy.correo">Correo</th>
               <th scope="col" class="p-3" data-i18n="staffLegacy.telefono">Teléfono</th>
               <th scope="col" class="p-3" data-i18n="staffLegacy.estado">Estado</th>
+              <th scope="col" class="p-3" data-i18n="fase43.action">Acción</th>
             </tr>
           </thead>
           <tbody id="filas-personal"></tbody>
         </table>
       </div>
 
+      <dialog id="editar-personal" aria-labelledby="editar-personal-titulo" class="vt-evento-dialog rounded-xl border p-5" style="width:min(calc(100% - 2rem),32rem);max-height:90dvh;margin:auto;overflow:auto;background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-border)">
+        <form id="editar-personal-form" class="space-y-3">
+          <h2 id="editar-personal-titulo" class="text-lg font-bold" data-i18n="fase43.editStaff">Editar voluntario</h2>
+          <label class="block" for="ep-nombre" data-i18n="staffLegacy.nombre">Nombre</label><input class="vt-ui-input w-full" id="ep-nombre" required minlength="2" maxlength="100" />
+          <label class="block" for="ep-apellido" data-i18n="staffLegacy.apellido">Apellido</label><input class="vt-ui-input w-full" id="ep-apellido" required minlength="2" maxlength="100" />
+          <label class="block" for="ep-correo" data-i18n="staffLegacy.correo">Correo</label><input class="vt-ui-input w-full" id="ep-correo" type="email" readonly aria-describedby="ep-correo-hint" />
+          <p id="ep-correo-hint" class="text-sm" data-i18n="fase43.readonlyEmail">El correo de acceso no se modifica desde este módulo.</p>
+          <label class="block" for="ep-telefono" data-i18n="staffLegacy.telefonoOpcional">Teléfono (opcional)</label><input class="vt-ui-input w-full" id="ep-telefono" type="tel" maxlength="20" />
+          <p id="ep-estado" role="status" aria-live="polite"></p>
+          <div class="flex flex-wrap gap-2"><button class="vt-ui-button vt-ui-button--primary" id="ep-guardar" type="submit" data-i18n="fase43.save">Guardar cambios</button><button class="vt-ui-button vt-ui-button--outline" id="ep-cancelar" type="button" data-i18n="staffLegacy.cancelar">Cancelar</button></div>
+        </form>
+      </dialog>
       <!-- FORMULARIO DE REGISTRO -->
       <div
         id="panel-registro"
@@ -243,9 +257,11 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { marcarTexto, marcarMensajePersonal } from '../utils/i18n';
   import { mostrarUI, estadoPersonal, avisoUI, avisoError, consultarJSON, ErrorSolicitud, personaValida } from '../utils/personal-stack';
-  const API = import.meta.env.PUBLIC_API_URL || 'http://localhost:3006';
+  const API = API_BASE;
 
   const estado = document.querySelector<HTMLElement>('#estado-personal');
   const tabla = document.querySelector<HTMLElement>('#tabla-personal');
@@ -266,9 +282,40 @@ import AppShell from '../components/AppShell.astro';
   const copiar = document.querySelector<HTMLButtonElement>('#copiar-password');
   const ocultar = document.querySelector<HTMLButtonElement>('#ocultar-credenciales');
 
+  const editor=document.getElementById('editar-personal') as HTMLDialogElement;
+  const editorForm=document.getElementById('editar-personal-form') as HTMLFormElement;
+  const campo=(id:string)=>document.getElementById('ep-'+id) as HTMLInputElement;
+  const epEstado=document.getElementById('ep-estado')!;
+  const epGuardar=document.getElementById('ep-guardar') as HTMLButtonElement;
+  const epCancelar=document.getElementById('ep-cancelar') as HTMLButtonElement;
+  let editandoId=0, editando=false, editOrigen:HTMLButtonElement|null=null, correoEdicion='';
+  function abrirEditor(persona:any,origen:HTMLButtonElement){
+    if(!autorizado||!personaValida(persona)||!Number(persona.activo)||cargandoLista||editando)return;
+    editandoId=persona.id_usuario;editOrigen=origen;correoEdicion=persona.correo;
+    campo('nombre').value=persona.nombre;campo('apellido').value=persona.apellido;campo('correo').value=correoEdicion;campo('telefono').value=persona.telefono||'';
+    epEstado.replaceChildren();epEstado.removeAttribute('data-i18n');epGuardar.disabled=false;editor.showModal();campo('nombre').focus();
+  }
+  epCancelar.addEventListener('click',()=>{if(!editando)editor.close();});
+  editor.addEventListener('cancel',e=>{if(editando)e.preventDefault();});
+  editor.addEventListener('close',()=>{editorForm.reset();editandoId=0;correoEdicion='';if(editOrigen?.isConnected)editOrigen.focus();else actualizar?.focus();editOrigen=null;});
+  editorForm.addEventListener('submit',async e=>{
+    e.preventDefault();if(!autorizado||!editandoId||editando||!editorForm.reportValidity())return;
+    const nombre=campo('nombre').value.trim(),apellido=campo('apellido').value.trim(),telefono=campo('telefono').value.trim();
+    if(nombre.length<2||apellido.length<2||(telefono&&!/^[+()\d\s.-]+$/.test(telefono))){marcarTexto(epEstado,'fase43.invalid');return;}
+    editando=true;epGuardar.disabled=epCancelar.disabled=true;for(const c of ['nombre','apellido','telefono'])campo(c).readOnly=true;
+    marcarTexto(epEstado,'staffLegacy.guardando');let incierto=false;
+    try{const d=await consultarJSON(`${API}/api/personal/${editandoId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,apellido,correo:correoEdicion,telefono})});
+      if(!personaValida(d.usuario)||d.usuario.id_usuario!==editandoId)throw new ErrorSolicitud('staffLegacy.errorRespuesta',true);
+      editor.close();await cargarPersonal();avisoUI('exito','fase43.saved');
+    }catch(err){incierto=err instanceof ErrorSolicitud&&err.incierto;marcarTexto(epEstado,incierto?'fase43.uncertain':'fase43.saveError');}
+    finally{editando=false;epGuardar.disabled=incierto;epCancelar.disabled=false;for(const c of ['nombre','apellido','telefono'])campo(c).readOnly=false;}
+  });
+
   let passwordTemporal = '';
   let autorizado = false;
   let cargandoLista = false;
+  let pagina=1,paginas=1,paginaValida=false;
+  const prev=document.getElementById('personal-prev') as HTMLButtonElement,next=document.getElementById('personal-next') as HTMLButtonElement,tamano=document.getElementById('personal-tamano') as HTMLSelectElement;
   let guardandoRegistro = false;
   let registroIncierto = false;
   let consultaTrasIncierto = false;
@@ -277,6 +324,7 @@ import AppShell from '../components/AppShell.astro';
   const verificar = document.querySelector<HTMLButtonElement>('#verificar-registro');
   const inputs = Array.from(formulario?.querySelectorAll<HTMLInputElement>('input') ?? []);
   function controles() {
+    const bloqueado=!autorizado||cargandoLista||guardandoRegistro||!paginaValida;prev.disabled=bloqueado||pagina<=1;next.disabled=bloqueado||pagina>=paginas;tamano.disabled=bloqueado;
     if (abrir) abrir.disabled = !autorizado || cargandoLista || guardandoRegistro || !!passwordTemporal;
     if (guardar) guardar.disabled = !autorizado || cargandoLista || guardandoRegistro || registroIncierto || !!passwordTemporal;
     for (const campo of inputs) campo.disabled = guardandoRegistro;
@@ -322,7 +370,7 @@ import AppShell from '../components/AppShell.astro';
     const icono = document.createElement('div');
 
     if (tipo === 'loading') {
-      const skeleton = document.createElement('div'); skeleton.className = 'w-full space-y-3'; for(let i=0;i<3;i++){const barra=document.createElement('div');barra.className='h-9 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800';skeleton.append(barra);} contenedor.append(skeleton);
+      const skeleton = document.createElement('div'); skeleton.className = 'w-full space-y-3'; for(let i=0;i<3;i++){const barra=document.createElement('div');barra.className='vt-ui-skeleton h-9 rounded-lg';barra.setAttribute('aria-hidden','true');skeleton.append(barra);} contenedor.append(skeleton);
       icono.className =
         'h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600';
     } else {
@@ -384,8 +432,11 @@ import AppShell from '../components/AppShell.astro';
     if (actualizar) actualizar.disabled = true;
 
     try {
-      const datos = await consultarJSON(`${API}/api/personal`);
+      paginaValida=false;
+      const datos = await consultarJSON(`${API}/api/personal?pagina=${pagina}&tamano=${tamano.value}`);
       if (!Array.isArray(datos.personal) || !datos.personal.every((x: any) => personaValida(x) && [0,1,true,false].includes(x.activo))) throw new Error('staffLegacy.errorRespuesta');
+      if(![datos.pagina,datos.paginas,datos.totalFiltrado,datos.tamano].every(Number.isSafeInteger)||datos.pagina<1||datos.pagina>datos.paginas||datos.totalFiltrado<datos.personal.length||datos.personal.length>datos.tamano)throw new Error('staffLegacy.errorRespuesta');
+      pagina=datos.pagina;paginas=datos.paginas;paginaValida=true;marcarTexto(document.getElementById('personal-pagina')!,'admin4d.page',{pagina,paginas,total:datos.totalFiltrado});
       mostrarUI(estadoLista,estadoPersonal(datos.personal.length),datos.personal.length ? 'personalLive.ideal' : 'staffLegacy.sinVoluntarios');
       if (registroIncierto) { consultaTrasIncierto = true; controles(); }
       if (manual) avisoUI('exito','personalLive.updated');
@@ -434,7 +485,9 @@ import AppShell from '../components/AppShell.astro';
 
         celdaEstado.appendChild(etiqueta);
         fila.appendChild(celdaEstado);
-        filas.appendChild(fila);
+        const accion=document.createElement('td');accion.className='p-3';
+        if(Number(persona.activo)){const b=document.createElement('button');b.type='button';b.className='vt-ui-button vt-ui-button--outline vt-personal-edit';marcarTexto(b,'fase43.edit');b.addEventListener('click',()=>abrirEditor(persona,b));accion.append(b);}
+        fila.append(accion);filas.appendChild(fila);
       }
 
       estado?.classList.add('hidden');
@@ -453,6 +506,10 @@ import AppShell from '../components/AppShell.astro';
       if (actualizar) actualizar.disabled = guardandoRegistro;
     }
   }
+
+  prev.addEventListener('click',()=>{if(!cargandoLista&&paginaValida&&pagina>1){pagina--;void cargarPersonal();}});
+  next.addEventListener('click',()=>{if(!cargandoLista&&paginaValida&&pagina<paginas){pagina++;void cargarPersonal();}});
+  tamano.addEventListener('change',()=>{if(!cargandoLista){pagina=1;void cargarPersonal();}});
 
   // Abrir y cerrar formulario.
   abrir?.addEventListener('click', () => {
@@ -552,3 +609,7 @@ import AppShell from '../components/AppShell.astro';
     if (autorizado && !guardandoRegistro) cargarPersonal(true);
   });
 </script>
+
+<style is:global>
+html .vt-coordinator-shell #contenido-principal button.vt-personal-edit{min-height:44px;min-width:44px;padding:.4rem .75rem;font-size:.85rem;line-height:1.25;width:auto;white-space:nowrap}
+</style>

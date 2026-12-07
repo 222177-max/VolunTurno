@@ -71,10 +71,12 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
   import { traducir, marcarTexto, textoOriginal, marcarAria, marcarPlaceholder, marcarAviso, claveEstadoTurno } from '../utils/i18n';
 
-  const API = 'http://localhost:3006/api/asistencia';
+  const API = (API_BASE+'/api/asistencia');
   function textoLista(nodo: HTMLElement, clave: string) { const p = document.createElement('p'); marcarTexto(p, clave); nodo.replaceChildren(p); }
 
   type Turno = {
@@ -85,7 +87,7 @@ import AppShell from '../components/AppShell.astro';
     id_asignacion: number; id_usuario: number; estado_asignacion: string;
     nombre: string; apellido: string; correo: string;
     estado_asistencia: 'presente' | 'ausente' | 'justificado' | null;
-    observaciones: string | null; fecha_registro: string | null;
+    observaciones: string | null; fecha_registro: string | null; tipo_participante?: string;
   };
   type Resumen = {
     confirmados: number; presentes: number; ausentes: number;
@@ -175,6 +177,7 @@ import AppShell from '../components/AppShell.astro';
     correo.className = 'break-words text-xs text-slate-600 dark:text-slate-300';
     correo.textContent = persona.correo;
     identidad.append(nombre, correo);
+    if(persona.tipo_participante){const tipo=document.createElement('p');tipo.className='text-xs';marcarTexto(tipo,'fase43b2.'+(persona.tipo_participante==='afiliado'?'afiliado':'invitado'));identidad.append(tipo);}
     const insignia = document.createElement('span');
     insignia.className = 'rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200';
     marcarTexto(insignia, ({ presente: 'coordModules.present', ausente: 'coordModules.absent', justificado: 'coordModules.excused' } as Record<string, string>)[persona.estado_asistencia || ''] || 'coordModules.unchecked');

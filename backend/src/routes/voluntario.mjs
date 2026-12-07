@@ -1,8 +1,12 @@
 
 import { Router } from 'express';
 import db from '../config/db.mjs';
+import { paginaSegura } from '../services/paginacion-4d1.mjs';
 import { verificarSesion } from './auth.mjs';
+import { decisionRespuesta, notificarTurno } from '../services/flujo-turnos.mjs';
+import { versionValida, versionHorarios, guardarDisponibilidad, trazaDisponibilidad } from '../services/disponibilidad-sync.mjs';
 
+import { accesoParticipanteSQL } from '../services/participacion-publica.mjs';
 const router = Router();
 
 // ==========================================
@@ -81,12 +85,14 @@ async function obtenerTurnos(idUsuario, idTurno = null) {
        t.ubicacion,
        t.estado AS estado_turno,
        t.cupos,
-       CONCAT(c.nombre, ' ', c.apellido) AS responsable
+       CONCAT(c.nombre, ' ', c.apellido) AS responsable,
+       o.nombre AS organizacion
      FROM asignaciones a
      INNER JOIN turnos t
        ON t.id_turno = a.id_turno
      INNER JOIN usuarios c
        ON c.id_usuario = t.id_coordinador
+     LEFT JOIN organizaciones o ON o.id_organizacion=t.id_organizacion
      WHERE a.id_usuario = ?
      ${idTurno !== null ? 'AND t.id_turno = ?' : ''}
      ORDER BY t.fecha DESC, t.hora_inicio ASC
@@ -323,19 +329,26 @@ router.patch('/turnos/:id/respuesta', async (req, res) => {
          t.titulo,
          t.id_coordinador,
          t.estado AS turno_estado,
-         t.fecha
+         DATE_FORMAT(t.fecha, '%Y-%m-%d') AS fecha,
+         TIME_FORMAT(t.hora_inicio, '%H:%i') AS hora_inicio
        FROM asignaciones a
        INNER JOIN turnos t
          ON t.id_turno = a.id_turno
+       INNER JOIN organizaciones o ON o.id_organizacion = t.id_organizacion AND o.activo = 1
+       INNER JOIN usuarios u ON u.id_usuario = a.id_usuario
+         AND u.activo = 1 AND u.correo_verificado = 1
+         AND u.rol IN ('voluntario','personal') AND u.requiere_cambio_password = 0
        WHERE a.id_usuario = ?
-         AND t.id_turno = ?
+         AND t.id_turno = ? AND u.sesion_version = ?
+         AND ${accesoParticipanteSQL}
        FOR UPDATE`,
-      [uid(req), Number(req.params.id)]
+      [uid(req), Number(req.params.id), req.usuario.sesion_version]
     );
 
     const actual = asignaciones[0];
+    const decision = decisionRespuesta(actual, req.body.estado);
 
-    if (!actual) {
+    if (decision === 'no_asignado') {
       await conexion.rollback();
 
       return res.status(404).json({
@@ -343,10 +356,7 @@ router.patch('/turnos/:id/respuesta', async (req, res) => {
       });
     }
 
-    if (
-      actual.turno_estado !== 'publicado' ||
-      ['cancelado', 'rechazado'].includes(actual.estado)
-    ) {
+    if (decision === 'cerrado') {
       await conexion.rollback();
 
       return res.status(409).json({
@@ -354,10 +364,7 @@ router.patch('/turnos/:id/respuesta', async (req, res) => {
       });
     }
 
-    if (
-      actual.estado === 'confirmado' &&
-      req.body.estado === 'confirmado'
-    ) {
+    if (decision === 'ya_confirmado') {
       await conexion.rollback();
 
       return res.json({
@@ -380,17 +387,8 @@ router.patch('/turnos/:id/respuesta', async (req, res) => {
         : 'comunicó que no podrá asistir';
 
     // Notificar al coordinador.
-    await conexion.execute(
-      `INSERT INTO notificaciones
-         (id_usuario, titulo, mensaje)
-       VALUES (?, ?, ?)`,
-      [
-        actual.id_coordinador,
-        'Respuesta de voluntario',
-        `${req.usuario.nombre} ${req.usuario.apellido} ` +
-        `${texto} al turno «${actual.titulo}».`
-      ]
-    );
+    await notificarTurno(conexion, actual.id_coordinador, Number(req.params.id), 'Respuesta de voluntario',
+      `${req.usuario.nombre} ${req.usuario.apellido} ${texto} al turno «${actual.titulo}».`);
 
     await conexion.commit();
 
@@ -451,8 +449,8 @@ router.get('/disponibilidad', async (req, res) => {
       [uid(req)]
     );
 
-    return res.json({
-      horarios
+    return res.set('Cache-Control', 'no-store').json({
+      horarios, version: versionHorarios(horarios)
     });
 
   } catch (error) {
@@ -474,12 +472,14 @@ router.get('/disponibilidad', async (req, res) => {
 
 router.put('/disponibilidad', async (req, res) => {
   const horarios = req.body?.horarios;
+  const version = req.body?.version;
+  if (!versionValida(version)) return res.status(428).json({ mensaje: 'Actualiza tus horarios antes de guardar.' });
 
   if (
     !Array.isArray(horarios) ||
     horarios.length > 21 ||
     horarios.some((h) =>
-      !Number.isInteger(h.dia_semana) ||
+      !h || !Number.isInteger(h.dia_semana) ||
       h.dia_semana < 1 ||
       h.dia_semana > 7 ||
       !hora(h.hora_inicio) ||
@@ -512,77 +512,20 @@ router.put('/disponibilidad', async (req, res) => {
     }
   }
 
-  let conexion;
-
+  const traza = trazaDisponibilidad();
+  traza('inicio');
   try {
-    conexion = await db.getConnection();
-
-    await conexion.beginTransaction();
-
-    // Bloquear usuario para evitar ediciones simultáneas.
-    await conexion.execute(
-      `SELECT id_usuario
-       FROM usuarios
-       WHERE id_usuario = ?
-       FOR UPDATE`,
-      [uid(req)]
-    );
-
-    // Reemplazar los horarios anteriores.
-    await conexion.execute(
-      `DELETE FROM disponibilidades
-       WHERE id_usuario = ?`,
-      [uid(req)]
-    );
-
-    // Guardar nuevos horarios.
-    for (const horario of horarios) {
-      await conexion.execute(
-        `INSERT INTO disponibilidades
-           (id_usuario, dia_semana, hora_inicio, hora_fin)
-         VALUES (?, ?, ?, ?)`,
-        [
-          uid(req),
-          horario.dia_semana,
-          horario.hora_inicio,
-          horario.hora_fin
-        ]
-      );
-    }
-
-    await conexion.commit();
-
+    const resultado = await guardarDisponibilidad(db, uid(req), horarios, version, traza);
+    if (resultado.conflicto) return res.status(409).json({ mensaje: 'Los horarios cambiaron. Verifica los datos antes de guardar.' });
     return res.json({
-      mensaje:
-        'Disponibilidad guardada. ' +
-        'Los turnos confirmados permanecen vigentes.'
+      guardado: true,
+      version: resultado.version,
+      mensaje: 'Disponibilidad guardada. Los turnos confirmados permanecen vigentes.'
     });
-
   } catch (error) {
-    if (conexion) {
-      try {
-        await conexion.rollback();
-      } catch (rollbackError) {
-        console.error(
-          'Error al revertir disponibilidad:',
-          rollbackError.message
-        );
-      }
-    }
-
-    console.error(
-      'Disponibilidad PUT:',
-      error.message
-    );
-
-    return res.status(500).json({
-      mensaje: 'No se pudo guardar.'
-    });
-
-  } finally {
-    if (conexion) {
-      conexion.release();
-    }
+    traza('error');
+    console.error('Disponibilidad PUT:', error.code || 'ERROR');
+    return res.status(500).json({ mensaje: 'No se pudo guardar.' });
   }
 });
 
@@ -594,6 +537,15 @@ router.put('/disponibilidad', async (req, res) => {
 router.get('/notificaciones', async (req, res) => {
   try {
     let notificaciones;
+    const paginado=req.query.pagina!==undefined||req.query.tamano!==undefined;
+    let p=null;
+    if(paginado){
+      paginaSegura(req.query,0,10);
+      const [[conteo]]=await db.execute('SELECT COUNT(*) AS total FROM notificaciones WHERE id_usuario=?',[uid(req)]);
+      p=paginaSegura(req.query,Number(conteo.total),10);
+    }
+    const limite=p?'LIMIT ? OFFSET ?':'LIMIT 100';
+    const params=p?[uid(req),p.tamano,p.offset]:[uid(req)];
 
     try {
       const [registros] = await db.execute(
@@ -608,8 +560,8 @@ router.get('/notificaciones', async (req, res) => {
          FROM notificaciones
          WHERE id_usuario = ?
          ORDER BY fecha_creacion DESC, id_notificacion DESC
-         LIMIT 100`,
-        [uid(req)]
+         ${limite}`,
+        params
       );
 
       notificaciones = registros;
@@ -634,18 +586,20 @@ router.get('/notificaciones', async (req, res) => {
          FROM notificaciones
          WHERE id_usuario = ?
          ORDER BY fecha_creacion DESC, id_notificacion DESC
-         LIMIT 100`,
-        [uid(req)]
+         ${limite}`,
+        params
       );
 
       notificaciones = registros;
     }
 
     return res.json({
-      notificaciones
+      notificaciones,
+      ...(p?{pagina:p.pagina,paginas:p.paginas,totalFiltrado:p.totalFiltrado,tamano:p.tamano}:{})
     });
 
   } catch (error) {
+    if(error instanceof RangeError)return res.status(400).json({mensaje:'Página inválida.'});
     console.error(
       'Notificaciones GET:',
       error.message

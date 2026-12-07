@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import db from '../config/db.mjs';
+import { verificarSesion } from './auth.mjs';
+import { ErrorReemplazo,idSeguro,listarOrigenes,candidatos,crearSolicitud,responderSolicitud,listarSolicitudes } from '../services/reemplazo-pares.mjs';
+const router=Router();
+const mensajes={permiso:'No tienes permiso para esta operación.',no_encontrado:'No se encontró el turno o la solicitud.',cerrado:'El turno o la solicitud ya no admite cambios.',destino:'El compañero ya no es elegible para este turno.',asignado:'El compañero ya tiene una asignación o solicitud para este turno.',disponibilidad:'El compañero no tiene disponibilidad para todo el turno.',conflicto:'El compañero tiene otro turno en ese horario.',pendiente:'Ya existe una solicitud de reemplazo pendiente.',cupos:'La cobertura del turno debe revisarse antes de sustituir al participante.',decision:'La decisión no es válida.',id:'Identificador inválido.'};
+router.use(verificarSesion,(req,res,next)=>{res.set('Cache-Control','no-store');if(!['voluntario','coordinador'].includes(req.usuario.rol)||req.usuario.requiere_cambio_password)return res.status(403).json({mensaje:mensajes.permiso,codigo:'permiso'});next();});
+const id=v=>{if(!idSeguro(v))throw new ErrorReemplazo('id',400);return Number(v);};
+const ruta=fn=>async(req,res)=>{try{res.json({estado:'ok',...await fn(req)});}catch(e){const codigo=e instanceof ErrorReemplazo?e.codigo:e?.code==='ER_DUP_ENTRY'?'asignado':'error';if(codigo==='error')console.error('Reemplazos entre voluntarios:',e.code||e.name);res.status(e instanceof ErrorReemplazo?e.status:codigo==='asignado'?409:500).json({estado:'error',codigo,mensaje:mensajes[codigo]||'No se pudo completar la operación.'});}};
+router.get('/origenes',ruta(async req=>({origenes:await listarOrigenes(db,req.usuario)})));
+router.get('/candidatos/:id',ruta(async req=>({candidatos:await candidatos(db,req.usuario,id(req.params.id),typeof req.query.q==='string'?req.query.q.slice(0,100):'')})));
+router.get('/',ruta(async req=>({solicitudes:await listarSolicitudes(db,req.usuario)})));
+router.post('/',ruta(async req=>crearSolicitud(db,req.usuario,id(req.body?.id_asignacion_origen),id(req.body?.id_usuario_destino))));
+router.patch('/:id',ruta(async req=>{if(!['aceptar','rechazar','cancelar'].includes(req.body?.decision))throw new ErrorReemplazo('decision',400);return responderSolicitud(db,req.usuario,id(req.params.id),req.body.decision);}));
+export default router;

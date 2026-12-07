@@ -4,7 +4,7 @@ const texto=x=>typeof x==='string'&&x.trim().length>0;
 const estados=['pendiente','aceptada','rechazada','cancelada'];
 export function correoInvitacion(x){if(typeof x!=='string')return null;const s=x.trim().toLowerCase();return s.length<=150&&/^[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+$/u.test(s)?s:null;}
 export function validarInvitaciones(d,rol){
- if(!obj(d)||d.estado!=='ok'||d.rol!==rol||typeof d.limitado!=='boolean'||!Array.isArray(d.invitaciones)||d.invitaciones.length>100||!d.invitaciones.every(i=>obj(i)&&id(i.id_invitacion)&&id(i.id_organizacion)&&texto(i.organizacion)&&estados.includes(i.estado)&&texto(i.fecha_invitacion)&&(rol==='voluntario'?[0,1].includes(Number(i.disponible)):texto(i.nombre)&&texto(i.apellido))))return false;
+ if(!obj(d)||d.estado!=='ok'||d.rol!==rol||typeof d.limitado!=='boolean'||!Array.isArray(d.invitaciones)||d.invitaciones.length>(rol==='admin'?500:100)||!d.invitaciones.every(i=>obj(i)&&id(i.id_invitacion)&&id(i.id_organizacion)&&texto(i.organizacion)&&estados.includes(i.estado)&&texto(i.fecha_invitacion)&&(rol==='voluntario'?[0,1].includes(Number(i.disponible)):texto(i.nombre)&&texto(i.apellido))))return false;
  if(rol==='voluntario')return typeof d.habilitado==='boolean'&&typeof d.sin_membresia==='boolean';
  if(rol==='coordinador')return obj(d.organizacion)&&id(d.organizacion.id_organizacion)&&texto(d.organizacion.nombre)&&d.invitaciones.every(i=>i.id_organizacion===d.organizacion.id_organizacion&&texto(i.correo));
  return rol==='admin';

@@ -1,0 +1,175 @@
+/* Mobile First: use the existing semantic tokens and leave desktop untouched. */
+[data-vt-mobile-voice]:empty{display:none}
+html .vt-admin-nav [data-vt-mobile-panel]{display:contents}
+@media(max-width:56rem){
+ html .vt-portal-shell .vt-portal-header{gap:.6rem;padding:.75rem;min-height:0;margin-bottom:.8rem}
+ html .vt-portal-shell .vt-portal-header>div:last-child{gap:.45rem;max-width:100%;flex-wrap:wrap}
+ html .vt-portal-shell .vt-portal-header>div:last-child>a[href="/mi-perfil"]{display:none}
+ html .vt-coordinator-shell{height:auto;min-height:100dvh;overflow:visible}
+ html .vt-coordinator-shell>div{height:auto;min-height:100dvh;overflow:visible}
+ html .vt-coordinator-shell #vt-contenido-coordinador{height:auto;overflow:visible;padding-right:0}
+ html .vt-coordinator-shell .vt-coordinator-mobile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.5rem}
+ html .vt-coordinator-shell .vt-coordinator-mobile :is(a,button){justify-content:center;text-align:center;min-width:0}
+ html .vt-coordinator-shell .vt-shared-header{padding:.75rem;gap:.5rem}
+ html #vt-dias.vt-calendario-grid{grid-template-columns:minmax(0,1fr)!important;min-width:0;gap:.7rem}
+ html .vt-calendario-desplazamiento{overflow-x:visible}
+ html .vt-dia{min-height:0;background:var(--vt-card);border-color:var(--vt-border)}
+ html .vt-dia-encabezado{height:auto;min-height:2.75rem;justify-content:flex-start;padding:.65rem .85rem;color:var(--vt-card-foreground);border-color:var(--vt-border);font-size:.9rem}
+ html .vt-dia-contenido{min-height:0;background:none;padding:.65rem}
+ html .vt-turno{min-height:44px;margin-bottom:.45rem}
+ html .vt-agenda-dia-vacio{display:block;color:var(--vt-muted-foreground);font-size:.85rem;padding:.2rem .35rem}
+}
+.vt-agenda-dia-vacio{display:none}
+@media(max-width:1023px){
+ html .vt-admin-nav{padding:.85rem 1rem;margin:.65rem;min-height:0}
+ html .vt-admin-nav .vt-emerald-context{margin:.5rem 0}
+ html .vt-admin #resumen{padding:.75rem;max-width:100%;min-width:0}
+ html .vt-admin .vt-shared-header{gap:.65rem;padding:.75rem}
+}
+/* Voice is in the header, not over a form, when the responsive menu is active. */
+html #vg-widget[data-vt-mobile-inline=true]{position:relative;inset:auto;z-index:auto;display:inline-flex}
+html #vg-widget[data-vt-mobile-inline=true][hidden]{display:none!important}
+html #vg-widget[data-vt-mobile-inline=true] #vg-flotante{min-height:44px;min-width:44px;padding:.45rem .65rem;box-shadow:none}
+html #vg-widget[data-vt-mobile-inline=true] #vg-panel{position:fixed;inset:auto .65rem calc(4.8rem + env(safe-area-inset-bottom));width:auto;max-height:65dvh;z-index:100;}
+@media(max-width:40rem){
+ html :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(main,section,article,form,fieldset){min-width:0}
+ html :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){max-width:100%;min-width:0;font-size:1rem}
+ html :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(.vt-ui-button,.boton-admin){min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ html :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) .overflow-x-auto{max-width:100%;overscroll-behavior-inline:contain}
+ html .vt-portal-shell .vt-portal-hero{grid-template-columns:minmax(0,1fr)}
+ html .vt-portal-shell .vt-portal-hero-copy{padding:1rem}
+ html .vt-catalogo .vt-filtros{grid-template-columns:minmax(0,1fr)}
+ html .vt-catalogo .vt-evento-actions{width:100%;max-width:none}
+ html .vt-toast-contenedor{max-width:calc(100vw - 1rem)}
+ html .vt-portal-shell #form-disponibilidad fieldset{gap:.5rem}
+}
+
+/* Keep the voice panel usable in a short landscape viewport. */
+@media(max-width:56rem) and (max-height:30rem){
+ html #vg-widget[data-vt-mobile-inline=true] #vg-panel{inset:auto .5rem .5rem;max-height:80dvh}
+}
+@media(max-width:56rem){
+ html body:has(#vg-widget[data-vt-mobile-inline=true]) [data-preferencias] .vt-preferencias-panel{--vt-pref-bottom:12px}
+ html .vt-portal-shell .vt-portal-mobile :is(a,button):focus-visible{outline:2px solid var(--vt-ring);outline-offset:-2px}
+}
+@media(max-width:40rem){html .vt-toast-contenedor{inset: max(.6rem,env(safe-area-inset-top)) .5rem auto;width:auto;max-width:none}html .vt-toast{padding:.75rem;gap:.5rem}}
+
+/* 4E: a single, CSS-first mobile navigation. The disclosure never changes flow. */
+:root{--vt-menu-clearance:4.5rem;--vt-menu-edge:.85rem;--vt-menu-radius:1rem;--vt-menu-touch:3rem;--vt-mobile-header-reserve:8.25rem;}
+html .vt-menu-launch{display:none}
+html .vt-mobile-bottom,html .vt-mobile-coord{display:none}
+/* A single breakpoint-independent pattern; the old sidebar remains on desktop. */
+@media(max-width:56rem){
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-smart-dock{display:block}
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) :is(.vt-portal-header,.vt-shared-header){display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:.55rem;min-height:var(--vt-mobile-header-reserve);position:sticky;top:0;z-index:30;}
+ html body .vt-portal-shell .vt-portal-frame{padding-bottom:calc(var(--vt-menu-clearance) + env(safe-area-inset-bottom,0px))}
+ html body .vt-portal-shell #contenido-principal,html body .vt-portal-shell .vt-portal-dashboard{padding-bottom:0}
+ html body .vt-coordinator-shell>div{padding-bottom:calc(var(--vt-menu-clearance) + env(safe-area-inset-bottom,0px));padding-inline:.75rem;}
+ html body .vt-coordinator-shell #vt-contenido-coordinador{min-width:0;width:100%}
+ html:has(:is(.vt-portal-shell,.vt-coordinator-shell)){scroll-padding-block:calc(var(--vt-mobile-header-reserve) + .5rem) var(--vt-menu-clearance)}
+}
+@media(max-width:1023px){
+ html body .vt-admin .vt-admin-nav.vt-smart-dock{display:block}
+ html body .vt-admin main .vt-shared-header{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:.55rem;min-height:var(--vt-mobile-header-reserve);position:sticky;top:0;z-index:30;}
+ html body .vt-admin .vt-admin-nav>.vt-marca-compartida,html body .vt-admin .vt-admin-nav>.vt-emerald-context{display:none}
+ html body .vt-admin #resumen{padding-bottom:calc(var(--vt-menu-clearance) + env(safe-area-inset-bottom,0px));}
+ html:has(.vt-admin){scroll-padding-block:calc(var(--vt-mobile-header-reserve) + .5rem) var(--vt-menu-clearance)}
+ html body .vt-admin #admin-indicadores>article:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* The mobile wrapper is fixed from the first paint, even before module initialization. */
+@media(max-width:56rem){
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-smart-dock{position:fixed;inset:auto max(var(--vt-menu-edge),env(safe-area-inset-right,0px)) calc(var(--vt-menu-edge) + env(safe-area-inset-bottom,0px)) auto;z-index:55;width:max-content;max-width:calc(100% - 2*var(--vt-menu-edge));height:auto;margin:0;padding:0;background:none;border:0;box-shadow:none;overflow:visible;clip-path:none;isolation:auto;}
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-smart-dock>.vt-menu-launch{display:flex}
+}
+@media(max-width:1023px){
+ html body .vt-admin .vt-admin-nav.vt-smart-dock{position:fixed;inset:auto max(var(--vt-menu-edge),env(safe-area-inset-right,0px)) calc(var(--vt-menu-edge) + env(safe-area-inset-bottom,0px)) auto;z-index:55;width:max-content;max-width:calc(100% - 2*var(--vt-menu-edge));height:auto;min-height:0;max-height:none;margin:0;padding:0;background:none;border:0;box-shadow:none;overflow:visible;clip-path:none;isolation:auto;border-radius:0;}
+ html body .vt-admin .vt-smart-dock>.vt-menu-launch{display:flex}
+ html body .vt-admin .vt-smart-dock::before{display:none}
+}
+html body .vt-smart-dock>.vt-menu-launch{align-items:center;justify-content:center;gap:.65rem;min-height:var(--vt-menu-touch);max-width:100%;padding:.6rem 1rem;border:1px solid var(--vt-primary);border-radius:999px;background:var(--vt-primary);color:var(--vt-primary-foreground);box-shadow:0 5px 18px #0003;font-weight:700;font-size:.9rem;line-height:1.25;text-align:center;}
+html body .vt-smart-dock>.vt-menu-launch svg{flex:none;}
+html body .vt-smart-dock>.vt-menu-launch[aria-expanded=true]{background:var(--vt-secondary);color:var(--vt-secondary-foreground);border-color:var(--vt-input);}
+/* Do not alter the desktop admin navigation, which uses the same links. */
+@media(max-width:56rem){
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-smart-dock[data-vt-mobile-open=false]>[data-vt-mobile-panel]{display:none}
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]{display:grid}
+}
+@media(max-width:1023px){
+ html body .vt-admin .vt-smart-dock[data-vt-mobile-open=false]>[data-vt-mobile-panel]{display:none}
+ html body .vt-admin .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]{display:grid}
+}
+html body .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]{position:fixed;inset:auto max(var(--vt-menu-edge),env(safe-area-inset-right,0px)) calc(var(--vt-menu-clearance) + env(safe-area-inset-bottom,0px)) auto;width:min(29rem,calc(100vw - 2*var(--vt-menu-edge)));max-height:min(70dvh,34rem);min-height:0;overflow:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);gap:.4rem;margin:0;padding:.85rem;background:var(--vt-card);color:var(--vt-card-foreground);border:1px solid var(--vt-border);border-radius:var(--vt-menu-radius);box-shadow:0 12px 40px #0004;scrollbar-width:thin;}
+html body .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]::before{content:'';display:block;grid-column:1/-1;width:2.5rem;height:4px;border-radius:4px;justify-self:center;background:var(--vt-muted-foreground);margin:.15rem 0 .4rem;}
+html body .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] nav{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;flex:none;margin:0;padding:0;overflow:visible;}
+html body .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] :is(a,button){display:flex;align-items:center;justify-content:flex-start;gap:.75rem;width:100%;min-width:0;min-height:var(--vt-menu-touch);margin:0;padding:.65rem .85rem;border:1px solid var(--vt-border);border-radius:.75rem;background:var(--vt-card);color:var(--vt-card-foreground);font-size:.9rem;line-height:1.35;text-align:start;white-space:normal;overflow-wrap:anywhere;box-shadow:none;}
+html body .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] a:hover{background:var(--vt-muted);color:var(--vt-card-foreground);}
+html body .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] a[aria-current]{background:var(--vt-secondary);color:var(--vt-secondary-foreground);font-weight:700;box-shadow:inset 3px 0 var(--vt-primary);}
+html body .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] :is([data-portal-salir],#cerrar-sesion-movil,#cerrar){color:var(--vt-error);margin-top:.3rem;grid-column:1/-1;}
+html body .vt-smart-dock [data-vt-mobile-panel] svg{flex:none}
+html body .vt-smart-dock :is(a,button):focus-visible{outline:3px solid var(--vt-ring);outline-offset:-3px;}
+/* Header space is constant; a hidden header translates rather than changing layout. */
+html[data-vt-smart-compact=true] body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(.vt-shared-header,.vt-portal-header):not(:focus-within){transform:translateY(calc(-100% - 1rem));visibility:hidden;}
+html[data-vt-smart-mobile=true] body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(.vt-shared-header,.vt-portal-header)[data-vt-header-tall=true]{position:relative;top:auto;transform:none;visibility:visible;}
+/* Reserve the voice control before the singleton is moved into its header slot. */
+@media(max-width:56rem){
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) [data-vt-mobile-voice]{display:inline-flex;align-items:center;justify-content:center;width:7rem;min-width:7rem;min-height:44px;}
+ html body .vt-portal-shell .vt-portal-header>div:last-child{justify-content:flex-start;gap:.45rem;}
+}
+@media(max-width:1023px){
+ html body .vt-admin [data-vt-mobile-voice]{display:inline-flex;align-items:center;justify-content:center;width:7rem;min-width:7rem;min-height:44px;}
+ html body .vt-admin .vt-shared-header>div:last-child{justify-content:flex-start;gap:.5rem;}
+}
+html body #vg-widget[data-vt-mobile-inline=true] #vg-panel{bottom:calc(var(--vt-menu-clearance) + env(safe-area-inset-bottom,0px));max-height:min(65dvh,36rem);}
+@media(max-height:30rem){html body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(.vt-shared-header,.vt-portal-header){position:relative;top:auto;transform:none!important;visibility:visible!important;}html body .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]{max-height:60dvh;}}
+@media(forced-colors:active){html body .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] a[aria-current]{outline:2px solid Highlight;box-shadow:none;}}
+/* Menu title and responsive grid, only visible in the disclosure. */
+.vt-mobile-menu-heading{display:none}
+html body .vt-smart-dock[data-vt-mobile-open=true] .vt-mobile-menu-heading{display:flex;align-items:center;gap:.6rem;grid-column:1/-1;padding:.2rem .4rem .65rem;font-size:1.05rem;font-weight:750;color:var(--vt-card-foreground);border-bottom:1px solid var(--vt-border);margin-bottom:.3rem;}
+@media(min-width:375px){html body .vt-smart-dock[data-vt-mobile-open=true] :is(nav[data-vt-mobile-panel],[data-vt-mobile-panel] nav){grid-template-columns:repeat(2,minmax(0,1fr));}html body .vt-admin .vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] nav{grid-column:1/-1}}
+
+html body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) [data-vt-mobile-voice] #vg-flotante{width:100%;white-space:normal;line-height:1.2;}
+html body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) [data-vt-mobile-voice] #vg-widget{width:100%;}
+html body .vt-portal-shell .vt-org-loading-shape{display:grid;gap:.75rem;margin-top:.65rem;}
+html body .vt-portal-shell .vt-org-loading-shape>div{height:2.55rem;}
+html body .vt-portal-shell .vt-org-loading-shape>div:first-child{height:5rem;}
+html body .vt-admin #admin-estado[data-estado-ui=loading]{position:fixed;inset:auto auto calc(var(--vt-menu-clearance) + .5rem) var(--vt-menu-edge);z-index:45;width:min(24rem,calc(100vw - 2*var(--vt-menu-edge)));margin:0;pointer-events:none;}
+/* Override the desktop sidebar's higher-specificity Emerald link colors only in the mobile disclosure. */
+@media(max-width:1023px){
+ html body .vt-admin .vt-admin-nav.vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] nav a{color:var(--vt-card-foreground);background:var(--vt-card);box-shadow:none;}
+ html body .vt-admin .vt-admin-nav.vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] nav a:hover{color:var(--vt-card-foreground);background:var(--vt-muted);}
+ html body .vt-admin .vt-admin-nav.vt-smart-dock[data-vt-mobile-open=true] [data-vt-mobile-panel] nav a[aria-current]{color:var(--vt-secondary-foreground);background:var(--vt-secondary);box-shadow:inset 3px 0 var(--vt-primary);}
+}
+
+/* 4E.4: compact identity + action row on tablets; keep two rows on phones. */
+@media(max-width:1023px){
+ html body .vt-admin .vt-admin-nav.vt-smart-dock{background:transparent; background-image:none;border:0;box-shadow:none;border-radius:999px;clip-path:none;}
+ html body .vt-admin .vt-admin-nav.vt-smart-dock::before{content:none;}
+ html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) body .vt-admin .vt-admin-nav.vt-smart-dock{background:transparent;border:0;}
+}
+@media(max-width:56rem){
+ html body :is(.vt-coordinator-shell,.vt-portal-shell) :is(.vt-shared-header,.vt-portal-header)>div{min-width:0;max-width:100%;}
+ html body :is(.vt-coordinator-shell,.vt-portal-shell) :is(.vt-shared-header,.vt-portal-header)>div:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;justify-content:flex-start;}
+}
+@media(min-width:700px) and (max-width:56rem){
+ html:has(:is(.vt-portal-shell,.vt-coordinator-shell)){--vt-mobile-header-reserve:5.25rem;}
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) :is(.vt-portal-header,.vt-shared-header){grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+ html body :is(.vt-portal-shell,.vt-coordinator-shell) :is(.vt-portal-header,.vt-shared-header)>div:last-child{justify-content:flex-end;}
+}
+@media(min-width:700px) and (max-width:1023px){
+ html:has(.vt-admin){--vt-mobile-header-reserve:5.25rem;}
+ html body .vt-admin main .vt-shared-header{grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+ html body .vt-admin .vt-shared-header>div:last-child{justify-content:flex-end;}
+}
+@media(max-width:1023px){
+ html body .vt-admin .vt-shared-header>div{min-width:0;max-width:100%;}
+}
+@media(max-width:374px){
+ html body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) [data-vt-mobile-voice]{width:6rem;min-width:6rem;}
+ html body :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) :is(.vt-shared-header,.vt-portal-header) #preferencias-abrir{max-width:100%;white-space:normal;}
+}
+/* The calendar's loading tile and empty day share a minimum footprint. */
+@media(max-width:56rem){
+ html body #vt-dias .vt-dia-contenido{min-height:3.15rem;}
+ html body #vt-dias .vt-esqueleto{height:1.75rem;margin-bottom:0;}
+ html body #vt-dias .vt-agenda-dia-vacio{min-height:1.75rem;align-content:center;}
+}

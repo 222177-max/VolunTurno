@@ -63,13 +63,34 @@ const iconos = {
   `
 };
 
-const titulos = {
-  exito: 'Operación exitosa',
-  error: 'No se pudo completar la operación',
-  advertencia: 'Atención',
-  informacion: 'Información',
-  cancelacion: 'Operación cancelada'
+const clavesAviso = {"exito": "dashboardLive.stateIdeal", "error": "dialogos.error", "advertencia": "dialogos.warning", "informacion": "dialogos.info", "cancelacion": "shiftLive.cancelled", "cerrar": "dashboardLive.closeNotice"};
+const textosAviso = {
+  "es": {
+    "exito": "Información actualizada",
+    "error": "No se pudo completar",
+    "advertencia": "Revisa antes de continuar",
+    "informacion": "Información",
+    "cancelacion": "Operación cancelada.",
+    "cerrar": "Cerrar notificación"
+  },
+  "en": {
+    "exito": "Information up to date",
+    "error": "Could not complete",
+    "advertencia": "Review before continuing",
+    "informacion": "Information",
+    "cancelacion": "Operation cancelled.",
+    "cerrar": "Dismiss notification"
+  },
+  "qu": {
+    "exito": "Willakuy musuqyachisqa",
+    "error": "Mana rurayta atikunchu",
+    "advertencia": "Manaraq qatichkaspa qhaway",
+    "informacion": "Willakuy",
+    "cancelacion": "Ruray saqisqa.",
+    "cerrar": "Willakuyta wichqay"
+  }
 };
+function textosActuales(){return textosAviso[document.documentElement.lang.split("-")[0]] || textosAviso.es;}
 
 let contextoAudio = null;
 let inicializado = false;
@@ -240,13 +261,13 @@ function obtenerContenedor() {
   return contenedor;
 }
 
-// Duración visible de las notificaciones temporales (milisegundos).
+// Duración de avisos temporales; los errores requieren cierre explícito o un error más reciente.
 const duracionesAviso = {
   exito: 5000,
   informacion: 5000,
   cancelacion: 5000,
   advertencia: 8000,
-  error: 10000
+  error: Infinity
 };
 
 const cierresAviso = new WeakMap();
@@ -254,6 +275,7 @@ const cierresAviso = new WeakMap();
 // Pausar mientras se lee con el puntero o se navega con el teclado.
 function programarCierre(aviso, tipo) {
   let restante = duracionesAviso[tipo] ?? 5000;
+  const focoOrigen = document.activeElement;
   let temporizador = null;
   let inicio = 0;
   let punteroDentro = aviso.matches(':hover');
@@ -272,11 +294,16 @@ function programarCierre(aviso, tipo) {
     cerrado = true;
     pausar();
     cierresAviso.delete(aviso);
+    const teniaFoco = aviso.contains(document.activeElement);
     aviso.remove();
+    if(teniaFoco && !document.querySelector("dialog[open]")){
+      if(focoOrigen instanceof HTMLElement && focoOrigen.isConnected && !focoOrigen.closest("[hidden],[inert]") && !focoOrigen.matches(":disabled")) focoOrigen.focus({preventScroll:true});
+      else document.getElementById("contenido-principal")?.focus({preventScroll:true});
+    }
   }
 
   function continuar() {
-    if (cerrado || temporizador !== null || punteroDentro || focoDentro) return;
+    if (cerrado || temporizador !== null || punteroDentro || focoDentro || !Number.isFinite(restante)) return;
     if (restante <= 0) { cerrar(); return; }
     inicio = performance.now();
     temporizador = window.setTimeout(cerrar, restante);
@@ -340,24 +367,26 @@ export function notificar(
     <button
       type="button"
       class="vt-toast-cerrar"
-      aria-label="Cerrar notificación"
+      data-i18n-aria-label="dashboardLive.closeNotice"
       data-vt-no-sound
     >
       ×
     </button>
   `;
 
-  aviso.querySelector('strong').textContent =
-    titulo || titulos[tipo];
+  const encabezado = aviso.querySelector('strong');
+  encabezado.textContent = titulo || textosActuales()[tipo];
+  if(!titulo) encabezado.dataset.i18n = clavesAviso[tipo];
+  aviso.querySelector('button').setAttribute('aria-label', textosActuales().cerrar);
 
   aviso.querySelector('p').textContent =
     String(mensaje || '');
 
   // Mantener un máximo de tres avisos visibles y limpiar sus temporizadores.
   while (contenedor.children.length >= 3) {
-    const anterior = Array.from(contenedor.children)
-      .find(nodo => !nodo.contains(document.activeElement))
-      || contenedor.firstElementChild;
+    const candidatos = Array.from(contenedor.children).filter(nodo => !nodo.contains(document.activeElement));
+    const anterior = candidatos.find(nodo => !nodo.classList.contains('vt-toast--error')) || (tipo === 'error' ? candidatos[0] : null);
+    if(!anterior){ retroalimentar(tipo); return; }
     const cerrarAnterior = cierresAviso.get(anterior);
     if (cerrarAnterior) cerrarAnterior();
     else anterior.remove();

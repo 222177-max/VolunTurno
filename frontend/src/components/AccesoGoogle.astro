@@ -8,6 +8,8 @@
   <div class="vt-google-separator"><span></span><span data-i18n="googleAccess.or">o con tu correo</span><span></span></div>
 </div>
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { baseApi } from '../utils/catalogo-publico.mjs';
   import { orgIntencion, eventoIntencion } from '../utils/evento-participacion.mjs';
   import { marcarTexto } from '../utils/i18n';
@@ -15,10 +17,10 @@
   async function activarGoogle(){
     if(!bloque)return;
     try{
-      const api=baseApi(import.meta.env.PUBLIC_API_URL||'http://localhost:3006');
+      const api=baseApi(API_BASE);
       const r=await fetch(`${api}/api/auth/google/estado`,{cache:'no-store',signal:AbortSignal.timeout(5000)});
       if(!r.ok||(await r.json()).disponible!==true)return;
-      const u=new URL(`${api}/api/auth/google/iniciar`),org=orgIntencion(location.search),evento=eventoIntencion(location.search);
+      const u=new URL(`${api}/api/auth/google/iniciar`,location.origin),org=orgIntencion(location.search),evento=eventoIntencion(location.search);
       if(org)u.searchParams.set('organizacion',String(org));if(evento)u.searchParams.set('evento',String(evento));
       bloque.querySelector<HTMLAnchorElement>('[data-google-link]')!.href=u.href;
       bloque.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el=>marcarTexto(el,el.dataset.i18n!));bloque.hidden=false;

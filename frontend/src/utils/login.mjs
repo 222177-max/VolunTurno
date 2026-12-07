@@ -1,3 +1,4 @@
+import { API_BASE } from './api-base.mjs';
 // Contrato de autenticación existente. Nunca guardar credenciales en el navegador.
 import { baseApi } from './catalogo-publico.mjs';
 
@@ -17,7 +18,7 @@ export function claveErrorLogin(status) {
 export async function iniciarSesion(email, password, solicitar = fetch, vincularGoogle = false) {
   if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) return {clave:'publicLogin.required'};
   try {
-    const api = baseApi(import.meta.env?.PUBLIC_API_URL || 'http://localhost:3006');
+    const api = baseApi(API_BASE);
     const r = await solicitar(`${api}/api/auth/login`, {
       method:'POST', credentials:'include', cache:'no-store',
       headers:{'Content-Type':'application/json'},

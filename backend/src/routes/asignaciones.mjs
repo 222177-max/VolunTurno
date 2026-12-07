@@ -2,7 +2,10 @@
 import { Router } from 'express';
 import db from '../config/db.mjs';
 import { verificarSesion } from './auth.mjs';
+import { turnoPorComenzar, notificarTurno } from '../services/flujo-turnos.mjs';
 
+import { miembroTurnoSQL } from '../services/participacion-publica.mjs';
+import { asignarEquipo } from '../services/asignacion-equipo.mjs';
 const router = Router();
 
 // ==========================================
@@ -39,21 +42,6 @@ function obtenerId(valor) {
   const id = Number(valor);
 
   return Number.isSafeInteger(id) ? id : null;
-}
-
-function hoyEnPeru() {
-  const partes = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Lima',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(new Date());
-
-  const datos = Object.fromEntries(
-    partes.map(p => [p.type, p.value])
-  );
-
-  return `${datos.year}-${datos.month}-${datos.day}`;
 }
 
 // Obtener un turno desde MySQL.
@@ -150,9 +138,9 @@ router.get('/disponibles', async (req, res) => {
       });
     }
 
-    if (turno.fecha < hoyEnPeru()) {
+    if (!turnoPorComenzar(turno)) {
       return res.status(409).json({
-        mensaje: 'No puedes asignar personal a turnos pasados.'
+        mensaje: 'No puedes asignar personal a turnos que ya comenzaron.'
       });
     }
 
@@ -283,6 +271,31 @@ router.get('/disponibles', async (req, res) => {
 // POST /api/asignaciones
 // ==========================================
 
+// Asignación grupal atómica: no deja equipos asignados parcialmente.
+router.post('/equipo', async (req,res)=>{
+  const idTurno=obtenerId(req.body?.id_turno), idEquipo=obtenerId(req.body?.id_equipo);
+  if(!idTurno||!idEquipo)return res.status(400).json({mensaje:'Turno o equipo inválido.'});
+  let c;
+  try{
+    c=await db.getConnection();
+    await c.execute('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+    await c.beginTransaction();
+    const turno=await buscarTurno(c,idTurno,true);
+    if(!turno||!await coordinadorPuedeGestionarTurno(c,turno,req.usuario.id_usuario)){
+      await c.rollback();return res.status(403).json({mensaje:'No tienes permisos sobre este turno.'});
+    }
+    const asignaciones=await asignarEquipo(c,turno,idEquipo);
+    await c.commit();
+    return res.status(201).json({estado:'ok',asignaciones});
+  }catch(e){
+    if(c)await c.rollback().catch(()=>{});
+    if(e.status)return res.status(e.status).json({mensaje:e.message});
+    if(e.code==='ER_DUP_ENTRY'||e.code==='ER_LOCK_DEADLOCK')return res.status(409).json({mensaje:'Los datos cambiaron. Actualiza y vuelve a intentar.'});
+    console.error('Asignación equipo:',e.code||e.name);
+    return res.status(500).json({mensaje:'No se pudo asignar el equipo.'});
+  }finally{c?.release();}
+});
+
 router.post('/', async (req, res) => {
   const idTurno = obtenerId(req.body?.id_turno);
   const idUsuario = obtenerId(req.body?.id_usuario);
@@ -298,6 +311,7 @@ router.post('/', async (req, res) => {
   try {
     conexion = await db.getConnection();
 
+    await conexion.execute('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await conexion.beginTransaction();
 
     // Bloquear el turno para controlar cupos
@@ -335,11 +349,11 @@ router.post('/', async (req, res) => {
     }
 
     // Evitar asignaciones a fechas anteriores.
-    if (turno.fecha < hoyEnPeru()) {
+    if (!turnoPorComenzar(turno)) {
       await conexion.rollback();
 
       return res.status(409).json({
-        mensaje: 'No puedes asignar turnos pasados.'
+        mensaje: 'No puedes asignar turnos que ya comenzaron.'
       });
     }
 
@@ -495,17 +509,8 @@ router.post('/', async (req, res) => {
     );
 
     // Notificar al voluntario.
-    await conexion.execute(
-      `INSERT INTO notificaciones
-         (id_usuario, titulo, mensaje)
-       VALUES (?, ?, ?)`,
-      [
-        idUsuario,
-        'Nueva asignación de turno',
-        `Te asignaron al turno «${turno.titulo}». ` +
-        'Ingresa a Mis turnos para confirmar tu participación.'
-      ]
-    );
+    await notificarTurno(conexion, idUsuario, idTurno, 'Nueva asignación de turno',
+      `Te asignaron al turno «${turno.titulo}». Ingresa a Mis turnos para confirmar tu participación.`);
 
     await conexion.commit();
 
@@ -592,8 +597,10 @@ router.get('/turno/:id', async (req, res) => {
          a.fecha_asignacion,
          u.nombre,
          u.apellido,
-         u.correo
+         u.correo,
+         CASE WHEN ${miembroTurnoSQL} THEN 'afiliado' ELSE 'invitado' END tipo_participante
        FROM asignaciones a
+       INNER JOIN turnos t ON t.id_turno=a.id_turno
 
        INNER JOIN usuarios u
          ON u.id_usuario = a.id_usuario

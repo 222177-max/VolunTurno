@@ -1,0 +1,25 @@
+/* Preferencias personales; no dependen del rol ni de la evaluación académica. */
+html [data-preferencias] .vt-preferencias-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.4rem .7rem;border:1px solid var(--vt-input);border-radius:.75rem;background:var(--vt-card);color:var(--vt-card-foreground);font-size:.875rem;font-weight:650;white-space:normal;}
+html [data-preferencias] .vt-preferencias-trigger #inicial-usuario{display:grid;place-items:center;min-width:1.65rem;height:1.65rem;border-radius:50%;background:var(--vt-primary);color:var(--vt-primary-foreground);}
+html [data-preferencias] .vt-preferencias-publico{padding:.4rem;}
+html [data-preferencias] .vt-preferencias-panel{position:fixed;top:var(--vt-pref-top,4.5rem);right:clamp(12px,var(--vt-pref-right,12px),max(12px,calc(100vw - 23rem - 12px)));width:min(23rem,calc(100vw - 24px));max-height:calc(100dvh - var(--vt-pref-top,4.5rem) - var(--vt-pref-bottom,12px));z-index:80;overflow:auto;overscroll-behavior:contain;background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-input);box-sizing:border-box;}
+html body:has(#vg-widget:not([hidden])) [data-preferencias] .vt-preferencias-panel{--vt-pref-bottom:5.25rem;}
+html [data-preferencias] .vt-preferencias-panel[hidden]{display:none!important;}
+html [data-preferencias] :is(button,select):focus-visible{outline:2px solid var(--vt-ring);outline-offset:2px;}
+html [data-preferencias] :is(button,select){min-height:44px;}
+html [data-preferencias] .vt-accesibilidad-switch:disabled{opacity:1;cursor:default;}
+html[data-vt-movimiento="reduce"] *,html[data-vt-movimiento="reduce"] *::before,html[data-vt-movimiento="reduce"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+@media(max-width:390px){html [data-preferencias] .vt-preferencias-trigger{gap:.35rem;padding-inline:.5rem;}html [data-preferencias] .vt-preferencias-panel{right:12px;}}
+@media(forced-colors:active){html [data-preferencias] .vt-preferencias-trigger{border:1px solid ButtonText;}}
+/* El cambio obligatorio de clave utiliza superficies y estados semánticos compartidos. */
+html:not(.vt-alto-contraste) .vt-auth-change.vt-auth{background:var(--vt-background);color:var(--vt-foreground);}
+html:not(.vt-alto-contraste) .vt-auth-change #panel-cambio{background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-border);}
+html:not(.vt-alto-contraste) .vt-auth-change #requisitos-clave{background:var(--vt-muted);}
+html:not(.vt-alto-contraste) .vt-auth-change :is(.text-slate-900,.text-slate-800,.text-slate-700){color:var(--vt-foreground);}
+html:not(.vt-alto-contraste) .vt-auth-change :is(.text-slate-500,.text-slate-600){color:var(--vt-muted-foreground);}
+html:not(.vt-alto-contraste) .vt-auth-change .text-emerald-700{color:var(--vt-success);}
+html:not(.vt-alto-contraste) .vt-auth-change .text-red-600{color:var(--vt-error);}
+html:not(.vt-alto-contraste) .vt-auth-change input:not([type="checkbox"]){min-height:44px;background:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-input);}
+html:not(.vt-alto-contraste) .vt-auth-change input[aria-invalid="true"]{border-color:var(--vt-error);}
+html:not(.vt-alto-contraste) .vt-auth-change input::placeholder{color:var(--vt-muted-foreground);}
+html:not(.vt-alto-contraste) .vt-auth-change #guardar-clave{background:var(--vt-primary);color:var(--vt-primary-foreground);min-height:44px;}

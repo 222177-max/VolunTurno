@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AppShell from '../components/AppShell.astro';
+---
+<Layout><AppShell pagina="solicitudes-eventos" titulo="Solicitudes de eventos" descripcion="Gestiona las solicitudes de participación de miembros e invitados.">
+<section class="vt-ui-card p-4 space-y-4"><div class="flex flex-wrap justify-between items-center gap-3"><h2 class="font-semibold" data-i18n="fase43b2.requests">Solicitudes de eventos</h2><button type="button" id="se-refresh" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.refresh">Actualizar</button></div><p id="se-status" role="status" aria-live="polite"></p><div id="se-list" class="grid gap-3 sm:grid-cols-2"></div></section>
+</AppShell></Layout>
+<script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+import { solicitarCoord, ErrorSolicitud } from '../utils/coord-stack';
+import { claveErrorParticipacion } from '../utils/participacion-publica.mjs';
+import { baseApi } from '../utils/catalogo-publico.mjs';
+import { marcarTexto, traducir } from '../utils/i18n';
+const api=baseApi(API_BASE)+'/api/participacion/solicitudes-coordinador';
+const lista=document.getElementById('se-list')!,status=document.getElementById('se-status')!,refresh=document.getElementById('se-refresh') as HTMLButtonElement;let busy=false;
+function nodo(tag:string,txt='',key=false){const n=document.createElement(tag);if(key)marcarTexto(n,txt);else n.textContent=txt;return n;}
+async function cargar(){if(busy)return;busy=true;refresh.disabled=true;marcarTexto(status,'vol.loading');try{const d=await solicitarCoord(api);if(!Array.isArray(d.solicitudes))throw Error();lista.replaceChildren();status.textContent='';delete status.dataset.i18n;for(const s of d.solicitudes){const c=nodo('article');c.className='vt-ui-card p-4 space-y-3';const h=nodo('h3',s.titulo);h.className='font-semibold';c.append(h,nodo('p',s.voluntario),nodo('p','fase43b2.'+(s.tipo_participante==='afiliado'?'afiliado':'invitado'),true),nodo('p',s.fecha),nodo('p','fase43b2.'+s.estado,true));if(s.estado==='pendiente'){const actions=nodo('div');actions.className='flex flex-wrap gap-2';for(const decision of ['aprobar','rechazar']){const b=nodo('button','fase43b2.'+decision,true) as HTMLButtonElement;b.type='button';b.className='vt-ui-button vt-ui-button--'+(decision==='aprobar'?'primary':'outline');b.onclick=async()=>{if(!confirm(traducir('fase43b2.confirmDecision')))return;for(const x of actions.querySelectorAll('button'))x.disabled=true;try{await solicitarCoord(api+'/'+s.id_solicitud,{method:'PATCH',body:JSON.stringify({decision})});await cargar();}catch(e){marcarTexto(status,e instanceof ErrorSolicitud&&e.codigo?claveErrorParticipacion(e.codigo):'fase43b2.approvalError');}finally{for(const x of actions.querySelectorAll('button'))x.disabled=false;}};actions.append(b);}c.append(actions);}lista.append(c);}if(!d.solicitudes.length)lista.append(nodo('p','fase43b2.noRequests',true));}catch{marcarTexto(status,'fase43b2.error');}finally{busy=false;refresh.disabled=false;}}
+refresh.onclick=()=>void cargar();void cargar();
+</script>

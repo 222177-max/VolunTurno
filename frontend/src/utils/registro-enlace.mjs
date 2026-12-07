@@ -1,8 +1,9 @@
+import { API_BASE } from './api-base.mjs';
 import { baseApi } from './catalogo-publico.mjs';
 import { orgIntencion, eventoIntencion } from './evento-participacion.mjs';
-export async function solicitarEnlace(accion, body, {search='', idioma='es', fetcher=fetch, base=import.meta.env?.PUBLIC_API_URL||'http://localhost:3006'}={}){
+export async function solicitarEnlace(accion, body, {search='', idioma='es', fetcher=fetch, base=API_BASE}={}){
  if(!['registro-enlace','activar-enlace','activar-cuenta'].includes(accion))return {ok:false,clave:'register.invalid'};
- try{const url=new URL('/api/auth/'+accion,baseApi(base));const org=orgIntencion(search),evento=eventoIntencion(search);
+ try{const url=new URL('/api/auth/'+accion,baseApi(base)||globalThis.location?.origin);const org=orgIntencion(search),evento=eventoIntencion(search);
  if(org)url.searchParams.set('organizacion',String(org));if(org&&evento)url.searchParams.set('evento',String(evento));url.searchParams.set('idioma',['es','en','qu'].includes(idioma)?idioma:'es');
  const r=await fetcher(url.href,{method:'POST',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
  const d=await r.json();if(r.status===202&&accion==='registro-enlace'&&d.codigo==='registro_recibido')return {ok:true,clave:'register.linkRequested'};

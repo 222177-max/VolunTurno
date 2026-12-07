@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AppShell from '../components/AppShell.astro';
+---
+<Layout><AppShell titulo="Mis turnos" descripcion="Consulta todos los turnos creados en tu organización." pagina="turnos-gestion">
+  <section class="vt-ui-card p-4" aria-label="Turnos" data-i18n-aria-label="fase43b1.title">
+    <form id="tg-filtros" class="tg-filtros">
+      <label><span data-i18n="fase43b1.search">Buscar por título o lugar</span><input class="vt-ui-input" id="tg-buscar" maxlength="120" type="search"/></label>
+      <label><span data-i18n="calendar.status">Estado</span><select class="vt-ui-input" id="tg-estado"><option value="" data-i18n="fase43b1.all">Todos</option><option value="borrador" data-i18n="coordModules.draft">Borrador</option><option value="publicado" data-i18n="coordModules.published">Publicado</option><option value="completado" data-i18n="coordModules.completed">Completado</option><option value="cancelado" data-i18n="coordModules.cancelled">Cancelado</option></select></label>
+      <label><span data-i18n="admin4d.size">Por página</span><select class="vt-ui-input" id="tg-tamano"><option>10</option><option>20</option><option>50</option></select></label>
+      <button type="submit" class="vt-ui-button vt-ui-button--primary" data-i18n="membership.refresh">Actualizar</button>
+    </form>
+    <div class="tg-pagination"><p id="tg-pagina" role="status"></p><div><button id="tg-prev" type="button" disabled class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.anterior">Anterior</button> <button id="tg-next" type="button" disabled class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.siguiente">Siguiente</button></div></div>
+    <p id="tg-estado-carga" role="status" aria-live="polite"></p>
+    <div id="tg-lista" class="tg-lista" aria-busy="true"></div>
+  </section>
+</AppShell></Layout>
+<script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+import { solicitarCoord, avisoCoord } from '../utils/coord-stack';
+import { marcarTexto, traducir, claveEstadoTurno } from '../utils/i18n';
+import { controlesCiclo } from '../utils/ciclo-turnos';
+import { baseApi } from '../utils/catalogo-publico.mjs';
+const el=(id:string)=>document.getElementById(id)!;
+const buscar=el('tg-buscar') as HTMLInputElement,estado=el('tg-estado') as HTMLSelectElement,tamano=el('tg-tamano') as HTMLSelectElement;
+const prev=el('tg-prev') as HTMLButtonElement,next=el('tg-next') as HTMLButtonElement,lista=el('tg-lista'),status=el('tg-estado-carga'),paginaTexto=el('tg-pagina');
+let pagina=1,paginas=1,seq=0,espera:number|undefined;
+const nodo=(tag:string,txt='')=>{const n=document.createElement(tag);n.textContent=txt;return n;};
+async function cargar(){const actual=++seq;prev.disabled=next.disabled=true;lista.setAttribute('aria-busy','true');lista.replaceChildren();paginaTexto.textContent='';delete paginaTexto.dataset.i18n;status.className='';marcarTexto(status,'vol.loading');
+ try{const q=new URLSearchParams({pagina:String(pagina),tamano:tamano.value,buscar:buscar.value,estado:estado.value});const d=await solicitarCoord(baseApi(API_BASE)+'/api/turnos/gestion?'+q);if(actual!==seq)return;
+ if(!Array.isArray(d.turnos)||!Number.isInteger(d.pagina)||!Number.isInteger(d.paginas)||!Number.isInteger(d.totalFiltrado)||!d.turnos.every((x:any)=>Number.isSafeInteger(Number(x.id_turno))&&Number(x.id_turno)>0&&typeof x.titulo==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha)&&['borrador','publicado','completado','cancelado'].includes(x.estado)))throw Error('invalid');
+ pagina=d.pagina;paginas=d.paginas;marcarTexto(paginaTexto,'fase43b1.page',{pagina,paginas,total:d.totalFiltrado});status.textContent='';delete status.dataset.i18n;
+ if(!d.turnos.length)marcarTexto(status,'fase43b1.empty');
+ for(const x of d.turnos){const item=nodo('article');item.className='tg-card';const h=nodo('h2',x.titulo),p=nodo('p',`${x.fecha} · ${x.hora_inicio}–${x.hora_fin} · ${x.ubicacion||'—'}`),e=nodo('span');marcarTexto(e,claveEstadoTurno(x.estado)||'calendar.status');e.className='tg-chip';const c=nodo('p');marcarTexto(c,'fase43b1.coverage',{ocupados:x.ocupados,cupos:x.cupos});const a=nodo('a') as HTMLAnchorElement;a.href='/calendario?fecha='+encodeURIComponent(x.fecha)+'&turno='+encodeURIComponent(x.id_turno);a.className='vt-ui-button vt-ui-button--outline';marcarTexto(a,'fase43b1.detail');if(x.iniciado&&x.estado==='publicado')marcarTexto(e,'cicloTurnos.en_curso');if(x.reprogramado_a&&x.estado==='cancelado')marcarTexto(e,'cicloTurnos.reprogramado');const rep=nodo('a') as HTMLAnchorElement;rep.href='/reemplazos-solicitudes?turno='+encodeURIComponent(x.id_turno);rep.className='vt-ui-button vt-ui-button--outline';marcarTexto(rep,'fase43b4.requests');item.append(h,p,e,c,a);if(x.estado==='publicado'&&!x.iniciado){item.append(rep);const g=nodo('a') as HTMLAnchorElement;g.href='/asignar-personal?id_turno='+encodeURIComponent(x.id_turno);g.className='vt-ui-button vt-ui-button--outline';marcarTexto(g,'finalRelease.staffAndTeams');item.append(g);}item.append(controlesCiclo(Number(x.id_turno),baseApi(API_BASE),()=>void cargar()));lista.append(item);}
+ prev.disabled=pagina<=1;next.disabled=pagina>=paginas;
+ }catch(e){if(actual!==seq)return;avisoCoord(status,'fase43b1.loadError','error',{},true);}finally{if(actual===seq)lista.setAttribute('aria-busy','false');}}
+el('tg-filtros').addEventListener('submit',e=>{e.preventDefault();clearTimeout(espera);pagina=1;void cargar();});
+buscar.addEventListener('input',()=>{clearTimeout(espera);espera=window.setTimeout(()=>{pagina=1;void cargar();},300);});
+for(const n of [estado,tamano])n.addEventListener('change',()=>{clearTimeout(espera);pagina=1;void cargar();});
+prev.addEventListener('click',()=>{if(pagina>1){pagina--;void cargar();}});next.addEventListener('click',()=>{if(pagina<paginas){pagina++;void cargar();}});
+for(const o of estado.options){if(o.value)marcarTexto(o,claveEstadoTurno(o.value)||'calendar.status');}
+void cargar();
+</script>
+<style is:global>
+.tg-filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));align-items:end;gap:.75rem}.tg-filtros label{display:grid;gap:.35rem;font-size:.9rem;min-width:0}.tg-filtros :is(input,select){width:100%;min-width:0}.tg-pagination{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1rem 0}.tg-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem;min-width:0}.tg-card{display:grid;gap:.5rem;align-content:start;padding:1rem;border:1px solid var(--vt-border);border-radius:.9rem;background:var(--vt-card);color:var(--vt-card-foreground);min-width:0;overflow-wrap:anywhere}.tg-card h2{font-weight:700}.tg-card p{font-size:.875rem;color:var(--vt-muted-foreground)}.tg-chip{justify-self:start;padding:.3rem .6rem;border-radius:.5rem;background:var(--vt-secondary);font-size:.85rem}.tg-card a{justify-self:start}
+.tg-ciclo,.tg-ciclo-panel,.tg-ciclo-form{display:grid;gap:.65rem;min-width:0}.tg-ciclo-panel[hidden]{display:none}.tg-ciclo-panel{border-top:1px solid var(--vt-border);padding-top:.7rem}.tg-ciclo-form label{display:grid;gap:.25rem;min-width:0}.tg-ciclo-form input{width:100%;min-width:0}.tg-ciclo button{justify-self:start;max-width:100%;white-space:normal}.tg-ciclo-form a{color:var(--vt-primary);text-decoration:underline}
+</style>

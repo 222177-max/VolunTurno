@@ -70,6 +70,15 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
         </section>
 
         <form id="form-turno" hidden novalidate>
+          <section id="vt-event-copy" class="vt-pwa-preferences mb-4" hidden aria-labelledby="vt-event-copy-title">
+            <h3 id="vt-event-copy-title" data-i18n="pwa.eventDraft">Borrador en este dispositivo</h3>
+            <p id="vt-event-copy-status" role="status" data-i18n="pwa.eventHelp">Guarda los campos de texto sin publicar. La fotografía debe seleccionarse nuevamente.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="vt-event-save" class="vt-ui-button vt-ui-button--outline" type="button" data-i18n="pwa.saveLocal">Guardar copia local</button>
+              <button id="vt-event-restore" class="vt-ui-button vt-ui-button--outline" type="button" hidden data-i18n="pwa.restoreLocal">Recuperar copia</button>
+              <button id="vt-event-discard" class="vt-ui-button vt-ui-button--outline" type="button" hidden data-i18n="pwa.discardLocal">Descartar copia</button>
+            </div>
+          </section>
 
           <!-- PASO 1 -->
           <section id="paso-1" aria-labelledby="titulo-1">
@@ -191,6 +200,12 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
               </div>
 
               <div>
+                <label for="minimo-confirmados" class="etiqueta" data-i18n="cicloTurnos.minimo">Mínimo de participantes confirmados</label>
+                <input id="minimo-confirmados" class="campo" type="number" min="1" max="500" step="1" value="1" required aria-describedby="ayuda-minimo" />
+                <p id="ayuda-minimo" class="mt-2 text-xs" data-i18n="cicloTurnos.ayudaMinimo">Si no hay confirmados al empezar, el turno se cancela automáticamente.</p>
+                <p id="error-minimo-confirmados" class="vt-error-campo" aria-live="polite" hidden></p>
+              </div>
+              <div>
                 <label for="responsable" class="etiqueta" data-i18n="shift.responsible">
                   Responsable del turno
                 </label>
@@ -302,12 +317,12 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
               ✓ La información está lista para revisión final.
             </p>
 
-            <div class="mt-4 flex flex-wrap justify-between gap-2">
+            <div class="mt-4 flex flex-wrap items-start gap-2">
               <button id="editar" type="button" class="boton-secundario" data-i18n="shift.edit">
                 ← Editar datos
               </button>
 
-              <div class="flex flex-wrap gap-2">
+              <div class="flex flex-wrap items-start gap-2">
                 <button id="borrador" type="button" class="boton-secundario" data-i18n="shift.saveDraft">
                   Guardar borrador
                 </button>
@@ -497,6 +512,9 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 </style>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+  import { claveEvento, guardarCopiaEvento, leerCopiaEvento } from '../utils/pwa-storage.mjs';
   import { validarEvento, leerFoto } from '../utils/eventos.mjs';
   import { confirmarDialogo } from '../utils/dialogos';
   import { traducir as t, formatoFecha, aplicarTraducciones, marcarTexto } from '../utils/i18n';
@@ -514,6 +532,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   const fecha = campo('fecha');
   const inicio = campo('inicio');
   const fin = campo('fin');
+  const minimoConfirmados = campo('minimo-confirmados');
   const cupos = campo('cupos'); // Los identificadores nunca se traducen.
   const responsable = campo('responsable');
 
@@ -579,9 +598,17 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     publicar.removeAttribute('aria-busy');
     notificar(tipo, texto || '', t(estado === 'exito' ? 'shift.saved' : estado === 'cancelacion' ? 'shiftLive.cancelled' : 'shiftLive.errorTitle'));
     const vibracion = multimodal?.querySelector<HTMLInputElement>('[data-vibracion]');
-    if (vibracion?.checked && typeof navigator.vibrate === 'function') navigator.vibrate(estado === 'exito' ? [110] : estado === 'error' ? [150,80,150] : [80]);
+    if (vibracion?.checked && typeof navigator.vibrate === 'function' && navigator.userActivation?.hasBeenActive === true) navigator.vibrate(estado === 'exito' ? [110] : estado === 'error' ? [150,80,150] : [80]);
   }
 
+  let claveLocal:string|null=null, copiaPendiente:any=null;
+  const idsCopia=['actividad','lugar','fecha','inicio','fin','cupos','minimo-confirmados','funciones','evento-descripcion','evento-categoria','evento-visibilidad'];
+  const botonCopia=(id:string)=>elemento(id) as HTMLButtonElement;
+  function mensajeCopia(k:string){marcarTexto(elemento('vt-event-copy-status'),'pwa.'+k);}
+  function estadoCopia(){elemento('vt-event-copy').hidden=!claveLocal;botonCopia('vt-event-save').disabled=!autorizado||guardando||envioIncierto||!!copiaPendiente;botonCopia('vt-event-restore').hidden=!copiaPendiente||!!copiaPendiente.incierto;botonCopia('vt-event-discard').hidden=!copiaPendiente&&!envioIncierto&&!leerCopiaSegura();botonCopia('vt-event-discard').disabled=guardando;}
+  function leerCopiaSegura(){try{return leerCopiaEvento(localStorage,claveLocal);}catch{return null;}}
+  function conservarCopia(incierto=false){if(!claveLocal)return false;try{return guardarCopiaEvento(localStorage,claveLocal,Object.fromEntries(idsCopia.map(k=>[k,campo(k).value])),destacadoEvento.checked,incierto);}catch{return false;}}
+  function quitarCopia(){try{if(claveLocal)localStorage.removeItem(claveLocal);}catch{}copiaPendiente=null;}
   let paso = 1;
   let autorizado = false;
   let guardando = false;
@@ -627,7 +654,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     salida.setAttribute('role',error?'alert':'status');
   }
   function actualizarEstadoUI() {
-    const valido = autorizado && !leyendoFoto && !errorFoto && !validarEvento(datosEvento()) && camposValidables.every(c => !!c.value.trim() && c.validity.valid && c.value.trim().length >= Number(c.getAttribute('minlength')||0)) && fecha.value>=hoyPeru() && fin.value>inicio.value && Number.isInteger(Number(cupos.value));
+    const valido = autorizado && !leyendoFoto && !errorFoto && !validarEvento(datosEvento()) && camposValidables.every(c => !!c.value.trim() && c.validity.valid && c.value.trim().length >= Number(c.getAttribute('minlength')||0)) && fecha.value>=hoyPeru() && fin.value>inicio.value && Number.isInteger(Number(cupos.value)) && Number(minimoConfirmados.value)<=Number(cupos.value);
     const estado=determinarEstadoFormulario({cargando:verificando||guardando||leyendoFoto,error:errorActual||!!errorFoto||errorPersistente||envioIncierto||erroresCampos.size>0,guardado:!!estadoGuardado,tieneDatos:camposValidables.some(c=>!!c.value),valido});
     const nodo=elemento('estado-formulario'); nodo.dataset.estado=estado; nodo.className=`mb-3 rounded-lg px-4 py-3 text-sm vt42-estado vt42-${estado}`;
     const tipo={loading:'informacion',empty:'informacion',ideal:'exito',partial:'advertencia',error:'error'}[estado];
@@ -638,7 +665,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     elemento('cargando').hidden=!verificando;
     formulario.hidden=verificando||!!estadoGuardado;
     formulario.setAttribute('aria-busy',String(guardando));
-    publicar.disabled=borrador.disabled=guardando||leyendoFoto||!autorizado||envioIncierto||!!estadoGuardado;
+    publicar.disabled=borrador.disabled=guardando||leyendoFoto||!autorizado||envioIncierto||!!estadoGuardado||!!copiaPendiente||navigator.onLine===false;estadoCopia();
     for(const id of ['siguiente-1','siguiente-2','anterior-2','editar','cancelar-creacion']) (elemento(id) as HTMLButtonElement).disabled=guardando||verificando||!autorizado||envioIncierto;
     for(const c of camposValidables) c.disabled=guardando||envioIncierto;
     for(const c of [descripcionEvento,categoriaEvento,visibilidadEvento,archivoEvento]) c.disabled=guardando||envioIncierto||!autorizado;
@@ -697,7 +724,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   }
 
   type CampoFormulario = HTMLInputElement | HTMLTextAreaElement;
-  const camposValidables: CampoFormulario[] = [actividad, lugar, fecha, inicio, fin, cupos, funciones];
+  const camposValidables: CampoFormulario[] = [actividad, lugar, fecha, inicio, fin, cupos, minimoConfirmados, funciones];
 
   function limpiarErrorCampo(item: CampoFormulario) {
     erroresCampos.delete(item);
@@ -779,7 +806,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   }
 
   function validarPaso2() {
-    if (!validarCampos([cupos, funciones], 2)) {
+    if (!validarCampos([cupos, minimoConfirmados, funciones], 2)) {
       errorActual=true; actualizarEstadoUI();
       informarMultimodal('error', t('shift.reviewStep2Error'));
       return false;
@@ -792,6 +819,10 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
       informarMultimodal('error', t('shift.slotsRange'));
       cupos.focus();
       return false;
+    }
+    if (!Number.isInteger(Number(minimoConfirmados.value)) || Number(minimoConfirmados.value)<1 || Number(minimoConfirmados.value)>cantidad) {
+      if(paso!==2) mostrarPaso(2);
+      errorEnCampo(minimoConfirmados,'cicloTurnos.errorMinimo'); errorActual=true; actualizarEstadoUI(); minimoConfirmados.focus(); return false;
     }
     if (!responsable.value) {
       if (paso !== 2) mostrarPaso(2);
@@ -810,7 +841,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
       'rev-lugar': lugar.value,
       'rev-fecha':
         `${formatoFecha(new Date(fecha.value + 'T12:00:00'))} · ${inicio.value}–${fin.value}`,
-      'rev-cupos': `${cupos.value} ${t('shift.persons')}`,
+      'rev-cupos': `${cupos.value} ${t('shift.persons')} · ${t('cicloTurnos.minimo')}: ${minimoConfirmados.value}`,
       'rev-responsable': responsable.value,
       'rev-funciones': funciones.value
     };
@@ -866,7 +897,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     limpiarErrorCampo(fin); resumen();
   });
 
-  [actividad, lugar, fecha, inicio, fin, cupos, funciones].forEach(item => {
+  [actividad, lugar, fecha, inicio, fin, cupos, minimoConfirmados, funciones].forEach(item => {
     item.addEventListener('input', () => {
       limpiarErrorCampo(item);
       errorActual=false;
@@ -897,6 +928,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
   elemento('evento-quitar').addEventListener('click',()=>{quitarFoto();resumen();archivoEvento.focus();});
   function reiniciarFormulario() {
     if (guardando||retirandoEvento) return;
+    quitarCopia();mensajeCopia('eventHelp');
     publicadoPublico=false; elemento('retirar-evento').hidden=true;
     reiniciarMultimodal(); formulario.reset(); quitarFoto();
     [...camposValidables,responsable].forEach(limpiarErrorCampo);
@@ -917,6 +949,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     'Primero cambia tu contraseña temporal.':'coordModules.changePassword',
     'No tienes una organización activa asignada.':'coordModules.noOrg',
     'Revisa actividad, lugar, fecha, horario, cupos (1–500), funciones y estado.':'shiftLive.invalid',
+    'La cobertura mínima debe estar entre 1 y los cupos.':'cicloTurnos.errorMinimo',
     'La fecha del turno no puede estar en el pasado.':'shift.datePast',
     'La hora de fin debe ser posterior a la hora de inicio.':'shift.endAfterStart',
     'No se pudo guardar el turno.':'shift.saveFailed',
@@ -925,10 +958,10 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     'Fotografía inválida. Usa JPEG, PNG o WebP, máximo 2 MB y 20 megapíxeles.':'eventos.fotoInvalida',
     'No se pudo leer el evento. Revisa el tamaño y el formato.':'eventos.fotoInvalida',
     'Demasiadas creaciones. Intenta más tarde.':'eventos.limite',
-    'La hora de inicio del evento público ya pasó.':'eventos.horaPasada'
+    'La hora de inicio del turno ya pasó.':'eventos.horaPasada'
   };
   async function guardar(estado: 'borrador'|'publicado') {
-    if(guardando||estadoGuardado||envioIncierto) return;
+    if(guardando||estadoGuardado||envioIncierto||copiaPendiente||navigator.onLine===false) return;
     if(!autorizado){mensaje('shift.loginFirst');errorActual=true;actualizarEstadoUI();informarMultimodal('error',t('shift.loginShort'));return;}
     errorActual=false;
     if(!validarPaso1()||!validarPaso2()) return;
@@ -936,15 +969,16 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     const eventoRevisado = firmaEvento();
     const accion = t(estado==='publicado'?'shift.publish':'shift.saveDraft');
     if(!await confirmarDialogo(t(estado==='publicado'&&visibilidadEvento.value==='publico'?'eventos.confirmPublico':estado==='publicado'?'shiftLive.confirmPublish':'shiftLive.confirmDraft'),{titulo:accion,aceptar:accion})){notificar('cancelacion',t('shiftLive.cancelled'),t('shiftLive.cancelled'));return;}
-    if(guardando||estadoGuardado||envioIncierto||!autorizado||verificando||firmaEvento()!==eventoRevisado||camposValidables.some((c,i)=>c.value!==datosRevisados[i])||!validarPaso1()||!validarPaso2())return;
+    if(guardando||estadoGuardado||envioIncierto||copiaPendiente||navigator.onLine===false||!autorizado||verificando||firmaEvento()!==eventoRevisado||camposValidables.some((c,i)=>c.value!==datosRevisados[i])||!validarPaso1()||!validarPaso2())return;
+    conservarCopia(true);
     guardando=true; estadoEnviando=estado; actualizarEstadoUI();
     textoPublicar(t(estado==='publicado'?'shift.publishingShort':'shift.publish'));
     borrador.textContent=t(estado==='borrador'?'shift.saving':'shift.saveDraft');
     publicar.setAttribute('aria-busy','true'); mensaje('shift.savingMysql',false);
-    const datos={titulo:actividad.value.trim(),ubicacion:lugar.value.trim(),fecha:fecha.value,hora_inicio:inicio.value,hora_fin:fin.value,cupos:Number(cupos.value),funciones:funciones.value.trim(),estado,...datosEvento()};
+    const datos={titulo:actividad.value.trim(),ubicacion:lugar.value.trim(),fecha:fecha.value,hora_inicio:inicio.value,hora_fin:fin.value,cupos:Number(cupos.value),minimo_confirmados:Number(minimoConfirmados.value),funciones:funciones.value.trim(),estado,...datosEvento()};
     const ctrl=new AbortController(); const timeout=window.setTimeout(()=>ctrl.abort(),15000);
     try {
-      const respuesta=await fetch('http://localhost:3006/api/turnos',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos),signal:ctrl.signal});
+      const respuesta=await fetch((API_BASE+'/api/turnos'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos),signal:ctrl.signal});
       if(respuesta.status===401){window.location.replace('/login');return;}
       const resultado=await respuesta.json().catch(()=>null);
       if(!respuesta.ok){
@@ -952,7 +986,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
         throw new Error(erroresAPI[resultado?.mensaje]||'shift.saveFailed');
       }
       if(!resultado?.turno||!Number.isSafeInteger(Number(resultado.turno.id_turno))||Number(resultado.turno.id_turno)<=0||resultado.turno.estado!==estado){envioIncierto=true;throw new Error('shiftLive.uncertain');}
-      registroId=Number(resultado.turno.id_turno); estadoGuardado=estado; formulario.hidden=true; elemento('resultado').hidden=false;
+      quitarCopia();registroId=Number(resultado.turno.id_turno); estadoGuardado=estado; formulario.hidden=true; elemento('resultado').hidden=false;
       publicadoPublico=estado==='publicado'&&resultado.turno.visibilidad==='publico'; elemento('retirar-evento').hidden=!publicadoPublico;
       mensaje(''); elemento('resultado-icono').innerHTML=obtenerIcono('exito'); traducirResultado();
       (elemento('ver-calendario') as HTMLAnchorElement).href=`/calendario?fecha=${encodeURIComponent(datos.fecha)}&turno=${registroId}`;
@@ -960,6 +994,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     } catch(e) {
       errorActual=true; const conocida=e instanceof Error&&t(e.message,'es')!==e.message;
       if(!conocida) envioIncierto=true;
+      conservarCopia(envioIncierto);
       const clave=envioIncierto?'shiftLive.uncertain':(e as Error).message;
       mensaje(clave); informarMultimodal('error',t(clave));
     } finally {
@@ -967,6 +1002,11 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
       publicar.removeAttribute('aria-busy'); textoPublicar(t('shift.publish')); borrador.textContent=t('shift.saveDraft'); actualizarEstadoUI();
     }
   }
+  botonCopia('vt-event-save').addEventListener('click',()=>{if(!autorizado||guardando||envioIncierto||copiaPendiente)return;mensajeCopia(conservarCopia()?'eventSaved':'eventStorageError');estadoCopia();});
+  botonCopia('vt-event-restore').addEventListener('click',()=>{if(!autorizado||guardando||!copiaPendiente||copiaPendiente.incierto)return;for(const id of idsCopia)campo(id).value=copiaPendiente.campos[id]??(id==='minimo-confirmados'?'1':'');destacadoEvento.checked=copiaPendiente.destacado&&visibilidadEvento.value==='publico';copiaPendiente=null;quitarFoto();mensajeCopia('eventRestored');mostrarPaso(1);resumen();});
+  botonCopia('vt-event-discard').addEventListener('click',async()=>{if(!autorizado||guardando)return;const duda=envioIncierto||copiaPendiente?.incierto;if(!await confirmarDialogo(t(duda?'pwa.eventDiscardUncertain':'pwa.eventDiscardConfirm'),{tipo:'advertencia',aceptar:t('dialogos.discard'),cancelar:t('dialogos.keep')}))return;if(guardando)return;quitarCopia();if(duda){reiniciarFormulario();}else{mensajeCopia('eventHelp');resumen();}});
+  window.addEventListener('offline',()=>{if(autorizado&&!guardando&&!estadoGuardado&&!envioIncierto&&!copiaPendiente){mensajeCopia(conservarCopia()?'eventSaved':'eventStorageError');}actualizarEstadoUI();});
+  window.addEventListener('online',actualizarEstadoUI);
   publicar.addEventListener('click',()=>{void reproducirSonido('pulsacion');void guardar('publicado');});
   borrador.addEventListener('click',()=>void guardar('borrador'));
   formulario.addEventListener('submit',e=>e.preventDefault());
@@ -979,7 +1019,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     retirandoEvento=true; const boton=elemento('retirar-evento') as HTMLButtonElement; const otro=elemento('crear-otro') as HTMLButtonElement; boton.disabled=otro.disabled=true;
     const ctrl=new AbortController();const timer=window.setTimeout(()=>ctrl.abort(),15000);
     try{
-      const respuesta=await fetch(`http://localhost:3006/api/turnos/${id}/retirar-publicacion`,{method:'PATCH',credentials:'include',signal:ctrl.signal});
+      const respuesta=await fetch(`${API_BASE}/api/turnos/${id}/retirar-publicacion`,{method:'PATCH',credentials:'include',signal:ctrl.signal});
       if(respuesta.status===401){window.location.replace('/login');return;}
       const datos=await respuesta.json();if(!respuesta.ok||datos.estado!=='ok'||datos.visibilidad!=='privado')throw new Error();
       publicadoPublico=false; visibilidadEvento.value='privado'; destacadoEvento.checked=false; boton.hidden=true;
@@ -991,13 +1031,14 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
     verificando=true;errorPersistente=false;actualizarEstadoUI();
     const ctrl=new AbortController(); const timeout=window.setTimeout(()=>ctrl.abort(),15000);
     try {
-      const respuesta=await fetch('http://localhost:3006/api/auth/me',{credentials:'include',signal:ctrl.signal});
+      const respuesta=await fetch((API_BASE+'/api/auth/me'),{credentials:'include',signal:ctrl.signal});
       if(respuesta.status===401){window.location.replace('/login');return;}
       if(!respuesta.ok) throw new Error();
       const datos=await respuesta.json(); const usuario=datos.usuario;
       if(!usuario||usuario.rol!=='coordinador'||Boolean(usuario.requiereCambio||usuario.requiere_cambio_password)){window.location.replace('/login');return;}
       nombreCoordinador=`${usuario.nombre||''} ${usuario.apellido||''}`.trim(); if(!nombreCoordinador) throw new Error();
       autorizado=true; responsable.value=nombreCoordinador; limpiarErrorCampo(responsable); mensaje('');
+      claveLocal=claveEvento(usuario.id_usuario??usuario.id);copiaPendiente=leerCopiaSegura();if(copiaPendiente?.incierto){envioIncierto=true;fecha.value=copiaPendiente.campos.fecha;mensajeCopia('eventUncertain');}else if(copiaPendiente)mensajeCopia('eventFound');
     } catch {autorizado=false;errorPersistente=true;mensaje('shift.identifyError');}
     finally {window.clearTimeout(timeout);verificando=false;resumen();}
   }

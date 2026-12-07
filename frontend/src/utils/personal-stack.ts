@@ -31,7 +31,7 @@ export function avisoError(texto: string) {
   try { notificar('error',nodo.textContent || traducir('personalLive.error'),traducir('shiftLive.errorTitle')); } catch { /* El error sigue visible en la interfaz. */ }
 }
 export class ErrorSolicitud extends Error {
-  constructor(mensaje: string, public incierto = false, public status = 0) { super(mensaje); }
+  constructor(mensaje: string, public incierto = false, public status = 0, public codigo?: string) { super(mensaje); }
 }
 export async function consultarJSON(url: string, opciones: RequestInit = {}) {
   const escritura = !!opciones.method && opciones.method !== 'GET';
@@ -39,7 +39,7 @@ export async function consultarJSON(url: string, opciones: RequestInit = {}) {
   try {
     const r = await fetch(url,{credentials:'include',cache:'no-store',...opciones,signal:ctrl.signal});
     const cuerpo = await r.json().catch(()=>null);
-    if (!r.ok) throw new ErrorSolicitud(typeof cuerpo?.mensaje === 'string' ? cuerpo.mensaje : `Error HTTP ${r.status}`,escritura && r.status >= 500,r.status);
+    if (!r.ok) throw new ErrorSolicitud(typeof cuerpo?.mensaje === 'string' ? cuerpo.mensaje : `Error HTTP ${r.status}`,escritura && r.status >= 500,r.status,typeof cuerpo?.codigo==='string'?cuerpo.codigo:undefined);
     if (!cuerpo || cuerpo.estado !== 'ok') throw new ErrorSolicitud('assignments.invalidResponse',escritura,r.status);
     return cuerpo;
   } catch(e) {

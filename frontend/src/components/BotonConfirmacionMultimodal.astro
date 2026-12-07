@@ -140,7 +140,7 @@ cancelacion: {
   }
 
   function vibrar(estado: Estado) {
-    if ('vibrate' in navigator) navigator.vibrate(firmas[estado].vibracion);
+    if (('vibrate' in navigator && navigator.userActivation?.hasBeenActive === true)) navigator.vibrate(firmas[estado].vibracion);
   }
 
   for (const componente of document.querySelectorAll<HTMLElement>('[data-multimodal]')) {
@@ -175,7 +175,7 @@ cancelacion: {
     });
     vibracion?.addEventListener('change', () => {
       try { localStorage.setItem('volunturno-vibracion', String(vibracion.checked)); } catch {}
-      if (!vibracion.checked && 'vibrate' in navigator) navigator.vibrate(0);
+      if (!vibracion.checked && ('vibrate' in navigator && navigator.userActivation?.hasBeenActive === true)) navigator.vibrate(0);
     });
 
     // El navegador permite desbloquear el AudioContext durante el clic real.
@@ -217,7 +217,7 @@ cancelacion: {
       etiqueta.textContent = textoOriginal;
       icono.textContent = iconoOriginal;
       mensaje.textContent = '';
-      if ('vibrate' in navigator) navigator.vibrate(0);
+      if (('vibrate' in navigator && navigator.userActivation?.hasBeenActive === true)) navigator.vibrate(0);
     });
   }
 </script>

@@ -1,0 +1,46 @@
+---
+interface Props { coordinador?:boolean }
+const {coordinador=false}=Astro.props;
+---
+<section id="rp-root" data-coordinador={coordinador?'true':'false'} class="space-y-4 min-w-0">
+  <div class="vt-ui-card p-4 space-y-3 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-semibold" data-i18n="fase43b4.new">Solicitar reemplazo</h2><button type="button" id="rp-refresh" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.refresh">Actualizar</button></div>
+    <p class="text-sm" data-i18n="fase43b4.hint">Tu asignación original se conserva hasta que el compañero acepte. Solo se muestran compañeros disponibles de la organización responsable.</p>
+    <label class="block space-y-1" for="rp-origin"><span class="text-sm font-medium" data-i18n="fase43b4.origin">Turno confirmado</span><select id="rp-origin" class="vt-ui-input w-full" disabled><option value="" data-i18n="fase43b4.choose">Selecciona un turno</option></select></label>
+    <label class="block space-y-1" for="rp-search"><span class="text-sm font-medium" data-i18n="fase43b4.search">Buscar compañero por nombre</span><input id="rp-search" class="vt-ui-input w-full" type="search" maxlength="100" autocomplete="off" disabled /></label>
+    <div id="rp-candidates" class="grid gap-3 sm:grid-cols-2" aria-live="polite"></div>
+    <p id="rp-status" role="status" aria-live="polite" class="text-sm break-words"></p>
+  </div>
+  <section class="vt-ui-card p-4 space-y-3 min-w-0"><h2 class="font-semibold" data-i18n="fase43b4.requests">Solicitudes de reemplazo</h2><div id="rp-requests" class="grid gap-3 sm:grid-cols-2" aria-live="polite"></div></section>
+</section>
+<style>
+  #rp-root :global(.rp-action){min-height:44px;max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+  #rp-root :global(.rp-card){min-width:0;overflow-wrap:anywhere;display:grid;align-content:start;gap:.65rem}
+  #rp-root :global(.rp-actions){display:flex;flex-wrap:wrap;gap:.6rem}
+  @media(max-width:480px){#rp-root :global(.rp-actions){display:grid;grid-template-columns:minmax(0,1fr)}#rp-root :global(.rp-action){width:100%}}
+</style>
+<script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+import { apiVol,alAutorizar } from '../utils/vol-stack';
+import { solicitarCoord } from '../utils/coord-stack';
+import { baseApi } from '../utils/catalogo-publico.mjs';
+import { marcarTexto, traducir } from '../utils/i18n';
+import { confirmarDialogo } from '../utils/dialogos';
+const root=document.getElementById('rp-root')!,coord=root.dataset.coordinador==='true';
+const select=document.getElementById('rp-origin') as HTMLSelectElement,search=document.getElementById('rp-search') as HTMLInputElement,refresh=document.getElementById('rp-refresh') as HTMLButtonElement;
+const candidates=document.getElementById('rp-candidates')!,requests=document.getElementById('rp-requests')!,status=document.getElementById('rp-status')!;
+const api='/api/reemplazos-pares';const call=(path='',opts:RequestInit={})=>coord?solicitarCoord(baseApi(API_BASE)+api+path,opts):apiVol(api+path,opts);
+let busy=false,seq=0,timer:number|undefined,first=true;
+function node(tag:string,txt:string,cls='',key=false){const n=document.createElement(tag);n.className=cls;if(key)marcarTexto(n,txt);else n.textContent=txt;return n;}
+const info=(key:string)=>marcarTexto(status,key);
+function error(e:unknown){const raw=e instanceof Error?e.message:'';status.textContent=raw||traducir('fase43b4.error');delete status.dataset.i18n;}
+function button(key:string,fn:()=>void,primary=false){const b=node('button',key,'rp-action vt-ui-button vt-ui-button--'+(primary?'primary':'outline'),true) as HTMLButtonElement;b.type='button';b.onclick=()=>{if(!busy)fn();};return b;}
+function setBusy(v:boolean){busy=v;refresh.disabled=v;select.disabled=v||select.options.length<2;search.disabled=v||!select.value;for(const b of root.querySelectorAll<HTMLButtonElement>('.rp-action'))b.disabled=v;}
+async function buscar(){const token=++seq;const id=select.value;search.disabled=busy||!id;candidates.replaceChildren();if(!id){candidates.removeAttribute('aria-busy');return;}candidates.setAttribute('aria-busy','true');candidates.append(node('p','vol.loading','text-sm',true));try{const d=await call('/candidatos/'+encodeURIComponent(id)+'?q='+encodeURIComponent(search.value));if(token!==seq)return;if(!Array.isArray(d.candidatos))throw Error();candidates.replaceChildren();for(const x of d.candidatos){const c=node('article','','rp-card vt-ui-card p-3');c.append(node('p',`${x.nombre} ${x.apellido}`,'font-medium'),button('fase43b4.send',()=>void enviar(id,x.id_usuario,`${x.nombre} ${x.apellido}`),true));candidates.append(c);}if(!d.candidatos.length)candidates.append(node('p','fase43b4.noCandidates','text-sm',true));}catch(e){if(token===seq){candidates.replaceChildren();error(e);}}finally{if(token===seq)candidates.removeAttribute('aria-busy');}}
+function renderSolicitudes(data:any[]){requests.replaceChildren();for(const s of data){const c=node('article','','rp-card vt-ui-card p-3');c.append(node('h3',s.titulo,'font-semibold'),node('p',`${s.fecha} · ${s.hora_inicio}–${s.hora_fin}`,'text-sm'),node('p',`${s.origen} → ${s.destino}`,'text-sm'),node('p','fase43b4.'+s.estado,'text-sm font-medium',true));const actions=node('div','','rp-actions');if(s.puedeResponder){actions.append(button('fase43b4.accept',()=>void decidir(s.id_solicitud,'aceptar'),true),button('fase43b4.reject',()=>void decidir(s.id_solicitud,'rechazar')));}if(s.puedeCancelar)actions.append(button('fase43b4.cancel',()=>void decidir(s.id_solicitud,'cancelar')));if(actions.childElementCount)c.append(actions);requests.append(c);}if(!data.length)requests.append(node('p','fase43b4.noRequests','text-sm',true));}
+async function cargar(){if(busy)return;setBusy(true);++seq;candidates.replaceChildren();info('vol.loading');try{const [o,s]=await Promise.all([call('/origenes'),call()]);if(!Array.isArray(o.origenes)||!Array.isArray(s.solicitudes))throw Error();const previo=select.value;const opt=node('option','fase43b4.choose','',true) as HTMLOptionElement;opt.value='';select.replaceChildren(opt);const turno=first?new URLSearchParams(location.search).get('turno'):null;for(const x of o.origenes){const item=node('option',`${x.titulo} · ${x.fecha} · ${x.hora_inicio}${coord?' · '+x.voluntario:''}`) as HTMLOptionElement;item.value=String(x.id_asignacion);select.append(item);if(turno&&String(x.id_turno)===turno&&!select.value)select.value=item.value;}if(previo&&Array.from(select.options).some(x=>x.value===previo))select.value=previo;first=false;renderSolicitudes(s.solicitudes);info(o.origenes.length?'fase43b4.ready':'fase43b4.noOrigins');}catch(e){error(e);}finally{setBusy(false);}if(select.value)await buscar();}
+async function enviar(id:string,destino:number,nombre:string){if(busy||id!==select.value)return;setBusy(true);let ok=false;try{if(!await confirmarDialogo(traducir('fase43b4.confirmSend')+' '+nombre,{tipo:'confirmacion',titulo:traducir('fase43b4.new'),aceptar:traducir('fase43b4.send')}))return;await call('',{method:'POST',body:JSON.stringify({id_asignacion_origen:Number(id),id_usuario_destino:destino})});ok=true;select.value='';search.value='';}catch(e){error(e);}finally{setBusy(false);}if(ok){await cargar();info('fase43b4.sent');}}
+async function decidir(id:number,decision:string){if(busy)return;setBusy(true);let ok=false;try{if(!await confirmarDialogo(traducir('fase43b4.confirmDecision'),{tipo:decision==='aceptar'?'confirmacion':'advertencia',titulo:traducir('fase43b4.requests'),aceptar:traducir('fase43b4.'+(decision==='aceptar'?'accept':decision==='rechazar'?'reject':'cancel'))}))return;await call('/'+id,{method:'PATCH',body:JSON.stringify({decision})});ok=true;}catch(e){error(e);}finally{setBusy(false);}if(ok){await cargar();info('fase43b4.updated');}}
+select.onchange=()=>{search.value='';void buscar();};search.oninput=()=>{++seq;candidates.replaceChildren();if(timer!==undefined)window.clearTimeout(timer);timer=window.setTimeout(()=>void buscar(),250);};refresh.onclick=()=>void cargar();if(coord){void cargar();}else alAutorizar(()=>void cargar());
+</script>

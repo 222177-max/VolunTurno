@@ -11,10 +11,10 @@ const { publico = false } = Astro.props;
     aria-expanded="false"
     aria-label="Abrir preferencias"
     data-i18n-aria-label="preferences.settings"
-    class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-900 text-sm font-bold text-white ring-offset-2 transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:ring-offset-slate-900"
+    class:list={["vt-preferencias-trigger", {"vt-preferencias-publico": publico}]}
   >
     {publico ? <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--vt-primary)"/><circle cx="15" cy="17" r="2.5" fill="var(--vt-primary)"/></svg> : <span id="inicial-usuario" aria-hidden="true">U</span>}
-    <span class="sr-only" data-i18n="preferences.settings">Abrir preferencias</span>
+    {!publico && <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5 9h14M12 9v5m0 0-4 5m4-5 4 5"/><circle cx="12" cy="6" r="1" fill="currentColor"/></svg><span data-i18n="preferences.title">Preferencias</span></>}
   </button>
   <section
     id="preferencias-panel"
@@ -24,9 +24,9 @@ const { publico = false } = Astro.props;
   >
     <div class="mb-3 flex items-center justify-between gap-3">
       <h2 id="preferencias-titulo" class="font-bold" data-i18n="preferences.title">Preferencias</h2>
-      <button type="button" id="preferencias-cerrar" class="rounded-md px-2 py-1 text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:hover:bg-slate-700" aria-label="Cerrar preferencias" data-i18n-aria-label="preferences.close">✕</button>
+      <button type="button" id="preferencias-cerrar" class="min-h-11 min-w-11 rounded-md px-2 py-1 text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:hover:bg-slate-700" aria-label="Cerrar preferencias" data-i18n-aria-label="preferences.close">✕</button>
     </div>
-    <div class="space-y-4">
+    <div class="space-y-4 vt-preferencias-scroll">
       <div class="space-y-1">
         <p class="text-sm font-semibold" data-i18n="preferences.theme">Apariencia</p>
         <!-- Conserva id=cambiar-tema para el asistente global de voz. -->
@@ -45,6 +45,10 @@ const { publico = false } = Astro.props;
       <!-- Preferencias inclusivas: la etiqueta no cambia de longitud al activar. -->
       <div class="space-y-2">
         <p class="text-sm font-semibold" data-i18n="preferences.accessibility">Accesibilidad</p>
+        <button id="preferencias-movimiento" type="button" role="switch" aria-checked="false" aria-describedby="ayuda-movimiento" class="vt-accesibilidad-switch">
+          <span data-i18n="access3a.motion">Reducir movimiento</span><span class="vt-switch-track" aria-hidden="true"><span class="vt-switch-thumb"></span></span>
+        </button>
+        <p id="ayuda-movimiento" class="text-xs text-slate-600 dark:text-slate-300" data-i18n="access3a.motionHelp">Reduce animaciones y pausa el carrusel automático. Se respeta también la configuración del dispositivo.</p>
         <button id="cambiar-contraste" type="button" role="switch" aria-checked="false"
           class="vt-accesibilidad-switch" aria-describedby="ayuda-contraste">
           <span id="texto-contraste" data-i18n="preferences.contrast">Contraste</span>
@@ -101,6 +105,14 @@ const { publico = false } = Astro.props;
           <option value="qu">Quechua Chanka (Apurímac)</option>
         </select>
       </div>
+      <section class="vt-pwa-preferences" aria-labelledby="vt-pwa-title">
+        <h3 id="vt-pwa-title" data-i18n="pwa.title">Aplicación VolunTurno</h3>
+        <button type="button" id="vt-pwa-install" class="vt-ui-button vt-ui-button--primary w-full" hidden data-i18n="pwa.install">Instalar aplicación</button>
+        <p id="vt-pwa-status" role="status" data-i18n="pwa.checking">Comprobando instalación…</p>
+        <p id="vt-pwa-help" data-i18n="pwa.help">Si tu navegador lo permite, abre su menú para instalar o añadir a la pantalla de inicio.</p>
+        <a class="vt-ui-button vt-ui-button--outline w-full" href="/offline.html" data-vt-saved-events data-i18n="pwa.saved">Consultar eventos guardados</a>
+        <button type="button" id="vt-pwa-update" class="vt-ui-button vt-ui-button--outline w-full" hidden data-i18n="pwa.update">Buscar actualizaciones</button>
+      </section>
     </div>
   </section>
 </div>
@@ -174,11 +186,47 @@ const { publico = false } = Astro.props;
   aplicarPaleta(document.documentElement.dataset.vtPaleta || 'normal');
   seleccionarPaleta?.addEventListener('change', () => aplicarPaleta(seleccionarPaleta.value));
 
+  const movimiento = document.querySelector<HTMLButtonElement>('#preferencias-movimiento');
+  const movimientoSistema = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function aplicarMovimiento(guardar = false) {
+    const activo = document.documentElement.dataset.vtMovimiento === 'reduce';
+    if (guardar) almacenar('volunturno-movimiento', activo ? 'reduce' : 'system');
+    movimiento?.setAttribute('aria-checked', String(activo || movimientoSistema.matches));
+    if (movimiento) movimiento.disabled = movimientoSistema.matches;
+    const ayuda = document.getElementById('ayuda-movimiento');
+    if (ayuda) { ayuda.dataset.i18n = movimientoSistema.matches ? 'access3a.motionDevice' : 'access3a.motionHelp'; ayuda.textContent = traducir(ayuda.dataset.i18n); }
+    document.dispatchEvent(new CustomEvent('volunturno:movimiento'));
+  }
+  movimiento?.addEventListener('click', () => {
+    document.documentElement.dataset.vtMovimiento = document.documentElement.dataset.vtMovimiento === 'reduce' ? 'system' : 'reduce';
+    aplicarMovimiento(true);
+  });
+  movimientoSistema.addEventListener('change', () => aplicarMovimiento());
+  aplicarMovimiento();
+
+  function colocarPanel() {
+    if (!panel || !abrir || panel.hidden) return;
+    const r = abrir.getBoundingClientRect();
+    const top = Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 300));
+    panel.style.setProperty('--vt-pref-top', `${top}px`);
+    panel.style.setProperty('--vt-pref-right', `${Math.max(12, window.innerWidth - r.right)}px`);
+  }
+  window.addEventListener('resize', colocarPanel);
+  document.addEventListener('scroll', evento => {
+    if (!panel || panel.hidden || !abrir || (evento.target instanceof Node && panel.contains(evento.target))) return;
+    const r=abrir.getBoundingClientRect();
+    if(r.bottom<=0||r.top>=window.innerHeight){abrirMenu(false);return;}
+    colocarPanel();
+  }, {capture:true,passive:true});
+  document.querySelector('[data-preferencias]')?.addEventListener('focusout', evento => {
+    const destino = (evento as FocusEvent).relatedTarget;
+    if (destino instanceof Node && !document.querySelector('[data-preferencias]')?.contains(destino)) abrirMenu(false);
+  });
   function abrirMenu(visible: boolean) {
     if (!panel || !abrir) return;
     panel.hidden = !visible;
     abrir.setAttribute('aria-expanded', String(visible));
-    if (visible) botonTema?.focus({ preventScroll: true });
+    if (visible) { colocarPanel(); panel.scrollTop = 0; const interior=panel.querySelector<HTMLElement>('.vt-preferencias-scroll'); if(interior)interior.scrollTop=0; botonTema?.focus({ preventScroll: true }); }
   }
   abrir?.addEventListener('click', () => abrirMenu(Boolean(panel?.hidden)));
   cerrar?.addEventListener('click', () => { abrirMenu(false); abrir?.focus(); });
@@ -188,7 +236,7 @@ const { publico = false } = Astro.props;
   });
   document.addEventListener('keydown', evento => {
     if (evento.key === 'Escape' && panel && !panel.hidden && !document.querySelector('dialog[open]') && !evento.defaultPrevented) {
-      abrirMenu(false); abrir?.focus();
+      evento.preventDefault(); abrirMenu(false); abrir?.focus();
     }
   });
 

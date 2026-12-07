@@ -1,3 +1,4 @@
+import { API_BASE } from './api-base.mjs';
 // Contrato de recuperación. Las credenciales y los desafíos viven sólo en memoria.
 const ID = /^[a-f0-9]{64}$/;
 const CODIGO = /^\d{6}$/;
@@ -31,7 +32,8 @@ export function problemaPassword(password) {
   return null;
 }
 
-export function baseRecuperacion(valor = import.meta.env?.PUBLIC_API_URL || 'http://localhost:3006') {
+export function baseRecuperacion(valor = API_BASE) {
+  if (valor === '' && API_BASE === '') return '';
   const url = new URL(valor);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
       url.pathname !== '/' || url.search || url.hash) throw new Error('API inválida');

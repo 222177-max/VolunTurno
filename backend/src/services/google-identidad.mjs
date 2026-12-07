@@ -9,7 +9,7 @@ export function destinoGoogle(usuario, intencion={}){
   if(!Object.hasOwn(rutas,usuario.rol))throw Error('rol');
   const org=idValido(intencion.organizacion),evento=idValido(intencion.evento);
   if(Number(usuario.requiere_cambio_password))return '/cambiar-password';
-  return rutas[usuario.rol]==='/portal'&&org?`/explorar-organizaciones?organizacion=${org}${evento?'&evento='+evento:''}`:rutas[usuario.rol];
+  return rutas[usuario.rol]==='/portal'?(evento?`/portal#evento-publico-${evento}`:org?`/explorar-organizaciones?organizacion=${org}`:'/portal'):rutas[usuario.rol];
 }
 export function validarIdentidad(token,keys,{clientId,nonce,ahora=Math.floor(Date.now()/1000)}){
   if(typeof token!=='string'||token.length>16000)throw Error('token');

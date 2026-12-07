@@ -4,7 +4,6 @@ html.dark:not(.vt-alto-contraste) .vt-portal-shell{--vt-background:#101d19;--vt-
 html:not(.vt-alto-contraste) .vt-portal-shell{color:var(--vt-foreground);background:radial-gradient(ellipse at 100% 0%,#5b9c7912,transparent 38%),var(--vt-background)}
 .vt-portal-shell .vt-portal-frame{gap:1.25rem;max-width:100rem;padding:1rem;align-items:flex-start}
 .vt-portal-shell .vt-portal-nav{position:sticky;isolation:isolate;overflow:hidden;width:15rem;border-radius:1.1rem;background-color:#12382b;background-image:radial-gradient(ellipse at 0% 100%,#37795270,transparent 52%),linear-gradient(165deg,#153c2c,#0b261c);border:1px solid #ffffff16;padding:1.2rem .85rem}
-.vt-portal-shell .vt-portal-nav::before{content:"";position:absolute;z-index:-1;pointer-events:none;bottom:4rem;left:-5rem;width:23rem;height:16rem;opacity:.23;transform:rotate(-22deg);background:repeating-radial-gradient(ellipse at 15% 60%,transparent 0 12px,#96cfad 13px,transparent 14px 24px)}
 .vt-portal-shell .vt-portal-nav .vt-portal-brand{padding:.2rem .45rem;margin-bottom:.7rem;letter-spacing:-.03em;font-size:1.2rem}
 .vt-portal-shell #portal-org-lateral{margin:.5rem .2rem 1.35rem;padding:.7rem .8rem;border:1px solid #ffffff28;background:#ffffff0d;border-radius:.7rem;font-weight:600}
 .vt-portal-shell .vt-portal-nav nav a{min-height:2.8rem;padding:.65rem .8rem;gap:.75rem;color:#dcece3;transition:background .15s ease;line-height:1.4}
@@ -59,3 +58,25 @@ html:is(.vt-alto-contraste,[data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-
 @media(max-width:56rem){.vt-portal-shell .vt-portal-nav{display:none}.vt-portal-shell .vt-portal-frame{padding:.8rem}.vt-portal-shell .vt-portal-mobile{background:var(--vt-card);border-color:var(--vt-border)}.vt-portal-shell .vt-portal-hero{grid-template-columns:minmax(0,1fr) minmax(5rem,.4fr)}}
 @media(max-width:40rem){.vt-portal-shell .vt-portal-hero{grid-template-columns:1fr}.vt-portal-shell .vt-emerald-art{display:none}.vt-portal-shell .vt-portal-hero-copy{padding:1rem}.vt-portal-shell #perfil-form{grid-template-columns:1fr}.vt-portal-shell #form-disponibilidad fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.vt-portal-shell #form-disponibilidad fieldset>label:first-child{grid-column:1/-1}.vt-portal-shell .vt-portal-metric{min-height:6rem;padding:.75rem}}
 @media(prefers-reduced-motion:reduce){.vt-portal-shell *{transition:none!important;scroll-behavior:auto!important}}
+
+/* 4F.2: vista inicial estable; HTML genérico e inerte hasta autorizar la sesión. */
+html body .vt-portal-shell #contenido-principal[data-vt-anticipar="true"]{display:block;}
+.vt-portal-shell .vt-verificando-anticipado:not(.hidden){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0;}
+.vt-portal-shell [data-vt-titulo-vista]{display:none;}
+html:not([data-vt-portal-vista]) .vt-portal-shell [data-vt-titulo-vista="inicio"],
+html[data-vt-portal-vista="inicio"] .vt-portal-shell [data-vt-titulo-vista="inicio"],
+html[data-vt-portal-vista="eventos"] .vt-portal-shell [data-vt-titulo-vista="eventos"],
+html[data-vt-portal-vista="turnos"] .vt-portal-shell [data-vt-titulo-vista="turnos"]{display:inline;}
+html[data-vt-portal-vista="eventos"] .vt-portal-vistas > :is(.vt-portal-hero,.vt-portal-toolbar,.vt-portal-metrics,.vt-portal-quick,#portal-contenido),
+html[data-vt-portal-vista="eventos"] .vt-portal-vistas #catalogo-publico > :is(#eventos-destacados,#eventos-propios,#organizaciones-publicas),
+html[data-vt-portal-vista="turnos"] .vt-portal-vistas > :is(.vt-portal-hero,.vt-portal-metrics,#catalogo-publico,.vt-portal-quick){display:none!important;}
+.vt-portal-vistas :is(#portal-lista-turnos,.vt-turnos-placeholder){min-block-size:8rem;}
+.vt-portal-vistas :is(#portal-organizacion-resumen,.vt-org-placeholder){min-block-size:4.5rem;}
+.vt-portal-vistas :is(#portal-horarios,.vt-horarios-placeholder){min-block-size:6rem;}
+.vt-portal-vistas .vt-portal-toolbar{min-block-size:44px;}
+.vt-portal-vistas .vt-portal-hero-copy{min-block-size:12rem;}
+.vt-portal-shell #vt-resultados{min-block-size:1.5em;}
+.vt-portal-shell #sol-catalogo .sol-skeleton{min-block-size:13rem;}
+.vt-portal-shell #sol-vinculo{min-block-size:2.75rem;}
+.vt-portal-shell #sol-estado{min-block-size:1.75rem;}
+@media(max-width:680px){.vt-portal-shell #vt-catalogo-grid .vt-evento-skeleton{height:clamp(22rem,95vw,29rem);}}

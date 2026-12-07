@@ -45,7 +45,8 @@ import AppShell from '../components/AppShell.astro';
         </article>
       </div>
 
-      <div class="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div class="vt-org-columns grid min-w-0 items-start gap-5 xl:grid-cols-2">
+        <div class="grid min-w-0 gap-5">
         <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-institucional">
           <h2 id="org-titulo-institucional" class="text-lg font-bold" data-i18n="coordModules.institutional">Datos institucionales</h2>
           <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.institutionalHelp">Nombre, código, tipo y coordinador son administrados desde el panel general.</p>
@@ -59,7 +60,18 @@ import AppShell from '../components/AppShell.astro';
           </dl>
           <p id="org-correo-coordinador" class="mt-3 break-all text-xs text-slate-500 dark:text-slate-400"></p>
         </section>
-
+        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-miembros">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="org-titulo-miembros" class="text-lg font-bold" data-i18n="coordModules.orgMembers">Integrantes de la organización</h2>
+            <a href="/personal" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400" data-i18n="coordModules.manageVolunteers">Gestionar voluntarios</a>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.orgMemberScope">Coordinador y voluntarios vinculados a esta organización.</p>
+          <ul id="org-lista-miembros" class="mt-4 space-y-2" aria-live="polite">
+            <li class="text-sm text-slate-500" data-i18n="coordModules.loadingMembers">Cargando integrantes...</li>
+          </ul>
+        </section>
+        </div>
+        <div class="grid min-w-0 gap-5">
         <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-editar">
           <h2 id="org-titulo-editar" class="text-lg font-bold" data-i18n="coordModules.editContact">Actualizar información de contacto</h2>
           <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.editContactHelp">Puedes modificar la ciudad, el correo de contacto y la descripción de tu organización.</p>
@@ -79,20 +91,6 @@ import AppShell from '../components/AppShell.astro';
             <button id="org-guardar" type="submit" class="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60" data-i18n="coordModules.saveChanges">Guardar cambios</button>
           </form>
         </section>
-      </div>
-
-      <div class="grid min-w-0 items-start gap-4 xl:grid-cols-2">
-        <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-miembros">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="org-titulo-miembros" class="text-lg font-bold" data-i18n="coordModules.orgMembers">Integrantes de la organización</h2>
-            <a href="/personal" class="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400" data-i18n="coordModules.manageVolunteers">Gestionar voluntarios</a>
-          </div>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.orgMemberScope">Coordinador y voluntarios vinculados a esta organización.</p>
-          <ul id="org-lista-miembros" class="mt-4 space-y-2" aria-live="polite">
-            <li class="text-sm text-slate-500" data-i18n="coordModules.loadingMembers">Cargando integrantes...</li>
-          </ul>
-        </section>
-
         <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-equipos">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="org-titulo-equipos" class="text-lg font-bold" data-i18n="coordModules.workTeams">Equipos de trabajo</h2>
@@ -103,6 +101,7 @@ import AppShell from '../components/AppShell.astro';
             <li class="text-sm text-slate-500" data-i18n="coordModules.loadingTeams">Cargando equipos...</li>
           </ul>
         </section>
+        </div>
       </div>
 
       <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="org-titulo-actividades">
@@ -122,6 +121,8 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
   import { traducir, marcarTexto, textoOriginal, marcarAria, marcarPlaceholder, marcarAviso, claveEstadoTurno } from '../utils/i18n';
 
@@ -152,7 +153,7 @@ import AppShell from '../components/AppShell.astro';
     mensaje?: string;
   };
 
-  const API = 'http://localhost:3006/api/organizacion';
+  const API = (API_BASE+'/api/organizacion');
   const elem = (id: string) => document.getElementById(id) as HTMLElement;
   const input = (id: string) => document.getElementById(id) as HTMLInputElement;
   const descripcion = document.getElementById('org-descripcion') as HTMLTextAreaElement;

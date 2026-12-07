@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
 import { rateLimit } from 'express-rate-limit';
 import db from '../config/db.mjs';
+import { paginaSegura } from '../services/paginacion-4d1.mjs';
 import { verificarSesion } from './auth.mjs';
 
 const router = Router();
@@ -85,6 +86,13 @@ router.get('/', async (req, res) => {
       });
     }
 
+    const paginado=req.query.pagina!==undefined||req.query.tamano!==undefined;
+    let p=null;
+    if(paginado){
+      paginaSegura(req.query,0,10);
+      const [[conteo]]=await db.execute(`SELECT COUNT(*) AS total FROM usuarios u INNER JOIN miembros_organizacion m ON m.id_usuario=u.id_usuario WHERE m.id_organizacion=? AND m.rol_miembro='voluntario' AND u.rol='voluntario' AND u.activo=1`,[organizacion.id_organizacion]);
+      p=paginaSegura(req.query,Number(conteo.total),10);
+    }
     const [personal] = await db.execute(
       `SELECT
          u.id_usuario,
@@ -102,8 +110,8 @@ router.get('/', async (req, res) => {
          AND m.rol_miembro = 'voluntario'
          AND u.rol = 'voluntario'
          AND u.activo = 1
-       ORDER BY u.nombre ASC, u.apellido ASC`,
-      [organizacion.id_organizacion]
+       ORDER BY u.nombre ASC, u.apellido ASC, u.id_usuario ASC ${p?'LIMIT ? OFFSET ?':''}`,
+      p?[organizacion.id_organizacion,p.tamano,p.offset]:[organizacion.id_organizacion]
     );
 
     res.set('Cache-Control', 'no-store');
@@ -112,9 +120,11 @@ router.get('/', async (req, res) => {
       origen: 'mysql',
       organizacion,
       total: personal.length,
-      personal
+      personal,
+      ...(p?{pagina:p.pagina,paginas:p.paginas,totalFiltrado:p.totalFiltrado,tamano:p.tamano}:{})
     });
   } catch (error) {
+    if(error instanceof RangeError)return res.status(400).json({estado:'error',mensaje:'Página inválida.'});
     console.error('Error al consultar voluntarios:', error.message);
     return res.status(500).json({
       estado: 'error',
@@ -274,7 +284,7 @@ router.put('/:id', async (req, res) => {
 
     // Repetimos la condición de membresía en el UPDATE para impedir
     // editar una cuenta si su pertenencia cambió entre las dos consultas.
-    await db.execute(
+    const [resultado] = await db.execute(
       `UPDATE usuarios u
        SET u.nombre = ?, u.apellido = ?, u.telefono = ?
        WHERE u.id_usuario = ?
@@ -282,12 +292,19 @@ router.put('/:id', async (req, res) => {
          AND u.activo = 1
          AND EXISTS (
            SELECT 1 FROM miembros_organizacion m
+           INNER JOIN organizaciones o ON o.id_organizacion = m.id_organizacion
+           INNER JOIN miembros_organizacion c ON c.id_organizacion = o.id_organizacion
+             AND c.id_usuario = o.id_coordinador AND c.rol_miembro = 'coordinador'
            WHERE m.id_usuario = u.id_usuario
              AND m.id_organizacion = ?
              AND m.rol_miembro = 'voluntario'
+             AND o.activo = 1 AND o.id_coordinador = ?
          )`,
-      [nombreLimpio, apellidoLimpio, telefonoLimpio, id, organizacion.id_organizacion]
+      [nombreLimpio, apellidoLimpio, telefonoLimpio, id, organizacion.id_organizacion, req.usuario.id_usuario]
     );
+    if (resultado.affectedRows !== 1) {
+      return res.status(409).json({ mensaje: 'La organización o la cuenta cambió. Actualiza antes de reintentar.' });
+    }
 
     return res.json({
       estado: 'ok',

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const css=read('src/styles/motion-spec.css');
+test('Motion Spec global conserva duraciones nominales y no retrasa el cierre',()=>{assert.match(read('src/layouts/Layout.astro'),/motion-spec\.css/);for(const ms of [120,150,160,180,200,240])assert.match(css,new RegExp(ms+'ms'));assert.match(css,/\[open\]/);assert.doesNotMatch(css,/transition-behavior|animation-delay/);});
+test('movimiento reducido, contraste y foco tienen prioridad',()=>{for(const x of ['prefers-reduced-motion','data-vt-movimiento="reduce"','vt-alto-contraste','forced-colors:active','focus-visible','animation:none!important'])assert.ok(css.includes(x),x);});
+test('contador y validación de disponibilidad no sustituyen el guardado real',()=>{const p=read('src/pages/mi-disponibilidad.astro');for(const x of ['disp-contador','aria-live="polite"','hs.every(horarioValido)','erroresHoras()?.focus()','method:\'PUT\'','confirmarDialogo','resumenDias()'])assert.ok(p.includes(x),x);assert.doesNotMatch(p,/showModal\(/);});
+test('las nuevas cadenas existen en los tres idiomas y contador conserva parámetro',()=>{for(const l of ['es','en','qu']){const d=JSON.parse(read(`src/i18n/${l}.json`));assert.deepEqual(Object.keys(d.motion3c).sort(),['days','invalid','none','valid']);assert.match(d.motion3c.days,/\{cantidad\}/);for(const v of Object.values(d.motion3c))assert.ok(v.trim());}});
+test('ilustraciones locales son decorativas y se muestran sólo en estados vacíos',()=>{for(const n of ['companero','busqueda'])assert.match(read(`public/img/vt-estado-${n}.svg`),/<svg/);const cat=read('src/utils/catalogo-ui.mjs');assert.match(cat,/if\(cargando\|\|error\)return;[\s\S]*?classList.toggle\('vt-motion-empty',!total\)/);assert.match(cat,/toggle\('vt-motion-empty',s==='success'&&!total\)/);assert.match(read('src/pages/portal.astro'),/vt-motion-empty','portal2026.noUpcoming/);});

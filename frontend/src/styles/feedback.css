@@ -175,3 +175,21 @@ html.vt-alto-contraste .vt-toast {
     animation: none;
   }
 }
+
+/* Fase 2D — avisos legibles y cierre táctil, sin competir con el diálogo activo. */
+html .vt-toast-contenedor{top:clamp(1rem,10vh,5.5rem);right:1rem;max-height:calc(100dvh - 7rem);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:.25rem;pointer-events:auto;}
+html .vt-toast-contenedor:empty{display:none;}
+html .vt-toast{border-radius:.85rem;padding:.85rem;gap:.65rem;align-items:flex-start;}
+html .vt-toast-icono{width:2.6rem;height:2.6rem;border-radius:.7rem;}
+html .vt-toast-icono svg{width:1.5rem;height:1.5rem;}
+html .vt-toast-contenido strong{font-size:.95rem;line-height:1.4;overflow-wrap:anywhere;}
+html .vt-toast-contenido p{font-size:.875rem;line-height:1.5;}
+html .vt-toast-cerrar{min-width:44px;min-height:44px;width:44px;height:44px;}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-toast{
+  --vt-card:#fff;--vt-card-foreground:#1a3329;--vt-border:#dbe5df;--vt-muted:#eef3ef;--vt-muted-foreground:#50675b;
+}
+html.dark:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-toast{
+  --vt-card:#192b24;--vt-card-foreground:#ebf4ee;--vt-border:#486354;--vt-muted:#14241d;--vt-muted-foreground:#b1c5b9;
+}
+@media(max-width:640px){html .vt-toast-contenedor{left:.5rem;right:.5rem;width:auto;top:.75rem;max-height:calc(100dvh - 5.5rem);}}
+@media(forced-colors:active){html .vt-toast{border:2px solid CanvasText;box-shadow:none;}}

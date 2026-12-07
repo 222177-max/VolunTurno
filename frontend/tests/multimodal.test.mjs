@@ -7,7 +7,7 @@ const win=new EventTarget();
 Object.defineProperty(globalThis,'document',{configurable:true,value:doc});
 Object.defineProperty(globalThis,'window',{configurable:true,value:win});
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>{if(denegado)throw Error();return values.get(k)??null;},setItem:(k,v)=>{if(denegado)throw Error();values.set(k,v);}}});
-Object.defineProperty(globalThis,'navigator',{configurable:true,value:{vibrate:p=>{patterns.push(p);return true;}}});
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{userActivation:{hasBeenActive:true},vibrate:p=>{patterns.push(p);return true;}}});
 globalThis.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
 win.speechSynthesis={getVoices:()=>voices,speak:u=>utterances.push(u),cancel:()=>cancelled++};
 const m=await import('../src/utils/multimodal.mjs');
@@ -32,3 +32,5 @@ test('desactivar respuestas interrumpe el audio',()=>{reset();m.establecerPrefer
 test('cambio de idioma detiene la voz',()=>{reset();m.establecerPreferencia('voz',true);m.hablarRespuesta('Prueba','es');doc.dispatchEvent(new Event('volunturno:idioma'));assert.equal(cancelled,1);});
 test('ocultar página detiene voz y vibración',()=>{reset();m.establecerPreferencia('voz',true);m.hablarRespuesta('Prueba','es');doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));doc.hidden=false;assert.equal(cancelled,1);assert.equal(patterns.at(-1),0);});
 test('cambio de preferencia desde otra pestaña se sincroniza',()=>{reset();m.establecerPreferencia('voz',true);m.hablarRespuesta('Prueba','es');values.set('volunturno-voz-respuesta','false');const e=new Event('storage');Object.defineProperty(e,'key',{value:'volunturno-voz-respuesta'});win.dispatchEvent(e);assert.equal(m.preferencia('voz'),false);assert.equal(cancelled,1);});
+
+test('no se invoca vibración ni cancelación antes de una interacción válida',()=>{reset();m.establecerPreferencia('vibracion',true);navigator.userActivation.hasBeenActive=false;try{assert.equal(m.vibrar('error'),false);m.detenerVibracion();assert.deepEqual(patterns,[]);}finally{navigator.userActivation.hasBeenActive=true;}});

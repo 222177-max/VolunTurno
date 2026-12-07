@@ -266,3 +266,19 @@ html.dark.vt-alto-contraste {
     transition: none;
   }
 }
+
+/* Fase 2D — jerarquía común de mensajes semánticos. No oculta errores. */
+html .vt-ui-alert{border-radius:.85rem;line-height:1.5;min-width:0;overflow-wrap:anywhere;}
+html .vt-ui-alert > :first-child:has(> svg){flex-shrink:0;}
+html .vt-ui-alert button{min-height:44px;white-space:normal;overflow-wrap:anywhere;}
+html:not(.vt-alto-contraste) .vt-ui-alert--success{--vt-alert-accent:var(--vt-success);}
+html:not(.vt-alto-contraste) .vt-ui-alert--error{--vt-alert-accent:var(--vt-error);}
+html:not(.vt-alto-contraste) .vt-ui-alert--warning{--vt-alert-accent:var(--vt-warning);}
+html:not(.vt-alto-contraste) .vt-ui-alert--info{--vt-alert-accent:var(--vt-info);}
+html:not(.vt-alto-contraste) .vt-ui-alert:is(.vt-ui-alert--success,.vt-ui-alert--error,.vt-ui-alert--warning,.vt-ui-alert--info){border-inline-start:4px solid var(--vt-alert-accent);}
+/* Éxitos rutinarios de subsecciones administrativas: compactos, aún anunciados. */
+html .vt-admin :is(#admin-org-estado,#admin-users-estado)[data-estado-ui="ideal"]{
+  padding:.35rem .1rem;gap:.4rem;border:0;background:transparent;box-shadow:none;font-size:.875rem;
+}
+html.vt-alto-contraste .vt-ui-alert{border:2px solid currentColor;box-shadow:none;}
+@media(prefers-reduced-motion:reduce){.vt-ui-alert .animate-spin{animation:none!important;}}

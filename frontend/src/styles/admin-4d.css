@@ -1,0 +1,40 @@
+/* 4D: directorios, gráficas nativas y secciones independientes. */
+html body .vt-admin main .vt-shared-header{padding:.75rem 1rem;min-height:0;align-items:center;gap:.65rem;}
+.vt-admin-page-title{margin:1.25rem 0 .5rem;overflow-wrap:anywhere}
+.vt-admin [data-admin-view]{min-width:0;margin-top:1.25rem;}
+.vt-admin-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem;align-items:end;margin:1rem 0}
+.vt-admin-filters label{display:grid;gap:.35rem;min-width:0;font-size:.875rem;font-weight:600}.vt-admin-filters :is(input,select){width:100%;min-width:0;min-height:44px}
+.vt-admin-pagination{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;color:var(--vt-muted-foreground);font-size:.875rem}.vt-admin-pagination>div{display:flex;flex-wrap:wrap;gap:.5rem}
+.vt-admin-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;min-width:0}
+.vt-admin-chart{border:1px solid var(--vt-border);border-radius:1rem;padding:1rem;background:var(--vt-card);color:var(--vt-card-foreground);min-width:0}.vt-admin-chart h2{font-weight:700;font-size:1.05rem}.vt-admin-chart>p{color:var(--vt-muted-foreground);font-size:.85rem;margin:.3rem 0 .9rem}.vt-admin-chart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem;margin:.7rem 0;overflow-wrap:anywhere;font-size:.875rem}.vt-admin-chart-row progress{grid-column:1/-1;width:100%;height:.6rem;accent-color:var(--vt-primary)}
+html .vt-admin :is(#organizaciones,#usuarios) button{min-height:44px}.vt-admin #lista-usuarios td{overflow-wrap:anywhere}.vt-admin #lista-usuarios td:nth-child(2){min-width:12rem}
+@media(max-width:680px){html body .vt-admin main .vt-shared-header{padding:.65rem}.vt-admin [data-admin-view] :is(section,article){min-width:0}.vt-admin #usuarios,.vt-admin #organizaciones{padding:1rem}.vt-admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.vt-admin-filters label:first-child{grid-column:1/-1}.vt-admin-filters button{grid-column:1/-1}}
+/* The empty list already describes the situation; keep errors and pending warnings. */
+html body :is(#solicitudes-organizacion,#invitaciones-organizacion)[data-modo="coordinador"] :is(#sol-estado,#inv-estado)[data-estado-ui="empty"]{display:none;}
+html body #solicitudes-organizacion[data-modo="coordinador"] .sol-heading h2{font-size:1.1rem;}
+
+/* 4D.1: en escritorio la cabecera administrativa no cubre títulos ni contenido. */
+@media(min-width:1024px){html body .vt-admin main .vt-shared-header{position:relative;top:auto;z-index:auto;}}
+html .vt-admin #admin-refresh[hidden],html #notificaciones-paginacion[hidden]{display:none!important;}
+html .vt-admin .vt-admin-page-title{scroll-margin-top:1rem;}
+@media(max-width:680px){html .vt-admin .vt-admin-pagination{gap:.75rem;}html .vt-admin .vt-admin-pagination>div{margin-left:auto;}}
+
+/* Contain scrolling to the table, not the entire administrative page. */
+html body .vt-admin [data-admin-view] {max-width:100%;min-width:0;}
+html body .vt-admin [data-admin-view] :is(.overflow-x-auto,.vt-ihc-table){min-width:0;max-width:100%;overscroll-behavior-inline:contain;}
+@media(max-width:1023px){
+ html body .vt-admin #resumen{width:100%;min-width:0;}
+ html body .vt-admin :is(#usuarios,#organizaciones)>.flex>div{min-width:0;flex:1 1 100%;}
+ html body .vt-admin :is(#usuarios,#organizaciones)>.flex>:is(button,a){max-width:100%;white-space:normal;}
+}
+@media(max-width:1023px){
+ html body .vt-admin main .vt-shared-header{min-height:var(--vt-mobile-header-reserve);}
+}
+
+/* Acciones relacionadas juntas; foco de navegación visible sin rectángulo de ancho completo. */
+.vt-admin-org-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;min-width:0}
+.vt-admin-org-toolbar>div:first-child{flex:1 1 16rem;min-width:0}
+.vt-admin-org-actions{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;min-width:0}
+html .vt-admin .vt-admin-org-actions :is(a,button){min-height:44px;padding:.55rem .9rem;font-size:.875rem;white-space:normal;text-align:center}
+html .vt-admin .vt-admin-page-title:focus{outline:2px solid var(--vt-ring);outline-offset:3px;width:fit-content;max-width:100%;border-radius:4px}
+@media(max-width:600px){.vt-admin-org-actions{justify-content:flex-start;width:100%}.vt-admin-org-actions>*{flex:1 1 9rem}}

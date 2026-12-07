@@ -15,10 +15,11 @@ export function establecerPreferencia(tipo,activo){
  if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent(`volunturno:${tipo}-cambiado`,{detail:{activo}}));
 }
 export function vibracionDisponible(){return typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';}
-export function detenerVibracion(){if(vibracionDisponible())try{navigator.vibrate(0);}catch{}}
+export function vibracionPermitida(){return vibracionDisponible()&&navigator.userActivation?.hasBeenActive===true;}
+export function detenerVibracion(){if(vibracionPermitida())try{navigator.vibrate(0);}catch{}}
 const patrones={exito:[110],error:[150,80,150],advertencia:[65,80,65],informacion:[50],cancelacion:[80,100,80]};
 export function vibrar(tipo){
- if(!preferencia('vibracion')||!vibracionDisponible()||!Object.hasOwn(patrones,tipo))return false;
+ if(!preferencia('vibracion')||!vibracionPermitida()|| (typeof document!=='undefined'&&document.hidden)||!Object.hasOwn(patrones,tipo))return false;
  try{return navigator.vibrate(patrones[tipo])===true;}catch{return false;}
 }
 function sintetizador(){return typeof window!=='undefined'?window.speechSynthesis:undefined;}

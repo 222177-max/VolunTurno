@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PortalShell from '../components/PortalShell.astro';
+---
+<Layout><PortalShell pagina="mis-eventos" titulo="Mis eventos" descripcion="Tus favoritos y solicitudes de participación.">
+  <div class="vt-ui-card p-4 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-semibold" data-i18n="fase43b2.favorites">Eventos favoritos</h2><button type="button" id="me-refresh" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.refresh">Actualizar</button></div>
+    <p id="me-status" role="status" aria-live="polite"></p><div id="me-favorites" class="grid gap-3 sm:grid-cols-2"></div>
+  </div>
+  <section class="vt-ui-card p-4 mt-4 space-y-3"><h2 class="font-semibold" data-i18n="fase43b2.requests">Solicitudes de eventos</h2><div id="me-requests" class="grid gap-3 sm:grid-cols-2"></div></section>
+</PortalShell></Layout>
+<style is:global>
+#me-favorites article{display:grid;gap:.85rem;min-width:0;align-content:start}
+#me-favorites article>div{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+#me-favorites article .vt-ui-button{min-height:44px;width:auto;max-width:100%;margin:0}
+#me-favorites article>a,#me-favorites article>button{justify-self:start}
+@media(max-width:480px){#me-favorites article>div{display:grid;grid-template-columns:minmax(0,1fr)}#me-favorites article .vt-ui-button{width:100%;justify-self:stretch}}
+</style>
+<script>
+import { API_BASE } from '../utils/api-base.mjs';
+import { apiVol,alAutorizar,marcarTexto,elemento,boton,nodo } from '../utils/vol-stack';
+const status=nodo('me-status'),favs=nodo('me-favorites'),sol=nodo('me-requests'),refresh=boton('me-refresh');let busy=false;
+function card(){return elemento('article','vt-ui-card p-4 space-y-3','');}
+async function cargar(){if(busy)return;busy=true;refresh.disabled=true;marcarTexto(status,'vol.loading');try{const [f,s]=await Promise.all([apiVol('/api/participacion/favoritos'),apiVol('/api/participacion/mis-solicitudes')]);if(!Array.isArray(f.favoritos)||!Array.isArray(s.solicitudes))throw Error();favs.replaceChildren();sol.replaceChildren();status.textContent='';delete status.dataset.i18n;
+for(const x of f.favoritos){const c=card();c.append(x.titulo?elemento('h3','font-semibold',x.titulo):elemento('h3','font-semibold','fase43b2.unavailable',true));const acciones=elemento('div','vt-final-actions','');if(x.titulo){const foto=document.createElement('img');foto.src=API_BASE+'/api/turnos/publicos/'+encodeURIComponent(x.id_turno)+'/foto';foto.alt='';foto.loading='lazy';foto.decoding='async';foto.width=640;foto.height=360;foto.className='vt-final-favorite-image';foto.addEventListener('error',()=>foto.hidden=true);c.prepend(foto);if(x.organizacion)c.append(elemento('p','text-sm',x.organizacion),elemento('p','text-sm',`${x.fecha} · ${x.hora_inicio}–${x.hora_fin}`));const a=elemento('a','vt-ui-button vt-ui-button--outline','catalogo.verEvento',true) as HTMLAnchorElement;a.href='/portal#evento-publico-'+encodeURIComponent(x.id_turno);acciones.append(a);}const b=elemento('button','vt-ui-button vt-ui-button--outline','fase43b2.remove',true) as HTMLButtonElement;b.type='button';b.onclick=async()=>{b.disabled=true;try{await apiVol('/api/participacion/favoritos/'+x.id_turno,{method:'DELETE'});await cargar();}catch{marcarTexto(status,'fase43b2.error');}finally{b.disabled=false;}};acciones.append(b);c.append(acciones);favs.append(c);}
+for(const x of s.solicitudes){const c=card();c.append(elemento('h3','font-semibold',x.titulo),elemento('p','text-sm',x.fecha),elemento('p','text-sm','fase43b2.'+x.estado,true));if(x.estado==='aprobada'){const a=elemento('a','vt-ui-button vt-ui-button--outline','vol.viewDetail',true) as HTMLAnchorElement;a.href='/detalle-mi-turno?id='+encodeURIComponent(x.id_turno);c.append(a);}sol.append(c);}if(!f.favoritos.length)favs.append(elemento('p','','fase43b2.noFavorites',true));if(!s.solicitudes.length)sol.append(elemento('p','','fase43b2.noRequests',true));}catch{marcarTexto(status,'fase43b2.error');}finally{busy=false;refresh.disabled=false;}}
+refresh.onclick=()=>void cargar();alAutorizar(()=>void cargar());
+</script>

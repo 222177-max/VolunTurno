@@ -1,0 +1,12 @@
+---
+interface Props {id:string;tipo:'usuarios'|'organizaciones'|'solicitudes'|'invitaciones'}
+const {id,tipo}=Astro.props;
+---
+<form id={`${id}-filtros`} class="vt-admin-filters" role="search">
+ <label><span data-i18n="admin4d.search">Buscar</span><input id={`${id}-buscar`} type="search" maxlength="150" class="vt-ui-input" /></label>
+ <label><span data-i18n={tipo==='usuarios'?'admin4d.role':'admin4d.type'}>{tipo==='usuarios'?'Rol':'Tipo'}</span><select id={`${id}-grupo`} class="vt-ui-input"><option value="" data-i18n="admin4d.all">Todos</option>{tipo==='usuarios'&&['admin','coordinador','voluntario','personal'].map(k=><option value={k} data-i18n={`admin4d.value.${k}`}>{k}</option>)}</select></label>
+ <label><span data-i18n="admin4d.status">Estado</span><select id={`${id}-estado-filtro`} class="vt-ui-input"><option value="" data-i18n="admin4d.all">Todos</option>{(tipo==='usuarios'?['activo','inactivo','pendiente']:tipo==='solicitudes'?['pendiente','aprobada','rechazada']:tipo==='invitaciones'?['pendiente','aceptada','rechazada','cancelada']:['activo','inactivo']).map(k=><option value={k} data-i18n={`admin4d.value.${k}`}>{k}</option>)}</select></label>
+ <label><span data-i18n="admin4d.size">Por página</span><select id={`${id}-tamano`} class="vt-ui-input"><option>10</option><option>20</option><option>50</option><option value="todos" data-i18n="admin4d.allLimited">Todos (hasta 500)</option></select></label>
+ <button class="vt-ui-button vt-ui-button--primary" type="submit" data-i18n="admin4d.filter">Filtrar</button>
+</form>
+<div class="vt-admin-pagination"><p id={`${id}-pagina`} role="status">—</p><div><button type="button" id={`${id}-prev`} class="vt-ui-button vt-ui-button--outline" disabled data-i18n="admin4d.prev">Anterior</button><button type="button" id={`${id}-next`} class="vt-ui-button vt-ui-button--outline" disabled data-i18n="admin4d.next">Siguiente</button></div></div>

@@ -2,16 +2,17 @@
 import Layout from '../layouts/Layout.astro';
 import PortalShell from '../components/PortalShell.astro';
 import IconoPortal from '../components/IconoPortal.astro';
+import CatalogoPublico from '../components/CatalogoPublico.astro';
 ---
 <Layout title="Inicio · VolunTurno">
   <PortalShell pagina="portal" titulo="Inicio" descripcion="">
-    <div class="vt-portal-dashboard">
+    <div class="vt-portal-dashboard vt-portal-vistas">
       <section class="vt-portal-hero" aria-labelledby="portal-saludo">
         <div class="vt-portal-hero-copy">
           <p class="vt-portal-eyebrow" data-i18n="portal2026.space">TU ESPACIO DE VOLUNTARIADO</p>
           <h2 id="portal-saludo" data-i18n="portal2026.welcome">¡Bienvenido a VolunTurno!</h2>
           <p id="portal-intro" data-i18n="portal2026.intro">Consulta tus actividades y organiza tu tiempo.</p>
-          <a id="portal-hero-action" href="/explorar-organizaciones" class="vt-ui-button vt-ui-button--primary"><span data-i18n="membership.explore">Explorar organizaciones</span><IconoPortal nombre="arrow" size={18}/></a>
+          <a id="portal-hero-action" href="#eventos" class="vt-ui-button vt-ui-button--primary"><span data-i18n="portalEventos.discover">Descubre actividades</span><IconoPortal nombre="arrow" size={18}/></a>
         </div>
         <svg class="vt-emerald-art" viewBox="0 0 340 200" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet">
           <circle cx="215" cy="104" r="94" fill="currentColor" opacity=".07"/><circle cx="215" cy="104" r="76" stroke="currentColor" opacity=".25"/><circle cx="215" cy="104" r="59" stroke="currentColor" opacity=".18"/>
@@ -19,14 +20,15 @@ import IconoPortal from '../components/IconoPortal.astro';
         </svg>
       </section>
       <div class="vt-portal-toolbar"><div id="vol-estado" role="status" aria-live="polite"></div><button id="vol-actualizar" class="vt-ui-button vt-ui-button--outline" type="button" disabled><IconoPortal nombre="refresh" size={18}/><span data-i18n="volLive.refresh">Actualizar</span></button></div>
-      <section id="portal-metricas" class="vt-portal-metrics" aria-label="Resumen" data-i18n-aria-label="portal2026.summary" hidden>
+      <section id="portal-metricas" class="vt-portal-metrics" aria-label="Resumen" data-i18n-aria-label="portal2026.summary" aria-busy="true">
         {[
-          {id:'proximos',icon:'calendar',key:'portal2026.upcoming',label:'Próximos turnos'},
-          {id:'pendientes',icon:'clock',key:'portal2026.pending',label:'Por confirmar'},
-          {id:'confirmados',icon:'check',key:'portal2026.confirmed',label:'Confirmados'},
+          {id:'proximos',icon:'calendar',key:'portal2026.upcoming',label:'Próximos turnos',href:'#portal-turnos'},
+          {id:'pendientes',icon:'clock',key:'portal2026.pending',label:'Por confirmar',href:'#portal-turnos'},
+          {id:'confirmados',icon:'check',key:'portal2026.confirmed',label:'Confirmados',href:'#portal-turnos'},
           {id:'avisos',icon:'bell',key:'portal2026.unread',label:'Avisos sin leer',href:'/mis-notificaciones'}
         ].map(m=><div class="vt-ui-card vt-portal-metric"><span class="vt-portal-metric-icon"><IconoPortal nombre={m.icon}/></span><div><strong id={`portal-metrica-${m.id}`}>—</strong>{m.href?<a href={m.href} data-i18n={m.key}>{m.label}</a>:<span data-i18n={m.key}>{m.label}</span>}</div></div>)}
       </section>
+      <CatalogoPublico voluntario={true} />
       <section class="vt-ui-card vt-portal-quick" aria-labelledby="portal-acciones-h">
         <h2 id="portal-acciones-h" data-i18n="portal2026.quickActions">Acciones rápidas</h2>
         <div class="vt-portal-quick-grid">
@@ -39,37 +41,41 @@ import IconoPortal from '../components/IconoPortal.astro';
         </div>
       </section>
       <div id="portal-contenido" class="vt-portal-content">
-        <section id="portal-turnos" class="vt-ui-card vt-portal-panel" aria-labelledby="mis-turnos-h">
+        <section id="portal-turnos" tabindex="-1" class="vt-ui-card vt-portal-panel" aria-labelledby="mis-turnos-h">
           <div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="calendar"/></span><h2 id="mis-turnos-h" data-i18n="portal2026.upcoming">Próximos turnos</h2></div>
-          <div id="portal-lista-turnos" aria-live="polite"><p data-i18n="vol.loading">Cargando turnos...</p></div>
+          <div id="portal-lista-turnos" aria-live="polite"><div class="vt-ui-skeleton vt-turnos-placeholder" aria-hidden="true"></div></div>
           <details id="portal-historial" hidden><summary data-i18n="portal2026.otherShifts">Otros turnos asignados</summary><div id="portal-lista-historial"></div></details>
         </section>
         <aside class="vt-portal-side" aria-label="Mi organización y disponibilidad" data-i18n-aria-label="portal2026.quickActions">
-          <section id="portal-org-panel" class="vt-ui-card vt-portal-panel" aria-labelledby="org-h"><div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="team"/></span><h2 id="org-h" data-i18n="vol.organization">Mi organización</h2></div><div id="portal-organizacion-resumen"><p data-i18n="vol.loading">Cargando información...</p></div><a id="portal-org-action" href="/explorar-organizaciones" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.explore">Explorar organizaciones</a></section>
-          <section class="vt-ui-card vt-portal-panel" aria-labelledby="disp-h"><div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="clock"/></span><h2 id="disp-h" data-i18n="vol.availability">Mi disponibilidad</h2></div><ul id="portal-horarios" class="vt-portal-schedule"></ul><a href="/mi-disponibilidad" class="vt-ui-button vt-ui-button--outline" data-i18n="vol.editAvailability">Editar disponibilidad</a></section>
+          <section id="portal-org-panel" class="vt-ui-card vt-portal-panel" aria-labelledby="org-h"><div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="team"/></span><h2 id="org-h" data-i18n="vol.organization">Mi organización</h2></div><div id="portal-organizacion-resumen"><div class="vt-ui-skeleton vt-org-placeholder" aria-hidden="true"></div></div><a id="portal-org-action" href="/explorar-organizaciones" class="vt-ui-button vt-ui-button--outline" data-i18n="membership.explore">Explorar organizaciones</a></section>
+          <section class="vt-ui-card vt-portal-panel" aria-labelledby="disp-h"><div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="clock"/></span><h2 id="disp-h" data-i18n="vol.availability">Mi disponibilidad</h2></div><ul id="portal-horarios" class="vt-portal-schedule"><li class="vt-ui-skeleton vt-horarios-placeholder" aria-hidden="true"></li></ul><a href="/mi-disponibilidad" class="vt-ui-button vt-ui-button--outline" data-i18n="vol.editAvailability">Editar disponibilidad</a></section>
         </aside>
       </div>
     </div>
   </PortalShell>
 </Layout>
 <script>
-import {apiVol,nodo,boton,estado,elemento,esqueleto,exigir,listaValida,turnoValido,horarioValido,orgValida,fechaTurno,errorVol,alAutorizar,avisoUI,marcarTexto,textoOriginal,horarioTexto,type Turno,type Horario} from '../utils/vol-stack';
-import {resumenPortal} from '../utils/resumen-portal.mjs';
+import {apiVol,nodo,boton,estado,elemento,exigir,listaValida,turnoValido,horarioValido,orgValida,fechaTurno,errorVol,alAutorizar,avisoUI,marcarTexto,textoOriginal,horarioTexto,type Turno,type Horario} from '../utils/vol-stack';
+import {resumenPortal,turnoAdmiteRespuesta} from '../utils/resumen-portal.mjs';
 const lista=nodo('portal-lista-turnos'),historial=nodo('portal-historial'),historico=nodo('portal-lista-historial'),horarios=nodo('portal-horarios'),actualizar=boton('vol-actualizar');
 const metricas=nodo('portal-metricas'),seccionTurnos=nodo('portal-turnos'),orgResumen=nodo('portal-organizacion-resumen');
 let ocupado=false;
+function contextoCatalogo(d:any=null){const root=document.getElementById('catalogo-publico');if(!root)return;root.dataset.contexto=d?JSON.stringify({organizacion:d.organizacion,turnos:d.turnos.map((t:Turno)=>({id_turno:t.id_turno})),rol:document.getElementById('contenido-principal')?.dataset.volRole}):'';document.dispatchEvent(new Event('volunturno:catalogo-contexto'));}
 function tarjeta(x:Turno){
  const card=elemento('article','vt-portal-shift','');
  const top=elemento('div','vt-portal-shift-head','');
  const title=elemento('h3','',x.titulo);
  const status=elemento('span',`vt-portal-status vt-portal-status--${x.estado_asignacion}`,`vol.status.${x.estado_asignacion}`,true);
  top.append(title,status);card.append(top,elemento('p','vt-portal-shift-meta',fechaTurno(x)),elemento('p','vt-portal-shift-meta','volLive.placeValue',true,{valor:x.ubicacion||'—'}));
- const a=elemento('a','vt-ui-button vt-ui-button--outline vt-portal-shift-link','vol.viewDetail',true) as HTMLAnchorElement;a.href=`/detalle-mi-turno?id=${encodeURIComponent(x.id_turno)}`;card.append(a);return card;
+ if(x.organizacion)card.append(elemento('p','vt-portal-shift-meta',x.organizacion));
+ const a=elemento('a','vt-ui-button vt-ui-button--outline vt-portal-shift-link','vol.viewDetail',true) as HTMLAnchorElement;a.href=`/detalle-mi-turno?id=${encodeURIComponent(x.id_turno)}`;card.append(a);
+ if(x.estado_asignacion==='confirmado'&&turnoAdmiteRespuesta(x)){const b=elemento('a','vt-ui-button vt-ui-button--outline vt-portal-shift-link','fase43b1.replacement',true) as HTMLAnchorElement;b.href=`/mis-reemplazos?turno=${encodeURIComponent(x.id_turno)}`;card.append(b);}
+ return card;
 }
 function metric(id:string,n:number|null){textoOriginal(nodo('portal-metrica-'+id),n===null?'—':String(n));}
 function enlace(id:string,ruta:string,clave:string){const a=nodo(id) as HTMLAnchorElement;a.href=ruta;const texto=a.querySelector<HTMLElement>('span')||a;marcarTexto(texto,clave);}
 async function cargar(manual=false){
- if(ocupado)return;ocupado=true;actualizar.disabled=true;estado('loading');metricas.hidden=true;historial.hidden=true;seccionTurnos.hidden=false;nodo('portal-org-panel').hidden=false;esqueleto(lista);esqueleto(horarios);esqueleto(orgResumen);
+ if(ocupado||navigator.onLine===false)return;ocupado=true;contextoCatalogo();actualizar.disabled=true;estado('loading');metricas.setAttribute('aria-busy','true');for(const id of ['proximos','pendientes','confirmados','avisos'])metric(id,null);historial.hidden=true;seccionTurnos.hidden=false;nodo('portal-org-panel').hidden=false;for(const [n,clase] of [[lista,'vt-turnos-placeholder'],[horarios,'vt-horarios-placeholder'],[orgResumen,'vt-org-placeholder']] as const){const p=elemento(n===horarios?'li':'div','vt-ui-skeleton '+clase,'');p.setAttribute('aria-hidden','true');n.replaceChildren(p);n.setAttribute('aria-busy','true');}
  try{
   const d=await apiVol('/api/voluntario/resumen');
   exigir(listaValida(d.turnos,turnoValido)&&listaValida(d.disponibilidad,horarioValido)&&(d.organizacion===null||orgValida(d.organizacion))&&typeof d.usuario?.nombre==='string');
@@ -77,22 +83,23 @@ async function cargar(manual=false){
   const r=resumenPortal(turnos,hs,d.noLeidas),org=d.organizacion;
   document.dispatchEvent(new CustomEvent('volunturno:organizacion-actualizada',{detail:org}));
   marcarTexto(nodo('portal-saludo'),'portal2026.hello',{nombre:d.usuario.nombre});
-  marcarTexto(nodo('portal-intro'),org?'portal2026.intro':'portal2026.first');
-  enlace('portal-hero-action',org?'/mi-organizacion':'/explorar-organizaciones',org?'vol.organization':'membership.explore');
-  metric('proximos',r.proximos.length);metric('pendientes',r.pendientes);metric('confirmados',r.confirmados);metric('avisos',r.avisos);metricas.hidden=!org&&!turnos.length;
+  marcarTexto(nodo('portal-intro'),org?'portalEventos.intro':'portal2026.first');
+  enlace('portal-hero-action','#eventos','portalEventos.discover');contextoCatalogo(d);
+  metric('proximos',r.proximos.length);metric('pendientes',r.pendientes);metric('confirmados',r.confirmados);metric('avisos',r.avisos);metricas.setAttribute('aria-busy','false');
   lista.replaceChildren();historico.replaceChildren();horarios.replaceChildren();orgResumen.replaceChildren();
-  if(!r.proximos.length)lista.append(elemento('p','vt-portal-empty','portal2026.noUpcoming',true));
+  if(!r.proximos.length)lista.append(elemento('p','vt-portal-empty vt-motion-empty','portal2026.noUpcoming',true));
   for(const x of r.proximos)lista.append(tarjeta(x));
   for(const x of r.anteriores)historico.append(tarjeta(x));historial.hidden=!r.anteriores.length;
-  if(!org&&!turnos.length)seccionTurnos.hidden=true;
+  seccionTurnos.hidden=false;
   nodo('portal-org-panel').hidden=!org;
   nodo('portal-contenido').classList.toggle('vt-portal-content--new',!org&&!turnos.length);
   if(org){orgResumen.append(elemento('h3','vt-portal-org-name',org.nombre));if(org.ciudad)orgResumen.append(elemento('p','vt-portal-shift-meta',org.ciudad));}else orgResumen.append(elemento('p','vt-portal-empty','vol.noOrganizationYet',true));
   enlace('portal-org-action',org?'/mi-organizacion':'/explorar-organizaciones',org?'portal2026.viewOrg':'membership.explore');
   if(!hs.length)horarios.append(elemento('li','','vol.emptyAvailability',true));for(const h of hs)horarios.append(horarioTexto(h));
   estado('ideal',turnos.length>=150?'volLive.shiftLimit':'volLive.ideal');if(manual)avisoUI('exito','volLive.updated');
- }catch(e){metricas.hidden=true;lista.replaceChildren();horarios.replaceChildren();orgResumen.replaceChildren();const p=elemento('p','','');lista.append(p);errorVol(p,e,manual);estado('error');}
- finally{ocupado=false;actualizar.disabled=false;for(const n of [lista,horarios,orgResumen])n.setAttribute('aria-busy','false');}
+ }catch(e){for(const id of ['proximos','pendientes','confirmados','avisos'])metric(id,null);metricas.setAttribute('aria-busy','false');lista.replaceChildren();horarios.replaceChildren();orgResumen.replaceChildren();const p=elemento('p','','');lista.append(p);errorVol(p,e);estado('error');}
+ finally{ocupado=false;actualizar.disabled=navigator.onLine===false;for(const n of [lista,horarios,orgResumen])n.setAttribute('aria-busy','false');}
 }
 alAutorizar(()=>void cargar());actualizar.addEventListener('click',()=>void cargar(true));
+window.addEventListener('offline',()=>{actualizar.disabled=true;});window.addEventListener('online',()=>{if(!ocupado)actualizar.disabled=false;});
 </script>

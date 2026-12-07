@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { versionHorarios, versionValida, guardarDisponibilidad, trazaDisponibilidad } from '../src/services/disponibilidad-sync.mjs';
+const a=[{dia_semana:1,hora_inicio:'08:00',hora_fin:'12:00'}];
+const b=[{dia_semana:2,hora_inicio:'09:00',hora_fin:'13:00'}];
+function mock({actuales=a, fallo='', rollbackFalla=false}={}) {
+  const log=[];const c={async beginTransaction(){log.push('begin');},async execute(sql,p){if(sql.includes('FOR UPDATE')){log.push('lock');return [[{id_usuario:p[0]}]];}if(sql.startsWith('SELECT')){log.push('read');return [actuales];}if(sql.startsWith('DELETE'))log.push('delete');else {log.push('insert');if(fallo==='insert')throw Error('insert');}return [{}];},async commit(){log.push('commit');if(fallo==='commit')throw Error('commit');},async rollback(){log.push('rollback');if(rollbackFalla)throw Error('rollback');},release(){log.push('release');},destroy(){log.push('destroy');}};
+  return {log,db:{async getConnection(){log.push('connection');if(fallo==='pool')throw Error('pool');return c;}}};
+}
+test('versión estable por contenido, sin IDs ni orden de filas',()=>{assert.equal(versionHorarios([...a,...b]),versionHorarios([...b,...a.map(h=>({...h,id_disponibilidad:5}))]));assert.notEqual(versionHorarios(a),versionHorarios(b));assert.ok(versionValida(versionHorarios([])));assert.equal(versionValida(null),false);});
+test('bloqueo precede lectura, escritura y commit; luego confirma',async()=>{const {db,log}=mock();assert.deepEqual(await guardarDisponibilidad(db,3,b,versionHorarios(a)),{conflicto:false,version:versionHorarios(b)});assert.deepEqual(log,['connection','begin','lock','read','delete','insert','commit','release']);});
+test('versión obsoleta no sobrescribe horarios',async()=>{const {db,log}=mock({actuales:b});assert.deepEqual(await guardarDisponibilidad(db,3,a,versionHorarios(a)),{conflicto:true});assert.deepEqual(log,['connection','begin','lock','read','rollback','release']);});
+test('mismos horarios no generan escrituras innecesarias',async()=>{const {db,log}=mock();await guardarDisponibilidad(db,3,a,versionHorarios(a));assert.deepEqual(log,['connection','begin','lock','read','commit','release']);});
+test('fallo de inserción o commit revierte y no confirma',async()=>{for(const fallo of ['insert','commit']){const {db,log}=mock({fallo});await assert.rejects(guardarDisponibilidad(db,3,b,versionHorarios(a)));assert.deepEqual(log.slice(-2),['rollback','release']);}});
+test('fallo de rollback descarta conexión; fallo del pool no libera conexión inexistente',async()=>{let {db,log}=mock({fallo:'insert',rollbackFalla:true});await assert.rejects(guardarDisponibilidad(db,3,b,versionHorarios(a)));assert.deepEqual(log.slice(-2),['rollback','destroy']);({db,log}=mock({fallo:'pool'}));await assert.rejects(guardarDisponibilidad(db,3,b,versionHorarios(a)));assert.deepEqual(log,['connection']);});
+test('versión inválida se rechaza antes de acceder a base de datos',async()=>{const {db,log}=mock();await assert.rejects(guardarDisponibilidad(db,3,b,''));assert.deepEqual(log,[]);});
+test('traza opcional registra solo fase y tiempo',()=>{const logs=[];trazaDisponibilidad(false,(...x)=>logs.push(x))('inicio');assert.equal(logs.length,0);trazaDisponibilidad(true,(...x)=>logs.push(x))('commit');assert.deepEqual(logs[0].slice(0,2),['[VT25_TRACE] disponibilidad','commit']);assert.match(logs[0][2],/^\d+ ms$/);});

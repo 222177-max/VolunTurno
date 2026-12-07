@@ -57,3 +57,36 @@ html.vt-alto-contraste .vt-banner-item,html[data-vt-paleta]:not([data-vt-paleta=
 .vt-evento-actions .vt-ui-button{min-height:44px;width:100%}.vt-paginas{justify-content:center}
 @media(max-width:980px){.vt-catalogo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.vt-catalogo-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Catálogo autenticado: misma tarjeta pública, sin romper los temas ni el layout. */
+.vt-catalogo[data-voluntario="true"]{padding:0;gap:1.5rem}
+.vt-catalogo[data-voluntario="true"] .vt-filtros{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.vt-catalogo[data-voluntario="true"] .vt-cupos-filter{display:flex;align-items:center;gap:.6rem;min-height:44px;margin:0}
+.vt-catalogo[data-voluntario="true"] .vt-cupos-filter input{width:1.25rem;height:1.25rem;accent-color:var(--vt-primary)}
+.vt-catalogo[data-voluntario="true"] .vt-cat-heading p{max-width:70ch}
+.vt-portal-shell #portal-turnos{scroll-margin-top:1rem}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-portal-shell .vt-portal-nav a[aria-current="location"]{background:#26543d;color:#e2f9e9;box-shadow:inset 3px 0 #a6ebc3;font-weight:650}
+.vt-portal-shell .vt-portal-nav a[aria-current="location"]{font-weight:650}
+html.vt-alto-contraste .vt-portal-shell a[aria-current="location"]{outline:2px solid currentColor;text-decoration:underline}
+.vt-portal-shell .vt-portal-mobile a[aria-current="location"]{background:var(--vt-primary);color:var(--vt-primary-foreground)}
+
+/* 4D: keep full artwork, including typography in event banners. */
+.vt-catalogo .vt-cat-media,.vt-evento-dialog .vt-cat-media{aspect-ratio:16/9;min-height:0;height:auto;align-self:start;}
+.vt-catalogo .vt-cat-media img,.vt-evento-dialog .vt-cat-media img{object-fit:contain;object-position:center;}
+.vt-catalogo .vt-banner-item .vt-cat-media{aspect-ratio:16/9;min-height:0;height:auto;align-self:center;}
+
+/* 4D.1: conservar un espacio de carga similar al de una tarjeta, sin animaciones artificiales. */
+.vt-catalogo .vt-evento-skeleton{height:clamp(15rem,30vw,22rem);}
+.vt-catalogo #vt-resultados{scroll-margin-top:var(--vt-header-offset,5rem);}
+/* 4F.3a: tarjetas de igual geometría y sugerencias de resultados reales. */
+.vt-catalogo .vt-banner-copy h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-block-size:3lh;}
+.vt-catalogo .vt-banner-copy :is(.vt-cat-org,.vt-cat-location){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-block-size:2lh;}
+.vt-catalogo .vt-banner-copy .vt-cat-desc{min-block-size:3lh;-webkit-line-clamp:3;}
+.vt-catalogo .vt-banner-item .vt-cat-media img{object-fit:contain;}
+.vt-search-wrap{position:relative;min-width:0;}
+.vt-sugerencias{position:absolute;inset-inline:0;top:100%;z-index:12;max-block-size:18rem;overflow:auto;background:var(--vt-card);color:var(--vt-card-foreground);border:1px solid var(--vt-border);border-radius:.7rem;box-shadow:0 8px 24px rgb(0 0 0 / .12);}
+.vt-sugerencias[hidden]{display:none!important;}
+.vt-sugerencia{display:block;width:100%;min-height:44px;text-align:start;padding:.65rem .8rem;overflow-wrap:anywhere;border-bottom:1px solid var(--vt-border);}
+.vt-sugerencia:last-child{border-bottom:0;}
+.vt-sugerencia:is(:hover,:focus-visible){background:var(--vt-secondary);color:var(--vt-foreground);}
+@media(max-width:680px){.vt-catalogo .vt-banner-copy h3{font-size:1.5rem;}.vt-catalogo .vt-banner-copy .vt-cat-desc{-webkit-line-clamp:3;}}

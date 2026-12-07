@@ -33,6 +33,6 @@ export function avisoCoord(nodo: HTMLElement, mensaje: string, tipo: 'exito'|'er
   nodo.hidden=true; nodo.classList.add('hidden');
   if(!mensaje) { textoOriginal(nodo,''); return; }
   if(traducir(mensaje,'es')!==mensaje) marcarTexto(nodo,mensaje,datos); else marcarMensajePersonal(nodo,mensaje,tipo==='error');
-  if(persistente){ nodo.hidden=false; nodo.className='rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-200'; }
-  if(tipo!=='info') { try { notificar(tipo,nodo.textContent || traducir('coordLive.error'),traducir(tipo==='exito'?'dashboardLive.stateIdeal':tipo==='advertencia'?'shiftLive.warningTitle':'shiftLive.errorTitle')); } catch {} }
+  if(persistente){ nodo.hidden=false; nodo.className='vt-ui-alert vt-ui-alert--'+(tipo==='advertencia'?'warning':tipo==='error'?'error':tipo==='exito'?'success':'info'); }
+  if(!persistente && tipo!=='info') { try { notificar(tipo,nodo.textContent || traducir('coordLive.error'),traducir(tipo==='exito'?'dashboardLive.stateIdeal':tipo==='advertencia'?'shiftLive.warningTitle':'shiftLive.errorTitle')); } catch {} }
 }

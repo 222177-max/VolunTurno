@@ -1,8 +1,14 @@
 import 'dotenv/config';
 import express from 'express';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { servirComprimidos } from './services/estaticos.mjs';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import db from './config/db.mjs';
+import { cancelarTurnosSinCobertura } from './services/ciclo-turnos.mjs';
+import { origenFrontend, protegerApi, errorApi } from './services/seguridad-http.mjs';
 
 import authRouter from './routes/auth.mjs';
 import turnosRouter from './routes/turnos.mjs';
@@ -17,6 +23,9 @@ import reemplazosRouter from './routes/reemplazos.mjs';
 import organizacionRouter from './routes/organizacion.mjs';
 import iaRouter from './routes/ia.mjs';
 import solicitudesRouter from './routes/solicitudes.mjs';
+import participacionRouter from './routes/participacion.mjs';
+import reemplazoParesRouter from './routes/reemplazo-pares.mjs';
+import evaluacionIHCRouter from './routes/evaluacion-ihc.mjs';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3006;
@@ -34,9 +43,23 @@ if (
   process.exit(1);
 }
 
-// Permitir comunicación con Astro
+// Permitir comunicación con Astro y rechazar escrituras de orígenes no autorizados.
+const frontend = origenFrontend(process.env.FRONTEND_URL);
+app.disable('x-powered-by');
+if (process.env.TRUST_PROXY_HOPS) {
+  const hops = Number(process.env.TRUST_PROXY_HOPS);
+  if (!Number.isInteger(hops) || hops < 1 || hops > 3) throw new Error('TRUST_PROXY_HOPS inválido');
+  app.set('trust proxy', hops);
+}
+if (process.env.NODE_ENV === 'production' && !frontend.startsWith('https://')) throw new Error('FRONTEND_URL debe usar HTTPS en producción');
+app.get('/healthz', async (_req,res)=>{
+  res.set('Cache-Control','no-store');
+  try { await db.query('SELECT 1'); res.json({estado:'ok'}); }
+  catch { res.status(503).json({estado:'error'}); }
+});
+app.use('/api', protegerApi(frontend));
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:4321',
+  origin: frontend,
   credentials: true
 }));
 
@@ -81,6 +104,9 @@ app.use('/api/reemplazos', reemplazosRouter);
 app.use('/api/organizacion', organizacionRouter);
 app.use('/api/ia', iaRouter);
 app.use('/api/solicitudes', solicitudesRouter);
+app.use('/api/ihc', evaluacionIHCRouter);
+app.use('/api/participacion', participacionRouter);
+app.use('/api/reemplazos-pares', reemplazoParesRouter);
 
 // ========================================
 // RUTA TÉCNICA DE ESTADO DE VOLUNTURNO
@@ -115,6 +141,25 @@ app.get('/api/volunturno/estado', async (req, res) => {
   }
 });
 
+app.use('/api', errorApi);
+app.use('/api', (_req,res)=>res.status(404).json({estado:'error',mensaje:'Ruta no encontrada.'}));
+
+// Un único servicio público: HTML estático de Astro + API en el mismo dominio.
+if (process.env.SERVE_FRONTEND === '1') {
+  const dist = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
+  if (!existsSync(join(dist,'index.html'))) throw new Error('Compila primero frontend (npm run build).');
+  app.use(servirComprimidos(dist));
+  app.use(express.static(dist, {extensions:['html'], setHeaders(res,path){
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options','DENY');
+    if (path.includes(`${process.platform==='win32'?'\\':'/'}_astro`)) res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+    else if (path.endsWith('.html') || path.endsWith('sw.js') || path.endsWith('.webmanifest')) res.setHeader('Cache-Control','no-cache');
+    else res.setHeader('Cache-Control','public, max-age=3600');
+  }}));
+  app.use((_req,res)=>res.status(404).sendFile(join(dist,'404.html')));
+}
+
 // ========================================
 // INICIAR BACKEND
 // ========================================
@@ -124,7 +169,11 @@ async function iniciarServidor() {
     // Verificar conexión con MySQL
     await db.query('SELECT 1');
 
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
+      let revisandoCiclo=false;
+      const revisarCiclo=async()=>{if(revisandoCiclo)return;revisandoCiclo=true;try{await cancelarTurnosSinCobertura(db);}catch(e){console.error('Revisión de turnos:',e.code||e.name);}finally{revisandoCiclo=false;}};
+      void revisarCiclo();
+      setInterval(revisarCiclo,60000).unref();
       console.log('================================');
       console.log('       VOLUNTURNO BACKEND');
       console.log('================================');

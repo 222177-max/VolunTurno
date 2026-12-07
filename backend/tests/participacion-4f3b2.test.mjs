@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {idPositivo,motivoSolicitud,motivoAprobacion} from '../src/services/participacion-4f3b2.mjs';
+const ahora={fecha:'2026-12-07',hora:'10:00:00'};
+const turno={estado:'publicado',publico:1,fecha:'2026-12-09',hora_inicio:'08:00',cupos:10,ocupados:9};
+const base={turno,miembro:true,asignado:false,solicitud:'pendiente',disponible:true,conflicto:false};
+test('ids positivos, no expresiones ni números fraccionarios',()=>{for(const x of [0,-1,1.2,'1 OR 1=1',null,undefined])assert.equal(idPositivo(x),false);assert.equal(idPositivo('12'),true);});
+test('solicitud válida dentro de la organización',()=>assert.equal(motivoSolicitud(turno,false,ahora),null));
+test('rechaza evento privado, cancelado y comenzado',()=>{for(const t of [{...turno,publico:0},{...turno,estado:'cancelado'},{...turno,fecha:ahora.fecha,hora_inicio:'10:00'}])assert.equal(motivoSolicitud(t,false,ahora),'cerrado');});
+test('evento público admite invitados y rechaza duplicados',()=>{assert.equal(motivoSolicitud(turno,false,ahora),null);assert.equal(motivoSolicitud(turno,true,ahora),'asignado');});
+test('no sobrepasa cupos',()=>assert.equal(motivoSolicitud({...turno,ocupados:10},false,ahora),'cupos'));
+test('aprobación exige solicitud pendiente, disponibilidad y ausencia de cruces',()=>{assert.equal(motivoAprobacion(base,ahora),null);assert.equal(motivoAprobacion({...base,solicitud:'aprobada'},ahora),'cerrado');assert.equal(motivoAprobacion({...base,disponible:false},ahora),'disponibilidad');assert.equal(motivoAprobacion({...base,conflicto:true},ahora),'conflicto');});
+test('revalida cupos al aprobar sin exigir membresía',()=>{assert.equal(motivoAprobacion({...base,turno:{...turno,ocupados:10}},ahora),'cupos');assert.equal(motivoAprobacion({...base,miembro:false},ahora),null);});

@@ -1,0 +1,8 @@
+/* 4F.3b.2b: acciones con espacio real; no depende de clases utilitarias generadas. */
+.vt-participacion-acciones{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:.75rem;width:100%}
+.vt-participacion-principal{min-width:0;display:grid;gap:.4rem}
+.vt-participacion-estado{margin:0;padding:.7rem .8rem;min-height:44px;border:1px solid var(--vt-border);background:var(--vt-secondary);color:var(--vt-secondary-foreground);border-radius:.7rem;overflow-wrap:anywhere}
+.vt-detalle-body .vt-participacion-acciones .vt-ui-button{width:100%;min-height:44px}
+@media(max-width:480px){.vt-participacion-acciones{grid-template-columns:minmax(0,1fr)}
+.vt-catalogo .vt-org-card{display:grid;grid-template-columns:2.5rem minmax(0,1fr);gap:.6rem .75rem}
+.vt-catalogo .vt-org-info{min-width:0}.vt-catalogo .vt-org-card>button{grid-column:2;justify-self:start;min-height:44px}}

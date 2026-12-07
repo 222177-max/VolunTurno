@@ -1,3 +1,5 @@
+import { API_BASE } from './api-base.mjs';
+import {guardarEventosPublicos} from './pwa-storage.mjs';
 export const CATEGORIAS_PUBLICAS = Object.freeze(['medio_ambiente','rescate','social','educacion','salud','otros']);
 export const TAM_PAGINA = 12;
 const idValido = n => Number.isSafeInteger(n) && n > 0 && n <= 2147483647;
@@ -42,7 +44,8 @@ export function puedeRotar({total,pausado,ocupado,oculto,interaccion,visible=tru
 export function estadoCatalogo({cargando=false,error=false,eventos=[],omitidos=0,limitado=false}={}){
   return cargando?'loading':error?'error':omitidos||limitado?'warning':eventos.length?'success':'empty';
 }
-export function baseApi(valor='http://localhost:3006'){
+export function baseApi(valor=API_BASE){
+  if(valor==='')return '';
   const u=new URL(valor); if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash||u.pathname!=='/') throw new Error('api'); return u.origin;
 }
 export function fechaPublica(fecha,idioma='es'){
@@ -57,7 +60,9 @@ export async function consultarCatalogo(base,{fetcher=fetch,timeout=15000,signal
   try {
     const r=await fetcher(`${baseApi(base)}/api/turnos/publicos`,{signal:ctrl.signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});
     if(!r.ok) throw new Error(r.status===429?'rate':'http');
-    return leerCatalogo(await r.json());
+    const resultado=leerCatalogo(await r.json());
+    if(typeof window!=='undefined')try{guardarEventosPublicos(window.localStorage,resultado.eventos);}catch{}
+    return resultado;
   }finally{clearTimeout(timer);signal?.removeEventListener('abort',abortar);}
 }
 
@@ -69,3 +74,23 @@ export function organizacionesDelCatalogo(eventos){
 }
 export const porcentajeCupos = evento => Math.round(100*evento.cupos_disponibles/evento.cupos);
 export const seleccionarFotoAcceso = eventos => destacados(eventos)[0] || eventos[0] || null;
+
+// Contrato nuevo, sin modificar los consumidores de la consulta histórica.
+export async function consultarPaginaCatalogo(base,query,{fetcher=fetch,signal,timeout=15000}={}){
+  const ctrl=new AbortController(), abortar=()=>ctrl.abort();
+  if(signal?.aborted)ctrl.abort();else signal?.addEventListener('abort',abortar,{once:true});
+  const timer=setTimeout(abortar,timeout);
+  try{
+    const q=new URLSearchParams(query);
+    const r=await fetcher(`${baseApi(base)}/api/turnos/publicos?${q}`,{signal:ctrl.signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});
+    if(!r.ok)throw Error(r.status===429?'rate':'http');
+    const body=await r.json(), data=leerCatalogo(body);
+    if(q.get('vista')==='resumen'){
+      if(!Array.isArray(body.organizaciones)||!body.organizaciones.every(o=>idValido(o?.id)&&texto(o.nombre,255)&&(o.ciudad===null||texto(o.ciudad,255,0))))throw Error('invalid');
+      return {...data,organizaciones:body.organizaciones};
+    }
+    const {pagina,paginas,totalFiltrado,tamano}=body;
+    if(![pagina,paginas,totalFiltrado,tamano].every(Number.isSafeInteger)||pagina<1||paginas<1||pagina>paginas||totalFiltrado<0||tamano<1||tamano>50||paginas!==Math.max(1,Math.ceil(totalFiltrado/tamano))||body.total>tamano||body.total>totalFiltrado)throw Error('invalid');
+    return {...data,limitado:false,pagina,paginas,totalFiltrado,tamano};
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',abortar);}
+}

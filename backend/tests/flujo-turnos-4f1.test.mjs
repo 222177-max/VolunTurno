@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ahoraPeruTurnos, turnoPorComenzar, decisionRespuesta, notificarTurno } from '../src/services/flujo-turnos.mjs';
+const turno = {fecha:'2026-12-07',hora_inicio:'09:00',turno_estado:'publicado',estado:'pendiente'};
+const antes = {fecha:'2026-12-07',hora:'08:59:59'};
+const inicio = {...antes,hora:'09:00:00'};
+test('hora de Perú cruza correctamente medianoche UTC',()=>assert.deepEqual(ahoraPeruTurnos(new Date('2026-12-08T03:00:00Z')),{fecha:'2026-12-07',hora:'22:00:00'}));
+test('turno futuro se puede asignar; al empezar o después no',()=>{assert.equal(turnoPorComenzar(turno,antes),true);assert.equal(turnoPorComenzar(turno,inicio),false);assert.equal(turnoPorComenzar(turno,{...inicio,hora:'10:00:00'}),false);assert.equal(turnoPorComenzar(turno,{...inicio,fecha:'2026-12-08'}),false);assert.equal(turnoPorComenzar({...turno,fecha:'2026-12-09'},inicio),true);});
+test('sin datos válidos falla cerrado',()=>{for(const v of [null,{}, {...turno,hora_inicio:'25:00'}])assert.equal(turnoPorComenzar(v,antes),false);});
+test('confirmación y rechazo antes del inicio',()=>{for(const r of ['confirmado','rechazado'])assert.equal(decisionRespuesta(turno,r,antes),'guardar');assert.equal(decisionRespuesta({...turno,estado:'confirmado'},'rechazado',antes),'guardar');});
+test('no modifica asignaciones después del inicio ni estados terminales',()=>{assert.equal(decisionRespuesta(turno,'confirmado',inicio),'cerrado');assert.equal(decisionRespuesta({...turno,estado:'confirmado'},'rechazado',inicio),'cerrado');for(const estado of ['cancelado','rechazado'])assert.equal(decisionRespuesta({...turno,estado},'confirmado',antes),'cerrado');for(const turno_estado of ['borrador','cancelado','completado'])assert.equal(decisionRespuesta({...turno,turno_estado},'confirmado',antes),'cerrado');assert.equal(decisionRespuesta(null,'confirmado',antes),'no_asignado');});
+test('confirmación repetida no genera otra escritura ni aviso',()=>assert.equal(decisionRespuesta({...turno,estado:'confirmado'},'confirmado',inicio),'ya_confirmado'));
+test('notificación guarda destinatario y turno con parámetros SQL',async()=>{let llamada;await notificarTurno({execute:async(...a)=>{llamada=a;}},9,3,'Asignación','Mensaje');assert.match(llamada[0],/id_usuario, id_turno, titulo, mensaje/);assert.deepEqual(llamada[1],[9,3,'Asignación','Mensaje']);});
+test('notificación inválida no toca DB y error se propaga para rollback',async()=>{await assert.rejects(notificarTurno({execute:()=>assert.fail()},9,0,'a','b'),TypeError);await assert.rejects(notificarTurno({execute:async()=>{throw Error('db');}},9,3,'a','b'),/db/);});
+test('las tres rutas usan la conexión transaccional y notifican antes de commit',()=>{for(const r of ['asignaciones','reemplazos','voluntario']){const s=readFileSync(new URL(`../src/routes/${r}.mjs`,import.meta.url),'utf8');const pos=s.indexOf('await notificarTurno(conexion,');assert.ok(pos>0);assert.ok(s.indexOf('await conexion.commit()',pos)>pos);assert.ok(s.indexOf('await conexion.rollback()',pos)>pos);}});

@@ -28,7 +28,7 @@ import AppShell from '../components/AppShell.astro';
         <article class="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="coordModules.availableVolunteers">Voluntarios disponibles</p><p id="conteo-disponibles" class="mt-2 text-3xl font-bold tabular-nums">—</p></article>
       </div>
 
-      <div class="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div class="vt-team-workspace grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <section class="min-w-0 rounded-xl bg-white p-5 shadow-sm dark:bg-slate-900" aria-labelledby="titulo-lista-equipos">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="titulo-lista-equipos" class="text-lg font-bold" data-i18n="coordModules.myTeams">Mis equipos</h2>
@@ -90,6 +90,8 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { confirmarDialogo } from '../utils/dialogos';
   import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
   import { traducir, marcarTexto, textoOriginal, marcarAria, marcarPlaceholder, marcarAviso, claveEstadoTurno } from '../utils/i18n';
@@ -103,7 +105,7 @@ import AppShell from '../components/AppShell.astro';
   type Voluntario = { id_usuario: number; nombre: string; apellido: string };
   type Integrante = Voluntario & { correo: string };
 
-  const API = 'http://localhost:3006/api/equipos';
+  const API = (API_BASE+'/api/equipos');
   const el = (id: string) => document.getElementById(id) as HTMLElement;
   const inp = (id: string) => document.getElementById(id) as HTMLInputElement;
   let equipos: Equipo[] = [];

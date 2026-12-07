@@ -1,5 +1,10 @@
 ---
+import EstadoConexion from './EstadoConexion.astro';
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
+import EvaluacionSAM from './EvaluacionSAM.astro';
+import IconoPortal from './IconoPortal.astro';
+import MarcaVolunTurno from './MarcaVolunTurno.astro';
+import '../styles/emerald-compartido.css';
 
 interface Props {
   titulo: string;
@@ -17,57 +22,59 @@ const menu = [
   {
     nombre: 'Panel principal',
     ruta: '/dashboard',
-    icono: '▦',
+    icono: 'dashboard',
     id: 'dashboard'
   },
   {
     nombre: 'Calendario',
     ruta: '/calendario',
-    icono: '▣',
+    icono: 'calendar',
     id: 'calendario'
   },
+  {nombre:'Mis turnos',ruta:'/turnos-gestion',icono:'calendar',id:'turnos-gestion'},
   {
     nombre: 'Crear turno',
     ruta: '/crear-turno',
-    icono: '+',
+    icono: 'calendar-plus',
     id: 'crear-turno'
   },
   {
     nombre: 'Personal',
     ruta: '/personal',
-    icono: '♙',
+    icono: 'user',
     id: 'personal'
   },
-  {nombre:'Solicitudes',ruta:'/solicitudes',icono:'▤',id:'solicitudes'},
+  {nombre:'Solicitudes',ruta:'/solicitudes',icono:'clipboard',id:'solicitudes'},
+  {nombre:'Solicitudes de eventos',ruta:'/solicitudes-eventos',icono:'clipboard',id:'solicitudes-eventos'},
   {
   nombre: 'Reemplazos',
   ruta: '/reemplazos',
-  icono: '↻',
+  icono: 'refresh',
   id: 'reemplazos'
   },
   {
   nombre: 'Equipos',
   ruta: '/equipos',
-  icono: '◇',
+  icono: 'team',
   id: 'equipos'
 },
   {
     nombre: 'Asistencia',
     ruta: '/asistencia',
-    icono: '✓',
+    icono: 'check',
     id: 'asistencia'
   },
   {
   nombre: 'Organización',
   ruta: '/organizacion',
-  icono: '⚙',
+  icono: 'building',
   id: 'organizacion'
 }
 ];
 ---
 
 <div
-  class="h-dvh overflow-hidden bg-slate-100 text-slate-900 transition-colors
+  class="vt-coordinator-shell h-dvh overflow-hidden bg-slate-100 text-slate-900 transition-colors
          dark:bg-slate-950 dark:text-slate-100"
 >
   <div
@@ -79,20 +86,15 @@ const menu = [
     <!-- ================================= -->
 
     <aside
-      class="vt-nav-lateral hidden h-full min-h-0 w-56 shrink-0 flex-col
+      class="vt-emerald-nav vt-nav-lateral hidden h-full min-h-0 w-56 shrink-0 flex-col
              overflow-y-auto overscroll-contain rounded-xl bg-[#103D32]
              p-4 text-white md:flex"
       aria-label="Navegación principal"
       data-i18n-aria-label="shell.navLabel"
     >
-      <a
-        href="/dashboard"
-        class="mb-1 text-base font-bold"
-      >
-        🌱 VolunTurno
-      </a>
+      <MarcaVolunTurno href="/dashboard" />
 
-      <p class="mb-7 text-xs text-emerald-100">
+      <p class="vt-emerald-context mb-7 text-xs text-emerald-100">
         <span id="nombre-organizacion-menu" aria-live="polite">
           Cargando organización...
         </span>
@@ -101,9 +103,9 @@ const menu = [
       <nav
         aria-label="Módulos de VolunTurno"
         data-i18n-aria-label="shell.modulesLabel"
-        class="flex-1"
+        class="min-h-0 flex-1 overflow-y-auto"
       >
-        <ul class="space-y-1">
+        <ul class="space-y-2">
           {menu.map((item) => (
             <li>
               <a
@@ -114,7 +116,7 @@ const menu = [
                 }
 
                 aria-current={
-                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
+                  (item.id === pagina || (item.id === 'reemplazos' && pagina === 'reemplazos-solicitudes') || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'page'
                     : undefined
                 }
@@ -146,7 +148,7 @@ const menu = [
                   'focus-visible:outline-white',
                   'min-h-11',
 
-                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
+                  (item.id === pagina || (item.id === 'reemplazos' && pagina === 'reemplazos-solicitudes') || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'bg-emerald-700 font-semibold text-white'
                     : 'text-emerald-50 hover:bg-white/10',
 
@@ -158,7 +160,7 @@ const menu = [
                   aria-hidden="true"
                   class="w-5 text-center"
                 >
-                  {item.icono}
+                  <IconoPortal nombre={item.icono} size={20}/>
                 </span>
 
                 <span
@@ -177,9 +179,10 @@ const menu = [
       <button
         id="cerrar-sesion"
         type="button"
-        class="mt-6 rounded-lg border border-white/20
+        class="vt-emerald-logout mt-6 rounded-lg border border-white/20
                px-3 py-2.5 text-sm hover:bg-white/10"
       >
+        <IconoPortal nombre="logout" size={20}/>
         <span data-i18n="shell.logout">
           Cerrar sesión
         </span>
@@ -198,7 +201,7 @@ const menu = [
       <!-- ENCABEZADO -->
 
       <header
-        class="sticky top-0 z-30 mb-4 flex flex-wrap items-center
+        class="vt-shared-header sticky top-0 z-30 mb-4 flex flex-wrap items-center
                justify-between gap-3 rounded-xl
                bg-white px-5 py-4 shadow-sm
                dark:bg-slate-900"
@@ -223,21 +226,27 @@ const menu = [
 
         <!-- PREFERENCIAS DE ACCESIBILIDAD E IDIOMA -->
 
+        <div class="vt-mobile-header-actions flex flex-wrap items-center gap-2">
         <PreferenciasUsuario />
-
+        <span data-vt-mobile-voice></span>
+        </div>
       </header>
+      <EstadoConexion />
 
       <!-- ================================= -->
       <!-- NAVEGACIÓN MÓVIL -->
       <!-- ================================= -->
 
-      <nav
-        class="mb-4 flex gap-2 overflow-x-auto
+      <div class="vt-mobile-coord vt-smart-dock" data-vt-mobile-disclosure data-vt-mobile-open="false" data-vt-breakpoint="56rem">
+      <button type="button" class="vt-menu-launch" data-vt-mobile-toggle aria-expanded="false" aria-controls="vt-mobile-coord-menu"><IconoPortal nombre="menu" size={22}/><span data-i18n="mobile4b.menu">Menú de navegación</span></button>
+      <nav id="vt-mobile-coord-menu" data-vt-mobile-panel
+        class="vt-coordinator-mobile mb-4 flex gap-2 overflow-x-auto
                rounded-xl bg-white p-2 md:hidden
                dark:bg-slate-900"
         aria-label="Navegación móvil"
         data-i18n-aria-label="shell.mobileLabel"
       >
+        <div class="vt-mobile-menu-heading"><IconoPortal nombre="menu" size={20}/><span data-i18n="mobile4b.menu">Menú de navegación</span></div>
         {
           menu
             .filter(item => item.ruta !== '#')
@@ -245,18 +254,19 @@ const menu = [
               <a
                 href={item.ruta}
                 aria-current={
-                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
+                  (item.id === pagina || (item.id === 'reemplazos' && pagina === 'reemplazos-solicitudes') || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'page'
                     : undefined
                 }
                 class:list={[
                   'shrink-0 rounded-lg px-3 py-2 text-sm',
 
-                  (item.id === pagina || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
+                  (item.id === pagina || (item.id === 'reemplazos' && pagina === 'reemplazos-solicitudes') || (item.id === 'personal' && ['asignar-personal', 'asignacion-registrada'].includes(pagina)))
                     ? 'bg-emerald-700 text-white'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800'
                 ]}
               >
+                <IconoPortal nombre={item.icono} size={20}/>
                 <span
                   data-i18n={`shell.menu.${item.id}`}
                 >
@@ -273,11 +283,13 @@ const menu = [
                  text-sm text-red-700
                  dark:text-red-300"
         >
-          <span data-i18n="shell.exit">
+          <IconoPortal nombre="logout" size={20}/>
+          <span data-i18n="shell.logout">
             Salir
           </span>
         </button>
       </nav>
+      </div>
 
       <!-- ================================= -->
       <!-- TÍTULO DE LA PÁGINA -->
@@ -325,6 +337,7 @@ const menu = [
       >
         {pagina==='personal'&&<div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"><p class="text-sm" data-i18n="invitations.personalHint">¿Ya tiene cuenta? Invítalo sin crear otra.</p><a href="/solicitudes#invitaciones-organizacion" class="vt-ui-button vt-ui-button--outline" data-i18n="invitations.send">Invitar voluntario</a></div>}
         <slot />
+        <EvaluacionSAM rol="coordinador" />
       </main>
 
       <!-- PIE DE PÁGINA -->
@@ -343,6 +356,9 @@ const menu = [
 </div>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+  import { limpiarDatosLocales } from '../utils/pwa-storage.mjs';
   import { avisarDialogo } from '../utils/dialogos';
   // ========================================
   // TRADUCCIONES
@@ -380,7 +396,7 @@ const menu = [
   async function cargarOrganizacion() {
     try {
       const respuesta = await fetch(
-        'http://localhost:3006/api/personal',
+        (API_BASE+'/api/personal'),
         { credentials: 'include' }
       );
 
@@ -432,17 +448,18 @@ const menu = [
   async function comprobarUsuario() {
     try {
       const respuesta = await fetch(
-        'http://localhost:3006/api/auth/me',
+        (API_BASE+'/api/auth/me'),
         {
           credentials: 'include'
         }
       );
 
       // Sin sesión, regresar al login
-      if (!respuesta.ok) {
+      if (respuesta.status === 401) {
         window.location.replace('/login');
         return;
       }
+      if (!respuesta.ok) throw new Error('No se pudo comprobar la sesión');
 
       const datos = await respuesta.json();
       const usuario = datos.usuario;
@@ -509,7 +526,7 @@ const menu = [
   async function cerrarSesion() {
     try {
       const respuesta = await fetch(
-        'http://localhost:3006/api/auth/logout',
+        (API_BASE+'/api/auth/logout'),
         {
           method: 'POST',
           credentials: 'include'
@@ -522,6 +539,7 @@ const menu = [
         );
       }
 
+      limpiarDatosLocales();
       window.location.replace('/login');
 
     } catch {

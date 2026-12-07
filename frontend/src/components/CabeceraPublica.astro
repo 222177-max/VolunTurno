@@ -1,5 +1,6 @@
 ---
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
+import MarcaVolunTurno from './MarcaVolunTurno.astro';
 interface Props { portada?: boolean }
 const { portada = false } = Astro.props;
 const navegacion = [
@@ -11,7 +12,7 @@ const navegacion = [
 ---
 <header class:list={["public-header",{"public-header--portada":portada}]}>
   <div class="public-header-inner">
-    <a class="public-brand" href="/" data-i18n-aria-label="publicSite.home" aria-label="Inicio de VolunTurno"><img src="/img/volunturno-logo.png" alt="VolunTurno" width="132" height="74" class="brand-logo"/></a>
+    <MarcaVolunTurno href="/" clase="public-brand" publica={true} />
     {portada && <nav class="public-nav public-nav-desktop" aria-label="Navegación principal" data-i18n-aria-label="publicSite.nav">{navegacion.map(n=><a href={n.href} data-i18n={n.clave}>{n.texto}</a>)}</nav>}
     <div class="public-actions">
       {portada && <div class="public-auth-actions"><a class="vt-ui-button vt-ui-button--outline" href="/login" data-i18n="publicSite.login">Iniciar sesión</a><a class="vt-ui-button vt-ui-button--primary" href="/registro" data-i18n="publicV4.create">Crear cuenta</a></div>}
@@ -19,8 +20,10 @@ const navegacion = [
       {portada && <details class="public-mobile-menu"><summary aria-label="Abrir menú" data-i18n-aria-label="homeV5.openMenu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Menú móvil" data-i18n-aria-label="homeV5.mobileNav">{navegacion.map(n=><a href={n.href} data-i18n={n.clave}>{n.texto}</a>)}<a href="/login" data-i18n="publicSite.login">Iniciar sesión</a><a href="/registro" data-i18n="publicV4.create">Crear cuenta</a></nav></details>}
     </div>
   </div>
+  <p id="vt-session-return-status" role="status" class="vt-session-return-status"></p>
 </header>
 <style>
+.vt-session-return-status:empty{display:none}.vt-session-return-status{padding:.5rem 1rem;color:var(--vt-foreground);font-size:.875rem}
 .public-header{border-bottom:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);position:relative;z-index:30}
 .public-header--portada{position:sticky;top:0;box-shadow:0 2px 18px rgb(15 23 42 / .025)}
 .public-header-inner{max-width:1320px;margin:auto;padding:8px clamp(16px,4.3vw,54px);display:flex;align-items:center;gap:24px;box-sizing:border-box;min-height:78px}
@@ -46,6 +49,27 @@ const navegacion = [
 @media(max-width:420px){.public-header-inner{padding-inline:13px;gap:7px}.public-actions{gap:6px}.public-header--portada .brand-logo{width:95px}.public-actions :global(#preferencias-abrir){width:42px;height:44px}}
 </style>
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+  import { destinoSesion } from '../utils/login.mjs';
+  import { baseApi } from '../utils/catalogo-publico.mjs';
+  import { marcarTexto } from '../utils/i18n';
+  async function destinoActual(){
+    const r=await fetch(baseApi(API_BASE)+'/api/auth/me',{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(8000)});
+    if(r.status===401)return null;
+    if(!r.ok)throw Error('session');
+    const destino=destinoSesion((await r.json()).usuario);if(!destino)throw Error('session');return destino;
+  }
+  const links=[...document.querySelectorAll<HTMLAnchorElement>('.public-header a[href="/"],.public-header a[href="/#inicio"],main .vt-home-back[href="/"],main [data-vt-return-home]')];
+  let regresoEnCurso=false;
+  for(const a of links)a.addEventListener('click',async e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();if(regresoEnCurso)return;regresoEnCurso=true;
+    try{const d=await destinoActual();location.assign(d||'/');}
+    catch{const n=document.getElementById('vt-session-return-status');if(n)marcarTexto(n,'fase43b1.returnError');}
+    finally{regresoEnCurso=false;}
+  });
+  if(document.querySelector('.public-header--portada'))void destinoActual().then(d=>{if(!d)return;for(const a of links){a.href=d;if(a.matches('main .vt-home-back'))marcarTexto(a,'fase43.backPanel');}for(const a of document.querySelectorAll<HTMLAnchorElement>('.public-auth-actions a[href="/login"],.public-mobile-menu a[href="/login"]')){a.href=d;marcarTexto(a,'fase43.backPanel');}for(const a of document.querySelectorAll<HTMLElement>('.public-auth-actions a[href="/registro"],.public-mobile-menu a[href="/registro"]'))a.hidden=true;}).catch(()=>{});
   // El menu es nativo (<details>) y funciona sin JavaScript; mejoramos el cierre.
   const menu = document.querySelector<HTMLDetailsElement>('.public-mobile-menu');
   if(menu){

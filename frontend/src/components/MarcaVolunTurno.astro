@@ -1,0 +1,23 @@
+---
+interface Props { href: string; clase?: string; publica?: boolean }
+const {href,clase='',publica=false}=Astro.props;
+---
+<a href={href} class:list={['vt-marca-compartida',clase]} data-i18n-aria-label={publica?'publicSite.home':undefined} aria-label={publica?'Inicio de VolunTurno':undefined}>
+  <svg class="vt-brand-symbol" viewBox="0 0 40 40" width="42" height="42" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="9" r="3.4" fill="currentColor" stroke="none" />
+    <circle cx="28" cy="9" r="3.4" fill="currentColor" stroke="none" />
+    <path d="M6 18l8 12 6-8 6 8 8-12M12 18l8 10 8-10" stroke-width="3.4" />
+    <path d="M16 13l4 4 4-4" stroke-width="2.6" />
+  </svg>
+  <span>VolunTurno</span>
+</a>
+<style>
+.vt-marca-compartida{display:inline-flex;align-items:center;gap:.55rem;color:inherit;text-decoration:none;font-weight:750;letter-spacing:-.035em;min-width:0;min-height:44px}
+.vt-brand-symbol{width:2.6rem;height:2.6rem;flex:none;color:var(--vt-primary);padding:.16rem}
+:global(.vt-nav-lateral) .vt-brand-symbol{color:#b7efce}
+:global(html.vt-alto-contraste) .vt-brand-symbol,:global(html[data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-brand-symbol{color:currentColor}
+.vt-marca-compartida.public-brand{margin:0;padding:0;font-size:1.1rem;white-space:nowrap;flex:none}
+.vt-marca-compartida:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:.4rem}
+@media(max-width:25rem){.vt-marca-compartida.public-brand{font-size:1rem;gap:.35rem}.public-brand .vt-brand-symbol{width:2.1rem;height:2.1rem}}
+@media(forced-colors:active){.vt-brand-symbol{color:LinkText}}
+</style>

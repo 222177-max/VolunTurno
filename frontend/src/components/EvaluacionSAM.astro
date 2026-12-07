@@ -1,0 +1,61 @@
+---
+import '../styles/evaluacion-ihc.css';
+interface Props { rol: 'admin'|'coordinador'|'voluntario' }
+const {rol}=Astro.props;
+const dimensiones=['valencia','activacion','dominio'];
+---
+<div class="vt-ihc vt-ihc-link" data-sam-widget data-rol={rol} hidden>
+  <button type="button" data-sam-abrir class="vt-ui-button vt-ui-button--outline" data-i18n="ihc.manual">Evaluar mi experiencia (opcional)</button>
+  <p data-sam-notice role="status" class="vt-ihc-muted"></p>
+  <dialog class="vt-sam-dialog" data-sam-dialog aria-labelledby="vt-sam-title" aria-describedby="vt-sam-intro">
+    <header class="flex flex-wrap items-start justify-between gap-3"><div><p class="vt-ihc-muted" data-sam-modulo></p><h2 id="vt-sam-title" class="text-xl font-bold" data-i18n="sam.title">Evaluación de experiencia</h2></div><button type="button" data-sam-cerrar class="vt-ui-button vt-ui-button--outline" data-i18n="sam.close">Cerrar</button></header>
+    <p id="vt-sam-intro" class="mt-2 vt-ihc-muted" data-i18n="ihc.privacy">Es opcional. Las respuestas guardan tu rol y el módulo, no tu nombre ni correo. No incluyas datos personales.</p>
+    <form data-sam-form class="vt-sam-fields">
+      <div data-sam-fields class="vt-sam-fields">
+      {dimensiones.map((dim,j)=><fieldset><legend data-i18n={`sam.${dim}`}>{dim}</legend><p class="vt-ihc-muted" data-i18n={`sam.${dim}Question`}></p>
+        <div class="vt-sam-options">{[1,2,3,4,5].map((n,i)=><label class="vt-sam-option">
+          <input type="radio" name={dim} value={n} required data-i18n-aria-label={`sam.${dim}${n}`} />
+          <svg aria-hidden="true" viewBox="0 0 64 70" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <g transform={j===2?`translate(32 66) scale(${0.42+i*0.145}) translate(-32 -66)`:undefined}>
+              <circle cx="32" cy="17" r="13"/><circle cx="27" cy="15" r="1" fill="currentColor"/><circle cx="37" cy="15" r="1" fill="currentColor"/>
+              {j===0?<path d={`M25 23 Q32 ${13+i*5} 39 23`}/>:j===1?<ellipse cx="32" cy="23" rx={2+i*.6} ry={1+i*.7}/>:<path d="M26 23 Q32 27 38 23"/>}
+              <path d="M25 34 Q32 30 39 34 L47 46 L42 50 L39 44 V65 H33 V52 H31 V65 H25 V44 L22 50 L17 46 Z"/>
+              {j===1&&i>0&&<path d={`M25 43 L29 43 L32 ${43-i*2} L35 ${43+i*2} L38 43 L40 43`}/>}
+            </g>
+            {j===1&&Array.from({length:i},(_,k)=><path d={`M${5+k%2*3} ${26+k*9} l5 -3 M${59-k%2*3} ${26+k*9} l-5 -3`}/>)}
+          </svg><strong>{n}</strong><span data-i18n={`sam.${dim}${n}`}></span>
+        </label>)}</div>
+      </fieldset>)}
+      <label class="block"><span data-i18n="sam.critical">¿En qué paso sentiste mayor dificultad?</span><select name="paso" required class="vt-ui-input"></select></label>
+      <label class="block"><span data-i18n="sam.outcome">Resultado de la tarea</span><select name="resultado" required class="vt-ui-input"><option value="" data-i18n="sam.choose">Selecciona una opción</option><option value="completado" data-i18n="sam.completed">Completada</option><option value="no_completado" data-i18n="sam.incomplete">No completada</option></select></label>
+      <label class="block"><span data-i18n="sam.comment">Comentario (opcional)</span><textarea name="comentario" rows="2" maxlength="400" class="vt-ui-input"></textarea></label>
+      </div>
+      <p data-sam-error role="status" aria-live="polite" class="vt-ihc-muted"></p>
+      <div class="vt-dialogo-acciones"><button type="button" data-sam-cancelar class="vt-ui-button vt-ui-button--outline" data-i18n="ihc.cancel">Omitir evaluación</button><button data-sam-guardar type="submit" class="vt-ui-button vt-ui-button--primary" data-i18n="sam.save">Guardar evaluación</button></div>
+    </form>
+  </dialog>
+</div>
+<script>
+import {apiIHC,moduloIHC,pasosIHC} from '../utils/evaluacion-ihc.mjs';
+import {aplicarTraducciones,marcarTexto,traducir} from '../utils/i18n';
+for(const root of document.querySelectorAll<HTMLElement>('[data-sam-widget]')){
+ const modal=root.querySelector<HTMLDialogElement>('[data-sam-dialog]')!, form=root.querySelector<HTMLFormElement>('[data-sam-form]')!, abrir=root.querySelector<HTMLButtonElement>('[data-sam-abrir]')!, guardar=root.querySelector<HTMLButtonElement>('[data-sam-guardar]')!, error=root.querySelector<HTMLElement>('[data-sam-error]')!, notice=root.querySelector<HTMLElement>('[data-sam-notice]')!, paso=form.elements.namedItem('paso') as HTMLSelectElement;
+ let activo=false,busy=false,checking=false,modulo='',pendiente:Record<string,unknown>|null=null;
+ function status(n:HTMLElement,k:string){marcarTexto(n,'ihc.'+k);}
+ function limpiar(n:HTMLElement){delete n.dataset.i18n;n.textContent='';}
+ function bloquearCampos(v:boolean){for(const f of form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input,select,textarea'))f.disabled=v;}
+ async function verificar(){if(checking)return;checking=true;try{const c=await apiIHC('/configuracion');activo=c.activo===true&&c.rol===root.dataset.rol;}catch{activo=false;}finally{checking=false;if(!modal.open)root.hidden=!activo;}}
+ function preparar(m:string){modulo=m;form.reset();pendiente=null;bloquearCampos(false);limpiar(error);limpiar(notice);paso.replaceChildren();for(const p of ['',...pasosIHC(m)]){const o=document.createElement('option');o.value=p;o.dataset.i18n=p?`ihc.paso.${p}`:'sam.choose';o.textContent=traducir(o.dataset.i18n);paso.append(o);}marcarTexto(root.querySelector<HTMLElement>('[data-sam-modulo]')!,'ihc.modulos.'+m);marcarTexto(guardar,'sam.save');}
+ abrir.addEventListener('click',async()=>{if(busy||checking)return;const m=moduloIHC(location.pathname,location.hash);if(!m)return;abrir.disabled=true;await verificar();abrir.disabled=false;if(!activo)return;if(!pendiente)preparar(m);aplicarTraducciones();if(!modal.open&&!document.querySelector('dialog[open]')){modal.showModal();root.querySelector<HTMLButtonElement>('[data-sam-cerrar]')?.focus();}});
+ for(const b of root.querySelectorAll<HTMLButtonElement>('[data-sam-cerrar],[data-sam-cancelar]'))b.addEventListener('click',()=>modal.close());
+ modal.addEventListener('close',()=>{if(activo)abrir.focus();else root.hidden=true;});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
+   if(!pendiente){if(!form.reportValidity())return;const f=new FormData(form);try{pendiente={clave:crypto.randomUUID(),modulo,valencia:Number(f.get('valencia')),activacion:Number(f.get('activacion')),dominio:Number(f.get('dominio')),resultado:String(f.get('resultado')),paso:String(f.get('paso')),comentario:String(f.get('comentario')||'')};}catch{status(error,'noDisponible');return;}}
+   busy=true;guardar.disabled=true;bloquearCampos(true);status(error,'saving');
+   try{const r=await apiIHC('/sam','POST',pendiente);if(r.guardado!==true)throw Error('invalid');pendiente=null;bloquearCampos(false);form.reset();limpiar(error);status(notice,'saved');if(modal.open)modal.close();}
+   catch(e:any){if(e?.status===400||e?.status===403||e?.status===401||e?.status===409){pendiente=null;bloquearCampos(false);status(error,e?.message==='desactivado'?'desactivado':e?.status===400?'datos':e?.status===409?'conflicto':'permiso');if(e?.message==='desactivado'){activo=false;if(!modal.open)root.hidden=true;}}else{status(error,'incierto');marcarTexto(guardar,'ihc.retry');if(!modal.open)status(notice,'incierto');}}
+   finally{busy=false;guardar.disabled=false;if(!pendiente)marcarTexto(guardar,'sam.save');}
+ });
+ document.addEventListener('volunturno:ihc-config',()=>void verificar());window.addEventListener('focus',()=>void verificar());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void verificar();});void verificar();
+}
+</script>

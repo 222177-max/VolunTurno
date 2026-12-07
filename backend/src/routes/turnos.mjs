@@ -2,7 +2,9 @@ import { Router, json } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { validarMetadatos, procesarFoto, ErrorEvento, FILTRO_PUBLICO, parametrosPublicos, relojPeru } from '../services/eventos.mjs';
 import db from '../config/db.mjs';
+import { paginaSegura, filtrosPublicos } from '../services/paginacion-4d1.mjs';
 import { verificarSesion } from './auth.mjs';
+import { consultarCiclo, modificarCiclo, minimoValido, ErrorCiclo } from '../services/ciclo-turnos.mjs';
 
 const router = Router();
 
@@ -92,14 +94,33 @@ const limitarCatalogo = rateLimit({windowMs:60000,limit:120,standardHeaders:'dra
 router.get('/publicos', limitarCatalogo, async (req,res)=>{
   res.set('Cache-Control','no-store');
   try {
-    const [eventos]=await db.execute(`SELECT t.id_turno,t.titulo,t.descripcion_publica,t.categoria,t.destacado,
+    const vista=req.query.vista;
+    const baseParams=parametrosPublicos();
+    const seleccionar=`SELECT t.id_turno,t.titulo,t.descripcion_publica,t.categoria,t.destacado,
       DATE_FORMAT(t.fecha,'%Y-%m-%d') AS fecha,TIME_FORMAT(t.hora_inicio,'%H:%i') AS hora_inicio,
       TIME_FORMAT(t.hora_fin,'%H:%i') AS hora_fin,t.ubicacion,t.cupos,o.id_organizacion,o.nombre AS organizacion,o.ciudad,
       GREATEST(0,t.cupos-(SELECT COUNT(*) FROM asignaciones a WHERE a.id_turno=t.id_turno AND a.estado IN ('pendiente','confirmado'))) AS cupos_disponibles
-      FROM turnos t JOIN organizaciones o ON o.id_organizacion=t.id_organizacion WHERE ${FILTRO_PUBLICO}
-      ORDER BY t.destacado DESC,t.fecha,t.hora_inicio,t.id_turno LIMIT 100`,parametrosPublicos());
-    return res.json({estado:'ok',total:eventos.length,eventos:eventos.map(e=>({...e,destacado:!!e.destacado,foto_url:`/api/turnos/publicos/${e.id_turno}/foto`}))});
-  } catch(e){console.error('Catálogo público:',e.code||'error');return res.status(500).json({mensaje:'No se pudo consultar el catálogo.'});}
+      FROM turnos t JOIN organizaciones o ON o.id_organizacion=t.id_organizacion WHERE ${FILTRO_PUBLICO}`;
+    const orden=' ORDER BY t.destacado DESC,t.fecha,t.hora_inicio,t.id_turno';
+    const salida=eventos=>eventos.map(e=>({...e,destacado:!!e.destacado,foto_url:`/api/turnos/publicos/${e.id_turno}/foto`}));
+    if(vista==='resumen'){
+      const [destacados]=await db.execute(seleccionar+' AND t.destacado=1'+orden+' LIMIT 24',baseParams);
+      const [organizaciones]=await db.execute(`SELECT DISTINCT o.id_organizacion AS id,o.nombre,o.ciudad FROM turnos t JOIN organizaciones o ON o.id_organizacion=t.id_organizacion WHERE ${FILTRO_PUBLICO} ORDER BY o.nombre,o.id_organizacion`,baseParams);
+      return res.json({estado:'ok',total:destacados.length,eventos:salida(destacados),organizaciones});
+    }
+    if(vista==='pagina'){
+      const filtro=filtrosPublicos(req.query,fechaValida),params=[...baseParams,...filtro.params];
+      // Validar límites antes de consultar MySQL.
+      paginaSegura(req.query,0);
+      const [[conteo]]=await db.execute(`SELECT COUNT(*) AS total FROM turnos t JOIN organizaciones o ON o.id_organizacion=t.id_organizacion WHERE ${FILTRO_PUBLICO}`+filtro.sql,params);
+      const p=paginaSegura(req.query,Number(conteo.total));
+      const [eventos]=await db.execute(seleccionar+filtro.sql+orden+' LIMIT ? OFFSET ?',[...params,p.tamano,p.offset]);
+      return res.json({estado:'ok',total:eventos.length,eventos:salida(eventos),pagina:p.pagina,paginas:p.paginas,totalFiltrado:p.totalFiltrado,tamano:p.tamano});
+    }
+    if(vista!==undefined)throw new RangeError('consulta');
+    const [eventos]=await db.execute(seleccionar+orden+' LIMIT 100',baseParams);
+    return res.json({estado:'ok',total:eventos.length,eventos:salida(eventos)});
+  } catch(e){if(e instanceof RangeError)return res.status(400).json({mensaje:'Filtros o página inválidos.'});console.error('Catálogo público:',e.code||'error');return res.status(500).json({mensaje:'No se pudo consultar el catálogo.'});}
 });
 router.get('/publicos/:id/foto', limitarCatalogo, async (req,res)=>{
   res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
@@ -108,6 +129,7 @@ router.get('/publicos/:id/foto', limitarCatalogo, async (req,res)=>{
     const [filas]=await db.execute(`SELECT t.foto_evento FROM turnos t JOIN organizaciones o ON o.id_organizacion=t.id_organizacion
       WHERE t.id_turno=? AND ${FILTRO_PUBLICO} LIMIT 1`,[Number(req.params.id),...parametrosPublicos()]);
     if(!filas.length) return res.status(404).end();
+    res.set('Cache-Control','private, no-cache, max-age=0, must-revalidate');
     return res.type('image/jpeg').send(filas[0].foto_evento);
   }catch(e){console.error('Foto pública:',e.code||'error');return res.status(500).end();}
 });
@@ -127,7 +149,43 @@ router.patch('/:id/retirar-publicacion', verificarSesion, soloCoordinador, async
   }catch(e){console.error('Retirar publicación:',e.code||'error');return res.status(500).json({mensaje:'No se pudo retirar la publicación.'});}
 });
 
+// Ciclo explícito, limitado al coordinador propietario y a su organización activa.
+router.get('/:id/ciclo', verificarSesion, soloCoordinador, async(req,res)=>{
+  try{const id=Number(req.params.id),org=await obtenerOrganizacionCoordinador(req.usuario.id_usuario);if(!Number.isSafeInteger(id)||id<1||!org)throw new ErrorCiclo('permiso',404);
+    res.set('Cache-Control','no-store');return res.json({estado:'ok',...await consultarCiclo(db,id,org,req.usuario.id_usuario)});
+  }catch(e){if(e instanceof ErrorCiclo)return res.status(e.status).json({codigo:e.codigo,mensaje:e.codigo});console.error('Consultar ciclo:',e.code||e.name);return res.status(500).json({codigo:'error'});}
+});
+router.patch('/:id/ciclo', verificarSesion, soloCoordinador, limitarCreacion, cuerpoEvento, async(req,res)=>{
+  try{const id=Number(req.params.id),org=await obtenerOrganizacionCoordinador(req.usuario.id_usuario);if(!Number.isSafeInteger(id)||id<1||!org)throw new ErrorCiclo('permiso',404);
+    return res.json({estado:'ok',...await modificarCiclo(db,{id,org,usuario:req.usuario.id_usuario,accion:req.body?.accion,body:req.body??{}})});
+  }catch(e){if(e instanceof ErrorCiclo)return res.status(e.status).json({codigo:e.codigo,mensaje:e.codigo});console.error('Modificar ciclo:',e.code||e.name);return res.status(500).json({codigo:'error'});}
+});
+
 // CONSULTAR TURNOS DEL CALENDARIO
+// Directorio histórico del coordinador, sin depender de una semana concreta.
+router.get('/gestion', verificarSesion, soloCoordinador, async (req,res)=>{
+  try{
+    const org=await obtenerOrganizacionCoordinador(req.usuario.id_usuario);
+    if(!org)return res.status(403).json({mensaje:'No tienes una organización activa asignada.'});
+    const buscar=req.query.buscar??'', estado=req.query.estado??'';
+    if(typeof buscar!=='string'||buscar.length>120||typeof estado!=='string'||!['','borrador','publicado','completado','cancelado'].includes(estado))throw new RangeError('consulta');
+    const where=['t.id_organizacion=?'], args=[org];
+    if(estado){where.push('t.estado=?');args.push(estado);}
+    for(const term of buscar.trim().split(/\s+/).filter(Boolean)){where.push("LOCATE(?,CONCAT_WS(' ',t.titulo,t.ubicacion))>0");args.push(term);}
+    const filtro=where.join(' AND ');
+    // Valida los parámetros aun si la organización está vacía.
+    paginaSegura(req.query,0,10);
+    const [[conteo]]=await db.execute('SELECT COUNT(*) AS total FROM turnos t WHERE '+filtro,args);
+    const p=paginaSegura(req.query,Number(conteo.total),10);
+    const [turnos]=await db.execute(`SELECT t.id_turno,t.titulo,t.ubicacion,t.estado,t.cupos,t.minimo_confirmados, (t.iniciado_en IS NOT NULL) AS iniciado, t.reprogramado_a,
+      DATE_FORMAT(t.fecha,'%Y-%m-%d') AS fecha,TIME_FORMAT(t.hora_inicio,'%H:%i') AS hora_inicio,
+      TIME_FORMAT(t.hora_fin,'%H:%i') AS hora_fin,
+      (SELECT COUNT(*) FROM asignaciones a WHERE a.id_turno=t.id_turno AND a.estado IN ('pendiente','confirmado')) AS ocupados
+      FROM turnos t WHERE ${filtro} ORDER BY t.fecha DESC,t.hora_inicio DESC,t.id_turno DESC LIMIT ? OFFSET ?`,[...args,p.tamano,p.offset]);
+    res.set('Cache-Control','no-store');return res.json({estado:'ok',...p,turnos});
+  }catch(e){if(e instanceof RangeError)return res.status(400).json({mensaje:'Filtros de turnos incorrectos.'});console.error('Directorio de turnos:',e.code||e.name);return res.status(500).json({mensaje:'No se pudieron consultar los turnos.'});}
+});
+
 router.get('/', verificarSesion, soloCoordinador, async (req, res) => {
   try {
     const { desde, hasta } = req.query;
@@ -260,10 +318,12 @@ if (!idOrganizacion) {
       });
     }
 
+    const minimo = req.body?.minimo_confirmados ?? 1;
+    if (!minimoValido(minimo,cupos)) return res.status(400).json({mensaje:'La cobertura mínima debe estar entre 1 y los cupos.'});
     const meta = validarMetadatos(req.body ?? {});
     const [fechaActual,horaActual] = relojPeru();
-    if (estado === 'publicado' && meta.visibilidad === 'publico' && fecha === fechaActual && `${hora_inicio}:00` < horaActual) {
-      return res.status(400).json({mensaje:'La hora de inicio del evento público ya pasó.'});
+    if (estado === 'publicado' && fecha === fechaActual && `${hora_inicio}:00` <= horaActual) {
+      return res.status(400).json({mensaje:'La hora de inicio del turno ya pasó.'});
     }
     const fotoEvento = await procesarFoto(meta.foto);
 
@@ -284,9 +344,9 @@ if (!idOrganizacion) {
      cupos,
      estado,
      id_coordinador,
-     id_organizacion, descripcion_publica, categoria, visibilidad, destacado, foto_evento
+     id_organizacion, descripcion_publica, categoria, visibilidad, destacado, foto_evento, minimo_confirmados
    )
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   [
     titulo.trim(),
     descripcion,
@@ -297,7 +357,7 @@ if (!idOrganizacion) {
     cupos,
     estado,
     req.usuario.id_usuario,
-    idOrganizacion, meta.descripcion_publica, meta.categoria, meta.visibilidad, meta.destacado ? 1 : 0, fotoEvento
+    idOrganizacion, meta.descripcion_publica, meta.categoria, meta.visibilidad, meta.destacado ? 1 : 0, fotoEvento, minimo
   ]
 );
 
@@ -317,7 +377,7 @@ if (!idOrganizacion) {
         estado,
       id_coordinador: req.usuario.id_usuario,
 id_organizacion: idOrganizacion,
-        descripcion_publica: meta.descripcion_publica, categoria: meta.categoria, visibilidad: meta.visibilidad, destacado: meta.destacado, tiene_foto: !!fotoEvento
+        descripcion_publica: meta.descripcion_publica, categoria: meta.categoria, visibilidad: meta.visibilidad, destacado: meta.destacado, tiene_foto: !!fotoEvento, minimo_confirmados: minimo
       }
     });
   } catch (error) {

@@ -10,6 +10,7 @@ import AppShell from '../components/AppShell.astro';
     pagina="reemplazos"
   >
     <section class="space-y-4">
+      <a href="/reemplazos-solicitudes" class="vt-ui-button vt-ui-button--outline" data-i18n="fase43b4.requests">Solicitudes de reemplazo</a>
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-white p-4 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
         <div>
           <p class="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400" data-i18n="replacements.management">Gestión de reemplazos · MySQL</p>
@@ -77,12 +78,14 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { confirmarDialogo } from '../utils/dialogos';
   import { solicitarCoord, ErrorSolicitud, exigir, obj, numero, id as idValido, texto, campos, lista, orgValida, persona as personaValida, turno as turnoValido, estadoCoord, esqueleto, mensajeLista, bloquear, limpiarCifras, avisoCoord, avisoUI, estadoReemplazos, estadoEquipos, estadoAsistencia, estadoOrganizacion } from '../utils/coord-stack';
   import { traducirConDatos, aplicarTraducciones } from '../utils/i18n';
 
-  const API = 'http://localhost:3006/api/reemplazos';
-  const API_ASIGNACIONES = 'http://localhost:3006/api/asignaciones';
+  const API = (API_BASE+'/api/reemplazos');
+  const API_ASIGNACIONES = (API_BASE+'/api/asignaciones');
 
   type Pendiente = {
     id_asignacion_origen: number;
@@ -400,7 +403,7 @@ import AppShell from '../components/AppShell.astro';
     cargando=true; listo=false; secuenciaConsulta++;
     if (!conservarAviso) aviso(null);
     const actualizar = elemento('reemplazos-actualizar') as HTMLButtonElement;
-    actualizar.disabled=true; estado('loading');
+    actualizar.disabled=true; elemento('coord-estado').hidden=false; estado('loading');
     const listas=['lista-rechazos','lista-candidatos','lista-historial-reemplazos'];
     listas.forEach(x=>esqueleto(elemento(x)));
     limpiarCifras(['total-pendientes','total-reemplazos','total-confirmados']);
@@ -420,9 +423,12 @@ import AppShell from '../components/AppShell.astro';
       if(manual && seleccionado===null) avisoUI('exito','personalLive.updated');
     } catch(error) {
       listo=false; pendientes=[]; historial=[]; seleccionado=null; estado('error');
+      vincular(elemento('reemplazos-organizacion'),'orgUnavailable');
       listas.forEach(x=>mensajeLista(elemento(x),'coordLive.detailError'));
       if(conservarAviso) avisoCoord(elemento('reemplazos-mensaje'),'coordLive.savedRefreshError','error',{},true);
       else aviso(mensajeError(error,'loadFailed'),'error',true);
+      // Un aviso persistente con detalle es suficiente; no repetir el genérico.
+      elemento('coord-estado').hidden=true;
     } finally { cargando=false; actualizar.disabled=false; }
     if(listo && seleccionado!==null && !registrando) { if(await seleccionar(seleccionado) && manual) avisoUI('exito','personalLive.updated'); }
   }

@@ -1,0 +1,138 @@
+/* Identidad compartida: primera etapa. Respeta preferencias globales. */
+.vt-marca-compartida{display:flex;align-items:center;gap:.65rem;min-height:3rem;padding:.2rem .45rem;margin-bottom:.7rem;font-size:1.2rem;font-weight:700;letter-spacing:-.03em;text-decoration:none;min-width:0}
+.vt-marca-compartida img{width:2.6rem;height:2.6rem;object-fit:contain;background:white;border-radius:.55rem;padding:.15rem;flex-shrink:0}
+.vt-emerald-nav{isolation:isolate;border-radius:1.1rem;padding:1.2rem .85rem;min-width:0}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-emerald-nav{background:radial-gradient(ellipse at 0% 100%,#37795270,transparent 52%),linear-gradient(165deg,#153c2c,#0b261c);color:#fff;border:1px solid #ffffff16}
+.vt-emerald-nav .vt-emerald-context{margin:.5rem .2rem 1.35rem;padding:.7rem .8rem;border:1px solid #ffffff28;background:#ffffff0d;border-radius:.7rem;font-weight:600;overflow-wrap:anywhere}
+.vt-emerald-nav nav a{display:flex;align-items:center;gap:.75rem;min-height:2.8rem;padding:.65rem .8rem;line-height:1.4;border-radius:.6rem}
+.vt-emerald-nav nav a svg,.vt-emerald-logout svg{flex-shrink:0}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-emerald-nav nav a{color:#dcece3}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-emerald-nav nav a[aria-current]{color:#e2f9e9;background:#26543d;box-shadow:inset 3px 0 #a6ebc3;font-weight:600}
+html:not(.vt-alto-contraste) .vt-emerald-nav nav a:hover{background-color:#ffffff18}
+.vt-emerald-logout{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;border-radius:.7rem}
+.vt-emerald-nav :is(a,button):focus-visible,.vt-marca-compartida:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+html.vt-alto-contraste .vt-emerald-nav a[aria-current="location"]{text-decoration:underline;outline:2px solid currentColor}
+@media(min-width:768px){.vt-emerald-nav:not(.vt-admin-nav){width:15rem}}
+@media(min-width:1024px){.vt-admin-nav{display:flex;flex-direction:column;width:15rem;height:calc(100dvh - 2rem);margin:1rem 0 1rem 1rem;overflow-y:auto}.vt-admin-nav-links{flex:1;align-content:start;margin-top:0}}
+@media(max-width:1023px){.vt-admin-nav{margin:.75rem}.vt-admin-nav-links{margin-top:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}}
+@media(prefers-reduced-motion:reduce){.vt-emerald-nav *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Una misma escala de navegación para los tres roles; rem respeta el tamaño de texto elegido. */
+:root{--vt-nav-item-height:3rem;--vt-nav-item-text:.95rem;--vt-nav-item-gap:.75rem}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav a{
+  min-height:var(--vt-nav-item-height);font-size:var(--vt-nav-item-text);
+  padding:.65rem .8rem;gap:var(--vt-nav-item-gap);line-height:1.4;border-radius:.65rem;
+  overflow-wrap:anywhere;
+}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav a svg{width:1.25rem;height:1.25rem;flex:none}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav a > span:last-child{min-width:0}
+html :is(.vt-emerald-logout,.vt-portal-shell .vt-portal-logout){min-height:var(--vt-nav-item-height);font-size:var(--vt-nav-item-text);padding:.65rem .8rem;flex-shrink:0}
+html :is(.vt-emerald-nav .vt-emerald-context,.vt-portal-shell #portal-org-lateral){font-size:.85rem;line-height:1.4}
+.vt-coordinator-shell #contenido-principal :is(.vt-ui-button,.boton-primario,.boton-secundario,#actualizar-dashboard,#rango-meses){min-height:3rem;font-size:.95rem}
+.vt-coordinator-shell #contenido-principal :is(.vt-ui-button,.boton-primario,.boton-secundario,#actualizar-dashboard){padding-inline:1rem}
+.vt-coordinator-shell #contenido-principal .vt-dashboard-metric-icon{display:inline-grid;place-items:center;width:2.55rem;height:2.55rem;flex:none}
+.vt-coordinator-shell #contenido-principal .vt-dashboard-metric-icon svg{width:1.25rem;height:1.25rem}
+html :is(.vt-coordinator-mobile,.vt-portal-shell .vt-portal-mobile) :is(a,button){min-height:2.75rem;display:inline-flex;align-items:center;font-size:.95rem}
+/* Las dos variantes cambian juntas: antes el portal perdía ambos menús entre 768 y 896px. */
+@media(max-width:56rem){
+  html .vt-portal-shell .vt-portal-mobile,html .vt-coordinator-shell .vt-coordinator-mobile{display:flex;flex-wrap:wrap;overflow-x:visible}
+  html .vt-coordinator-shell .vt-emerald-nav{display:none}
+  html :is(.vt-coordinator-mobile,.vt-portal-shell .vt-portal-mobile) :is(a,button){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Fase 2D — relieve topográfico compartido y navegación desplazable.
+   La decoración no es interactiva ni transmite información. */
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav){position:relative;isolation:isolate;overflow:hidden;scrollbar-width:thin;scrollbar-color:#759f8a #173c2d;}
+html .vt-portal-shell .vt-portal-nav{position:sticky;}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav)::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:auto 0 0 0;height:clamp(10rem,35vh,17rem);
+  opacity:.19;transform:none;
+  background:repeating-radial-gradient(ellipse at 12% 70%,transparent 0 13px,#96cfad 13.6px,transparent 14.4px 24px);
+  mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 85%,transparent);
+}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav{
+  min-width:0;scroll-padding-block:.4rem;overscroll-behavior-y:contain;
+  scrollbar-width:thin;scrollbar-color:#759f8a #173c2d;
+}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav a{scroll-margin-block:.3rem;}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav a:focus-visible{outline-offset:-3px;}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav ul{display:grid;gap:.3rem;}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav ul>li{margin-block:0;min-width:0;}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) :is(.vt-marca-compartida,.vt-emerald-context,#portal-org-lateral){flex-shrink:0;}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) :is(.vt-emerald-context,#portal-org-lateral){margin-bottom:.8rem;}
+@media(min-width:56.01rem){
+  html :is(.vt-coordinator-shell .vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav{flex:1 1 0;min-height:3rem;overflow-y:auto;padding:.15rem .2rem;}
+}
+@media(min-width:1024px){
+  html .vt-admin-nav nav{display:grid;gap:.3rem;flex:1 1 0;min-height:3rem;overflow-y:auto;padding:.15rem .2rem;}
+}
+/* Si el zoom o la altura dejan poco espacio, también puede desplazarse el contenedor completo. */
+@media(max-height:34rem){
+  html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav){overflow-y:auto;scrollbar-width:thin;}
+}
+html.vt-alto-contraste :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav),
+html.vt-alto-contraste :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav{scrollbar-color:auto;}
+@media(forced-colors:active){
+  html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav)::before{display:none;}
+  html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav),
+  html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav{scrollbar-color:auto;}
+}
+
+/* Fase 2E: una única zona desplazable; el marco conserva el radio. */
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav){overflow:hidden;min-height:0;flex-shrink:0;border-radius:1.1rem;clip-path:inset(0 round 1.1rem);}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav{min-height:0;flex:1 1 0;overflow-y:auto;overflow-x:hidden;align-content:start;padding:.25rem .35rem;scrollbar-width:thin;scrollbar-gutter:auto;}
+html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav a{min-width:0;overflow-wrap:anywhere;}
+html :is(.vt-emerald-logout,.vt-portal-logout){margin-top:1rem;flex:none;}
+@media(min-width:1024px){html .vt-admin-nav{height:calc(100dvh - 2rem);max-height:calc(100dvh - 2rem);box-sizing:border-box;}}
+@media(max-width:1023px){html .vt-admin-nav{height:auto;max-height:none;}html .vt-admin .vt-admin-nav nav{overflow:visible;flex:none;}}
+@media(max-height:34rem){html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav){overflow-y:auto;}html :is(.vt-emerald-nav,.vt-portal-shell .vt-portal-nav) nav{overflow:visible;flex:none;}}
+/* Mantiene la paleta semántica, cambia sólo superficies neutras de los paneles. */
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell){
+ --vt-background:#f1f5f2;--vt-card:#fff;--vt-foreground:#1a3329;--vt-card-foreground:#1a3329;--vt-border:#dbe5df;--vt-muted:#eef3ef;--vt-muted-foreground:#50675b;--vt-input:#829b8d;--vt-secondary:#e2f2e8;--vt-secondary-foreground:#184b35;--vt-shadow-sm:0 3px 12px #18392b09;
+ background:radial-gradient(ellipse at 100% 0%,#5b9c7912,transparent 38%),var(--vt-background);color:var(--vt-foreground);
+}
+html.dark:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell){
+ --vt-background:#101d19;--vt-card:#192b24;--vt-foreground:#ebf4ee;--vt-card-foreground:#ebf4ee;--vt-border:#344b40;--vt-muted:#14241d;--vt-muted-foreground:#b1c5b9;--vt-input:#769587;--vt-secondary:#254436;--vt-secondary-foreground:#d3f5df;--vt-primary:#83d4a8;--vt-primary-hover:#a6ebc3;--vt-primary-foreground:#103023;--vt-ring:#a6ebc3;--vt-shadow-sm:0 4px 14px #0002;color-scheme:dark;
+}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell) :is(main, #vt-contenido-coordinador) .bg-white:not(.vt-ui-alert){background-color:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-border);}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell) main :is(.bg-slate-50,.bg-slate-100):not(.vt-ui-alert){background-color:var(--vt-muted);color:var(--vt-muted-foreground);}
+html.dark:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell) main :is(.dark\:bg-slate-800):not(.vt-ui-alert){background-color:var(--vt-muted);color:var(--vt-foreground);border-color:var(--vt-border);}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell) :is(main,#vt-contenido-coordinador) :is(.text-slate-500,.text-slate-600,.text-slate-400){color:var(--vt-muted-foreground);}
+html :is(.vt-admin,.vt-coordinator-shell) :is(main,#vt-contenido-coordinador) :is(section,article,div).bg-white.rounded-xl,html :is(.vt-admin,.vt-coordinator-shell) main :is(section,article,div).bg-white.rounded-2xl{border-radius:1rem;box-shadow:var(--vt-shadow-sm);}
+html :is(.vt-admin,.vt-coordinator-shell) .vt-shared-header{min-height:4rem;padding:1rem 1.25rem;border:1px solid var(--vt-border);border-radius:1rem;background:var(--vt-card);color:var(--vt-card-foreground);box-shadow:none;}
+html .vt-coordinator-shell .vt-shared-header{position:relative;top:auto;}
+html :is(.vt-admin,.vt-coordinator-shell) main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border-color:var(--vt-input);background:var(--vt-card);color:var(--vt-card-foreground);border-radius:.65rem;}
+html :is(.vt-admin,.vt-coordinator-shell) main :is(input,textarea)::placeholder{color:var(--vt-muted-foreground);opacity:1;}
+html :is(.vt-admin,.vt-coordinator-shell) main :is(.boton-admin,.vt-ui-button,button.bg-emerald-700,a.bg-emerald-700){min-height:44px;border-radius:.65rem;}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell) main :is(button,a).bg-emerald-700{background:var(--vt-primary);color:var(--vt-primary-foreground);}
+html :is(.vt-admin,.vt-coordinator-shell) main :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--vt-ring);outline-offset:2px;}
+html .vt-admin main{padding-bottom:6rem;scroll-padding-top:1rem;}
+html .vt-admin #admin-estado[data-estado-ui="ideal"]{background:transparent;border:0;padding:.35rem 0;color:var(--vt-success);font-size:.875rem;}
+html .vt-admin [hidden]{display:none!important;}
+html .vt-admin :is(#admin-org-estado,#admin-users-estado,#admin-coord-form-estado,#admin-org-form-estado):empty{display:none;}
+/* Turnos a todo el ancho; organización y disponibilidad en una fila, sin columna vacía. */
+html .vt-portal-shell #portal-contenido{grid-template-columns:minmax(0,1fr);gap:1.15rem;}
+html .vt-portal-shell #portal-contenido .vt-portal-side{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;align-items:stretch;gap:1.15rem;}
+html .vt-portal-shell #portal-contenido .vt-portal-side>section{align-content:start;}
+html .vt-portal-shell #portal-contenido .vt-portal-side>section>a{margin-top:auto;}
+html .vt-coordinator-shell .vt-team-workspace:has(#detalle-activo[hidden]){grid-template-columns:minmax(0,1fr);}
+html .vt-coordinator-shell .vt-team-workspace:has(#detalle-activo[hidden]) #form-crear-equipo{max-width:48rem;}
+html .vt-coordinator-shell .vt-team-workspace:has(#detalle-activo[hidden]) #detalle-vacio{margin-top:.75rem;}
+/* Motivo de identidad no interactivo en los bloques verdes. */
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-portal-shell :is(.vt-org-identity,.vt-profile-heading){position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 94% 12%,#47875e80,transparent 64%),linear-gradient(115deg,#15392b,#286244);color:#f1fbf4;}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-portal-shell :is(.vt-org-identity,.vt-profile-heading)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 100% 100%,transparent 0 15px,#b9e6c42b 15.5px 16px,transparent 17px 26px);mask-image:linear-gradient(90deg,transparent 42%,#000);}
+html .vt-portal-shell .vt-profile-heading{gap:1rem;margin-bottom:1.4rem;}
+html .vt-portal-shell #org-detalles .vt-org-identity{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;}
+html .vt-portal-shell #perfil-form{gap:1.2rem;}
+@media(max-width:56rem){html .vt-portal-shell #portal-contenido .vt-portal-side{grid-template-columns:1fr;}html .vt-admin .vt-shared-header{padding:.85rem;}}
+@media(forced-colors:active){.vt-portal-shell :is(.vt-org-identity,.vt-profile-heading)::after{display:none;}html :is(.vt-emerald-nav,.vt-portal-nav){clip-path:none;}}
+
+/* Las clases de fondo oscuro solo se aplican en ese tema. */
+html.dark:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) :is(.vt-admin,.vt-coordinator-shell) :is(main,#vt-contenido-coordinador) .dark\:bg-slate-900:not(.vt-ui-alert){background-color:var(--vt-card);color:var(--vt-card-foreground);border-color:var(--vt-border);}
+html .vt-admin :is(#admin-coord-form-estado,#admin-org-form-estado):is([data-estado-ui="empty"],[data-estado-ui="ideal"]){padding:.4rem 0;border:0;background:transparent;box-shadow:none;font-size:.875rem;}
+html .vt-admin :is(#sol-estado,#inv-estado)[data-estado-ui="ideal"]{padding:.4rem 0;border:0;background:transparent;box-shadow:none;}
+html :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) main :is(h1,h2,h3){overflow-wrap:anywhere;}
+html :is(.vt-admin,.vt-coordinator-shell) main :is(.sol-list,.inv-list){gap:1rem;}
+html .vt-admin main :is(.sol-card,.inv-card){background:var(--vt-muted);}
+html .vt-coordinator-shell #contenido-principal{scroll-margin-top:1rem;}

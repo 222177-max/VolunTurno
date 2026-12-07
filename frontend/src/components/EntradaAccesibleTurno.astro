@@ -67,8 +67,8 @@
     <h4 id="voz-conflicto-titulo" class="text-lg font-bold">Confirma el horario</h4>
     <p id="voz-conflicto-detalle" class="mt-2 text-sm"></p>
     <div class="mt-4 flex flex-wrap gap-2">
-      <button id="voz-conservar" type="button" class="min-h-10 rounded-lg border border-slate-400 px-3 py-2 font-semibold">Conservar actual</button>
-      <button id="voz-cambiar" type="button" class="min-h-10 rounded-lg bg-emerald-700 px-3 py-2 font-semibold text-white">Aplicar nuevo</button>
+      <button id="voz-conservar" type="button" class="vt-ui-button vt-ui-button--outline" autofocus>Conservar actual</button>
+      <button id="voz-cambiar" type="button" class="vt-ui-button vt-ui-button--primary">Aplicar nuevo</button>
     </div>
   </dialog>
 </section>
@@ -165,7 +165,7 @@
         oscilador.start();
         oscilador.stop(ctx.currentTime + 0.13);
       }
-      if ('vibrate' in navigator) navigator.vibrate(60);
+      if (('vibrate' in navigator && navigator.userActivation?.hasBeenActive === true)) navigator.vibrate(60);
     } catch { /* El texto visual siempre queda disponible. */ }
   }
 

@@ -1,0 +1,12 @@
+<div class="vt-connection" data-vt-connection hidden role="status" aria-live="polite" aria-atomic="true">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M2 8a16 16 0 0 1 4-3m5-1a16 16 0 0 1 11 4M5 12a11 11 0 0 1 5-3m5 1a11 11 0 0 1 4 2M8 16a6 6 0 0 1 8 0m-4 4h.01"/></svg>
+  <span data-i18n="recovery24.offline">Sin conexión. Puedes revisar esta pantalla; las operaciones requieren conexión.</span>
+</div>
+<script>
+import {marcarTexto} from '../utils/i18n';
+const aviso=document.querySelector<HTMLElement>('[data-vt-connection]');
+let desconectado=false;
+let ocultar:ReturnType<typeof setTimeout>|undefined;
+function actualizarConexion(){if(!aviso)return;clearTimeout(ocultar);if(navigator.onLine===false){desconectado=true;aviso.hidden=false;aviso.dataset.estado='offline';marcarTexto(aviso.querySelector('span')!,'recovery24.offline');}else if(desconectado){aviso.hidden=false;aviso.dataset.estado='online';marcarTexto(aviso.querySelector('span')!,'recovery24.online');desconectado=false;ocultar=setTimeout(()=>{if(navigator.onLine)aviso.hidden=true;},5000);}else aviso.hidden=true;}
+window.addEventListener('online',actualizarConexion);window.addEventListener('offline',actualizarConexion);actualizarConexion();
+</script>

@@ -20,7 +20,7 @@ router.post('/interpretar', (req,res,next)=>{
   if(!req.is('application/json'))return res.status(415).json({estado:'error',codigo:'entrada_invalida'});
   // El navegador solo puede realizar solicitudes desde el frontend permitido.
   const origen=req.get('Origin');
-  const permitido=process.env.IA_FRONTEND_ORIGIN || 'http://localhost:4321';
+  const permitido=process.env.FRONTEND_URL || process.env.IA_FRONTEND_ORIGIN || 'http://localhost:4321';
   if(origen&&origen!==permitido)return res.status(403).json({estado:'error',codigo:'origen_no_permitido'});
   next();
 },porUsuario,global,async(req,res)=>{

@@ -33,7 +33,7 @@ function bienvenidaHTML({ lenguaje, saludo, introduccion, aviso, texto, url, log
   const en = lenguaje === 'en';
   const local = ['localhost','127.0.0.1','[::1]'].includes(url.hostname);
   const marca = logo
-    ? '<img src="cid:volunturno-logo" width="144" alt="VolunTurno" style="display:block;width:144px;max-width:100%;height:auto;border:0;margin:0 auto">'
+    ? '<img src="cid:volunturno-logo" width="144" alt="VolunTurno" style="display:block;width:144px;max-width:100%;height:auto;border:0;margin:0 auto"><span style="display:block;font-size:20px;font-weight:700;color:#07583f;margin-top:6px">VolunTurno</span>'
     : '<span style="font-size:25px;font-weight:700;color:#07583f">VolunTurno</span>';
   const destino = escapar(url.href);
   const localTexto = en ? 'Local test: open this email on the computer running VolunTurno.' : 'Prueba local: abre este correo en la computadora donde ejecutas VolunTurno.';
@@ -82,7 +82,7 @@ export function crearMensajeCuenta({ tipo, correo, codigo, enlace, nombre, idiom
     contenidoPlano = `${texto.codigo}: ${codigo}\n${texto.minutos}\n${texto.privado}`;
   }
   const cabecera = logo
-    ? '<img src="cid:volunturno-logo" width="112" alt="VolunTurno" style="display:block;max-width:112px;height:auto;border:0">'
+    ? '<img src="cid:volunturno-logo" width="112" alt="VolunTurno" style="display:block;max-width:112px;height:auto;border:0"><span style="display:block;font-size:20px;font-weight:700;color:#07583f;margin-top:6px">VolunTurno</span>'
     : '<span style="font-size:24px;font-weight:800;color:#087f60">VolunTurno</span>';
   return {
     to: correo.trim().toLowerCase(),

@@ -69,6 +69,80 @@ router.get('/resumen', async (req, res) => {
   }
 });
 
+// Directorio paginado: filtros parametrizados, total independiente de la página.
+router.get('/directorio/:tipo', async (req,res) => {
+  const tipo=req.params.tipo;
+  if(!['usuarios','organizaciones'].includes(tipo)) return res.status(404).json({estado:'error'});
+  const q=req.query;
+  const size=String(q.tamano||'10');
+  const pagina=Number(q.pagina||1);
+  if(!['10','20','50','todos'].includes(size)||!Number.isSafeInteger(pagina)||pagina<1||pagina>100000) return res.status(400).json({estado:'error'});
+  const usuarios=tipo==='usuarios';
+  const alias=usuarios?'u':'o';
+  const where=[], args=[];
+  const texto=String(q.buscar||'').trim().slice(0,150);
+  if(texto){where.push(usuarios?"LOCATE(?, CONCAT_WS(' ',u.nombre,u.apellido,u.correo))>0":"LOCATE(?, CONCAT_WS(' ',o.nombre,o.codigo,o.ciudad,u.nombre,u.apellido))>0");args.push(texto);}
+  const estado=String(q.estado||'');
+  if(estado==='activo')where.push(`${alias}.activo=1`+(usuarios?' AND u.correo_verificado=1':''));
+  else if(estado==='inactivo')where.push(`${alias}.activo=0`);
+  else if(usuarios&&estado==='pendiente')where.push('u.activo=1 AND u.correo_verificado=0');
+  else if(estado) return res.status(400).json({estado:'error'});
+  const grupo=String(q.grupo||'').slice(0,100);
+  if(grupo){if(usuarios&&!['admin','coordinador','voluntario','personal'].includes(grupo))return res.status(400).json({estado:'error'});where.push(usuarios?'u.rol=?':'o.tipo=?');args.push(grupo);}
+  const from=usuarios?'FROM usuarios u':'FROM organizaciones o INNER JOIN usuarios u ON u.id_usuario=o.id_coordinador';
+  const filtro=where.length?' WHERE '+where.join(' AND '):'';
+  try{
+    const [[count]]=await db.execute('SELECT COUNT(*) AS total '+from+filtro,args);
+    const totalFiltrado=Number(count.total);
+    // «Todos» es explícito y acotado para evitar respuestas ilimitadas.
+    const tamano=size==='todos'?Math.max(1,Math.min(totalFiltrado,500)):Number(size);
+    const paginas=Math.max(1,Math.ceil(totalFiltrado/tamano));const actual=Math.min(pagina,paginas);
+    const campos=usuarios?`u.id_usuario,u.nombre,u.apellido,u.correo,u.rol,u.activo,u.correo_verificado,DATE_FORMAT(u.fecha_registro,'%Y-%m-%d') AS fecha_registro`:`o.id_organizacion,o.nombre,o.codigo,o.tipo,o.ciudad,o.correo_contacto,o.descripcion,o.activo,o.id_coordinador,u.activo AS coordinador_activo,CONCAT(u.nombre,' ',u.apellido) AS coordinador,(SELECT COUNT(*) FROM miembros_organizacion m WHERE m.id_organizacion=o.id_organizacion) AS total_miembros,(SELECT COUNT(*) FROM turnos t WHERE t.id_organizacion=o.id_organizacion) AS total_turnos`;
+    const orden=usuarios?'u.fecha_registro DESC,u.id_usuario DESC':'o.id_organizacion DESC';
+    const [items]=await db.execute('SELECT '+campos+' '+from+filtro+' ORDER BY '+orden+' LIMIT ? OFFSET ?',[...args,tamano,(actual-1)*tamano]);
+    const [tipos]=usuarios?[[]]:await db.execute('SELECT DISTINCT tipo AS nombre FROM organizaciones ORDER BY tipo');
+    res.json({estado:'ok',total:items.length,[tipo]:items,totalFiltrado,pagina:actual,paginas,tamano,tipos});
+  }catch(error){console.error('Directorio administrativo:',error.code||error.name);res.status(500).json({estado:'error'});}
+});
+// Supervisión administrativa: lectura exclusivamente, nunca resuelve membresías.
+router.get('/membresias/:tipo',async(req,res)=>{
+  const tipo=req.params.tipo;
+  if(!['solicitudes','invitaciones'].includes(tipo))return res.status(404).json({estado:'error'});
+  const esSolicitud=tipo==='solicitudes';const q=req.query;const size=String(q.tamano||'10');const pagina=Number(q.pagina||1);
+  if(!['10','20','50','todos'].includes(size)||!Number.isSafeInteger(pagina)||pagina<1||pagina>100000)return res.status(400).json({estado:'error'});
+  const estados=esSolicitud?['pendiente','aprobada','rechazada']:['pendiente','aceptada','rechazada','cancelada'];
+  const estado=String(q.estado||'');if(estado&&!estados.includes(estado))return res.status(400).json({estado:'error'});
+  const where=[],args=[];const texto=String(q.buscar||'').trim().slice(0,150);const grupo=String(q.grupo||'').slice(0,100);
+  if(texto){where.push("LOCATE(?, CONCAT_WS(' ',u.nombre,u.apellido,o.nombre,o.ciudad))>0");args.push(texto);}
+  if(grupo){where.push('o.tipo=?');args.push(grupo);}
+  if(estado){where.push('m.estado=?');args.push(estado);}
+  const tabla=esSolicitud?'solicitudes_organizacion':'invitaciones_organizacion';const id=esSolicitud?'id_solicitud':'id_invitacion';const fecha=esSolicitud?'fecha_solicitud':'fecha_invitacion';
+  const from=`FROM ${tabla} m JOIN organizaciones o ON o.id_organizacion=m.id_organizacion JOIN usuarios u ON u.id_usuario=m.id_usuario`;
+  const filtro=where.length?' WHERE '+where.join(' AND '):'';
+  try{
+    const [[count],[tipos]]=await Promise.all([db.execute('SELECT COUNT(*) AS total '+from+filtro,args),db.execute('SELECT DISTINCT tipo AS nombre FROM organizaciones ORDER BY tipo')]);
+    const totalFiltrado=Number(count[0].total);const tamano=size==='todos'?Math.max(1,Math.min(totalFiltrado,500)):Number(size);const paginas=Math.max(1,Math.ceil(totalFiltrado/tamano));const actual=Math.min(pagina,paginas);
+    const [items]=await db.execute(`SELECT m.${id},m.id_organizacion,m.estado,o.nombre AS organizacion,u.nombre,u.apellido,o.tipo AS tipo_organizacion,DATE_FORMAT(m.${fecha},'%Y-%m-%d %H:%i') AS ${fecha},DATE_FORMAT(m.fecha_respuesta,'%Y-%m-%d %H:%i') AS fecha_respuesta ${from}${filtro} ORDER BY (m.estado='pendiente') DESC,m.${id} DESC LIMIT ? OFFSET ?`,[...args,tamano,(actual-1)*tamano]);
+    res.json({estado:'ok',total:items.length,[tipo]:items,totalFiltrado,pagina:actual,paginas,tamano,tipos});
+  }catch(error){console.error('Supervisión administrativa:',error.code||error.name);res.status(500).json({estado:'error'});}
+});
+
+router.get('/estadisticas', async (_req,res)=>{
+  try{
+    const [[roles],[estados],[tipos],[orgs],[turnos],[solicitudes],[invitaciones],[asignaciones]]=await Promise.all([
+      db.execute('SELECT rol AS nombre,COUNT(*) AS total FROM usuarios GROUP BY rol ORDER BY rol'),
+      db.execute("SELECT CASE WHEN activo=0 THEN 'inactivo' WHEN correo_verificado=0 THEN 'pendiente' ELSE 'activo' END AS nombre,COUNT(*) AS total FROM usuarios GROUP BY CASE WHEN activo=0 THEN 'inactivo' WHEN correo_verificado=0 THEN 'pendiente' ELSE 'activo' END"),
+      db.execute('SELECT tipo AS nombre,COUNT(*) AS total FROM organizaciones GROUP BY tipo ORDER BY total DESC,nombre'),
+      db.execute("SELECT CASE WHEN activo=1 THEN 'activo' ELSE 'inactivo' END AS nombre,COUNT(*) AS total FROM organizaciones GROUP BY CASE WHEN activo=1 THEN 'activo' ELSE 'inactivo' END"),
+      db.execute('SELECT estado AS nombre,COUNT(*) AS total FROM turnos GROUP BY estado'),
+      db.execute('SELECT estado AS nombre,COUNT(*) AS total FROM solicitudes_organizacion GROUP BY estado'),
+      db.execute('SELECT estado AS nombre,COUNT(*) AS total FROM invitaciones_organizacion GROUP BY estado'),
+      db.execute('SELECT estado AS nombre,COUNT(*) AS total FROM asignaciones GROUP BY estado')
+    ]);
+    res.json({estado:'ok',roles,estados,tipos,orgs,turnos,solicitudes,invitaciones,asignaciones});
+  }catch(error){console.error('Estadísticas administrativas:',error.code||error.name);res.status(500).json({estado:'error'});}
+});
+
 router.get('/usuarios', async (_req, res) => {
   try {
     const [usuarios] = await db.execute(`
@@ -98,6 +172,16 @@ router.patch('/usuarios/:id/estado', async (req, res) => {
   const conexion = await db.getConnection();
   try {
     await conexion.beginTransaction();
+    // Orden estable: las cuentas administrativas se bloquean antes de la cuenta objetivo.
+    // Revalidar al actor bajo bloqueo impide operar con una sesión recién revocada.
+    const [admins] = await conexion.execute(
+      "SELECT id_usuario, activo, correo_verificado, requiere_cambio_password, sesion_version FROM usuarios WHERE rol = 'admin' ORDER BY id_usuario FOR UPDATE"
+    );
+    const actor = admins.find(a => Number(a.id_usuario) === Number(req.usuario.id_usuario));
+    if (!actor || Number(actor.activo) !== 1 || Number(actor.correo_verificado) !== 1 || Number(actor.requiere_cambio_password) !== 0 || actor.sesion_version !== req.usuario.sesion_version) {
+      await conexion.rollback();
+      return res.status(403).json({ mensaje: 'Área exclusiva del administrador.' });
+    }
     const [cuentas] = await conexion.execute(
       'SELECT id_usuario, rol, activo FROM usuarios WHERE id_usuario = ? FOR UPDATE', [id]
     );
@@ -128,10 +212,8 @@ router.patch('/usuarios/:id/estado', async (req, res) => {
       }
     }
     if (!activo && cuenta.rol === 'admin') {
-      const [[dato]] = await conexion.execute(
-        "SELECT COUNT(*) AS total FROM usuarios WHERE rol = 'admin' AND activo = 1"
-      );
-      if (Number(dato.total) <= 1) {
+      const disponibles = admins.filter(a => Number(a.activo) === 1 && Number(a.correo_verificado) === 1).length;
+      if (disponibles <= 1) {
         await conexion.rollback();
         return res.status(409).json({ mensaje: 'Debe permanecer al menos un administrador activo.' });
       }

@@ -100,3 +100,7 @@ html.dark .vt-home .vt-home-btn-outline{background:var(--vt-card);color:var(--vt
 .vt-home-carousel-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px}.vt-home-carousel-controls .vt-home-btn{width:44px;min-height:44px;padding:0;font-size:1.2rem}.vt-home-carousel-controls button:disabled{opacity:.45;cursor:default;transform:none}.vt-home-carousel-controls span{color:var(--vt-muted-foreground);font-size:.9rem}
 @media(max-width:980px){.vt-home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.vt-home-cards{grid-template-columns:minmax(0,1fr)}}
+
+/* 4D.1: preservar el arte completo y reservar espacio durante la consulta. */
+.vt-home-card-photo{aspect-ratio:16/9;object-fit:contain;background:var(--vt-muted);}
+.vt-home-card-skeleton{min-height:16rem;border-radius:1rem;}

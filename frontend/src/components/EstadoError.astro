@@ -1,0 +1,29 @@
+---
+import MarcaVolunTurno from './MarcaVolunTurno.astro';
+import PreferenciasUsuario from './PreferenciasUsuario.astro';
+interface Props { codigo: 404 | 500 }
+const { codigo } = Astro.props;
+---
+<main id="contenido-principal" tabindex="-1" class="vt-recovery-page" data-recovery-code={codigo}>
+  <header><MarcaVolunTurno href="/" /><PreferenciasUsuario publico /></header>
+  <section class="vt-recovery-card" aria-labelledby="vt-recovery-title">
+    <img src="/img/vt-estado-companero.svg" width="100" height="100" alt="" aria-hidden="true" />
+    <p class="vt-recovery-code">{codigo}</p>
+    <h1 id="vt-recovery-title" data-i18n={`recovery24.title${codigo}`}>{codigo===404?'No encontramos esa página':'No pudimos completar la solicitud'}</h1>
+    <p data-i18n={`recovery24.detail${codigo}`}>{codigo===404?'La dirección puede haber cambiado. Puedes regresar a una sección conocida.':'El servicio puede estar temporalmente indisponible. Verifica los datos antes de repetir una operación.'}</p>
+    <div class="vt-recovery-actions">
+      <a id="vt-recovery-home" class="vt-ui-button vt-ui-button--primary" href="/" data-i18n="recovery24.home">Ir al inicio</a>
+      <a class="vt-ui-button vt-ui-button--outline" href="/actividades-publicas" data-i18n="recovery24.events">Explorar actividades públicas</a>
+    </div>
+  </section>
+</main>
+<script>
+import { API_BASE } from '../utils/api-base.mjs';
+
+import {baseApi} from '../utils/catalogo-publico.mjs';
+import {marcarTexto} from '../utils/i18n';
+const enlace=document.querySelector<HTMLAnchorElement>('#vt-recovery-home');
+const ctrl=new AbortController();const timer=window.setTimeout(()=>ctrl.abort(),4000);
+fetch(baseApi(API_BASE)+'/api/auth/me',{credentials:'include',cache:'no-store',signal:ctrl.signal})
+.then(r=>r.ok?r.json():null).then(d=>{const u=d?.usuario;if(!enlace||!u)return;const destino=u.requiereCambio||u.requiere_cambio_password?'/cambiar-password':u.rol==='admin'?'/admin':u.rol==='coordinador'?'/dashboard':['voluntario','personal'].includes(u.rol)?'/portal':null;if(destino){enlace.href=destino;marcarTexto(enlace,'recovery24.panel');}}).catch(()=>{}).finally(()=>clearTimeout(timer));
+</script>

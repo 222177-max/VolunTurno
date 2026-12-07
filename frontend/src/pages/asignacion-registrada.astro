@@ -47,6 +47,8 @@ import AppShell from '../components/AppShell.astro';
 </Layout>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { marcarTexto, marcarMensajePersonal, textoOriginal } from '../utils/i18n';
   import { iconosUI, avisoUI, avisoError, consultarJSON, ErrorSolicitud, respuestaAsignaciones, type EstadoUI } from '../utils/personal-stack';
   import { obtenerIcono } from '../utils/feedback.mjs';
@@ -64,7 +66,7 @@ import AppShell from '../components/AppShell.astro';
     hora_fin: string;
     cupos: number;
   };
-  const API = import.meta.env.PUBLIC_API_URL || 'http://localhost:3006';
+  const API = API_BASE;
   const params = new URLSearchParams(window.location.search);
   const idTexto = params.get('id_turno');
   const idTurno = idTexto && /^[1-9]\d*$/.test(idTexto) && Number.isSafeInteger(Number(idTexto))

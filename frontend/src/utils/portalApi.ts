@@ -1,6 +1,7 @@
+import { API_BASE } from './api-base.mjs';
 // Respeta el puerto utilizado por el login existente de VolunTurno.
 // Para despliegue: PUBLIC_API_URL=https://api.tu-dominio.pe
-export const API_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:3006').replace(/\/$/, '');
+export const API_URL = (API_BASE).replace(/\/$/, '');
 
 export async function portalApi<T=any>(path:string, init:RequestInit={}):Promise<T> {
   const resp=await fetch(`${API_URL}${path}`,{

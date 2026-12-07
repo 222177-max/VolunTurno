@@ -8,6 +8,14 @@ import '../styles/recuperar.css';
   <MarcoAcceso login={true}>
       <section class="login-card vt-ui-card" aria-labelledby="login-title">
         <div class="login-card-heading"><div><h1 id="login-title" data-i18n="publicLogin.title">Bienvenido de nuevo</h1><p class="login-muted" data-i18n="publicLogin.subtitle">Ingresa tus credenciales para acceder a tu espacio.</p></div></div>
+        <div class="login-muted" aria-label="Roles" data-i18n-aria-label="publicSite.roles">
+          <p class="font-semibold" data-i18n="publicSite.rolesTitle">Un espacio para cada rol</p>
+          <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1" role="list">
+            <li data-i18n="publicSite.admin">Administrador</li>
+            <li data-i18n="publicSite.coord">Coordinador</li>
+            <li data-i18n="publicSite.vol">Voluntario</li>
+          </ul>
+        </div>
         <AccesoGoogle/>
         <p id="google-status" class="vt-google-status vt-ui-alert" role="status" hidden></p>
         <form id="login-form" method="post" action="/login" novalidate aria-busy="false">

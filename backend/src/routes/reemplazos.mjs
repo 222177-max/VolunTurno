@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import db from '../config/db.mjs';
 import { verificarSesion } from './auth.mjs';
+import { ahoraPeruTurnos, turnoPorComenzar, notificarTurno } from '../services/flujo-turnos.mjs';
 
 const router = Router();
 
@@ -16,24 +17,6 @@ router.use(verificarSesion, (req, res, next) => {
 
 const idValido = (valor) =>
   /^[1-9]\d*$/.test(String(valor)) && Number.isSafeInteger(Number(valor));
-
-function ahoraPeru() {
-  const partes = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Lima',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(new Date());
-  const p = Object.fromEntries(partes.map((parte) => [parte.type, parte.value]));
-  return { fecha: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}:${p.second}` };
-}
-
-function turnoPorComenzar(turno) {
-  const ahora = ahoraPeru();
-  // Se permiten reemplazos solo antes del comienzo programado del turno.
-  return turno.fecha > ahora.fecha ||
-    (turno.fecha === ahora.fecha && `${turno.hora_inicio}:00` > ahora.hora);
-}
 
 async function organizacionCoordinador(conexion, idUsuario) {
   const [filas] = await conexion.execute(
@@ -57,7 +40,7 @@ router.get('/', async (req, res) => {
       return res.status(403).json({ mensaje: 'No tienes una única organización activa asignada.' });
     }
 
-    const ahora = ahoraPeru();
+    const ahora = ahoraPeruTurnos();
     const [pendientes] = await db.execute(
       `SELECT a.id_asignacion AS id_asignacion_origen,
               a.id_turno, a.id_usuario AS id_usuario_original,
@@ -155,6 +138,7 @@ router.post('/', async (req, res) => {
     }
 
     conexion = await db.getConnection();
+    await conexion.execute('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await conexion.beginTransaction();
 
     // Mismo orden de bloqueo de turno que usa POST /api/asignaciones.
@@ -293,12 +277,8 @@ router.post('/', async (req, res) => {
         org.id_organizacion, req.usuario.id_usuario]
     );
 
-    await conexion.execute(
-      `INSERT INTO notificaciones (id_usuario, titulo, mensaje)
-       VALUES (?, ?, ?)`,
-      [voluntario.id_usuario, 'Solicitud de reemplazo',
-        `Te asignaron como reemplazante en «${turno.titulo}». Ingresa a Mis turnos para confirmar o rechazar.`]
-    );
+    await notificarTurno(conexion, voluntario.id_usuario, turno.id_turno, 'Solicitud de reemplazo',
+      `Te asignaron como reemplazante en «${turno.titulo}». Ingresa a Mis turnos para confirmar o rechazar.`);
     await conexion.commit();
 
     return res.status(201).json({

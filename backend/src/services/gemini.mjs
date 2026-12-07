@@ -1,9 +1,9 @@
 // Gemini interpreta instrucciones; nunca ejecuta operaciones de MySQL.
 const comunes = ['cambiar_tema', 'ayuda', 'cerrar_sesion', 'desconocida'];
 const acciones = Object.freeze({
-  admin: Object.freeze([...comunes, 'abrir_admin', 'abrir_organizaciones', 'abrir_usuarios', 'abrir_registro_coordinador', 'actualizar_admin']),
-  coordinador: Object.freeze([...comunes, 'abrir_dashboard', 'abrir_calendario', 'crear_turno', 'abrir_personal', 'abrir_reemplazos', 'abrir_equipos', 'abrir_asistencia', 'abrir_organizacion', 'semana_siguiente', 'semana_anterior', 'calendario_hoy', 'siguiente_paso', 'anterior_paso', 'publicar_turno', 'guardar_borrador']),
-  voluntario: Object.freeze([...comunes, 'abrir_mis_turnos', 'abrir_disponibilidad', 'abrir_mi_organizacion', 'abrir_notificaciones', 'abrir_perfil', 'confirmar_participacion', 'rechazar_participacion'])
+  admin: Object.freeze([...comunes, 'abrir_admin', 'abrir_organizaciones', 'abrir_usuarios', 'abrir_registro_coordinador', 'abrir_registro_organizacion', 'abrir_supervision', 'abrir_evaluacion', 'actualizar_admin']),
+  coordinador: Object.freeze([...comunes, 'abrir_dashboard', 'abrir_calendario', 'abrir_turnos_gestion', 'crear_turno', 'abrir_personal', 'abrir_reemplazos', 'abrir_solicitudes_reemplazo', 'abrir_solicitudes_eventos', 'abrir_equipos', 'abrir_asistencia', 'abrir_organizacion', 'abrir_solicitudes', 'semana_siguiente', 'semana_anterior', 'calendario_hoy', 'siguiente_paso', 'anterior_paso', 'publicar_turno', 'guardar_borrador']),
+  voluntario: Object.freeze([...comunes, 'abrir_mis_turnos', 'abrir_mis_reemplazos', 'abrir_mis_eventos', 'abrir_mis_equipos', 'abrir_eventos', 'abrir_explorar_organizaciones', 'abrir_disponibilidad', 'abrir_mi_organizacion', 'abrir_notificaciones', 'abrir_perfil', 'confirmar_participacion', 'rechazar_participacion'])
 });
 export function accionesPermitidas(rol) {
   const r = rol === 'personal' ? 'voluntario' : rol;

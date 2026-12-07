@@ -1,14 +1,25 @@
 ---
+import EstadoConexion from './EstadoConexion.astro';
 import PreferenciasUsuario from './PreferenciasUsuario.astro';
+import EvaluacionSAM from './EvaluacionSAM.astro';
 import IconoPortal from './IconoPortal.astro';
+import MarcaVolunTurno from './MarcaVolunTurno.astro';
+import '../styles/emerald-compartido.css';
 import '../styles/portal-2026.css';
 import '../styles/portal-visual.css';
 import '../styles/portal-emerald.css';
 interface Props {titulo:string; descripcion?:string; pagina:string}
 const {titulo,descripcion='',pagina}=Astro.props;
+// Solo estas páginas contienen HTML inicial genérico, sin datos de cuenta.
+const anticipar = pagina==='portal'||pagina==='explorar';
 const menu=[
   {id:'portal',ruta:'/portal',clave:'portal2026.home',texto:'Inicio',icono:'home'},
+  {id:'eventos',ruta:'/portal#eventos',clave:'portalEventos.discover',texto:'Explorar eventos',icono:'compass'},
+  {id:'turnos',ruta:'/portal#portal-turnos',clave:'portalEventos.myShifts',texto:'Mis turnos',icono:'calendar'},
   {id:'explorar',ruta:'/explorar-organizaciones',clave:'membership.explore',texto:'Explorar organizaciones',icono:'team'},
+  {id:'mis-eventos',ruta:'/mis-eventos',clave:'fase43b2.myEvents',texto:'Mis eventos',icono:'calendar'},
+  {id:'mis-reemplazos',ruta:'/mis-reemplazos',clave:'fase43b4.my',texto:'Mis reemplazos',icono:'calendar'},
+  {id:'mis-equipos',ruta:'/mis-equipos',clave:'fase43b2.teams',texto:'Mis equipos',icono:'team'},
   {id:'disponibilidad',ruta:'/mi-disponibilidad',clave:'vol.availability',texto:'Mi disponibilidad',icono:'clock'},
   {id:'organizacion',ruta:'/mi-organizacion',clave:'vol.organization',texto:'Mi organización',icono:'building'},
   {id:'notificaciones',ruta:'/mis-notificaciones',clave:'vol.notifications',texto:'Notificaciones',icono:'bell'},
@@ -18,10 +29,10 @@ const menu=[
 <div data-portal-page={pagina} class="vt-portal-shell min-h-dvh bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
   <div class="vt-portal-frame mx-auto flex min-h-dvh max-w-[1600px] items-start gap-4 p-3 md:p-4">
     <aside class="vt-portal-nav vt-nav-lateral hidden w-56 shrink-0 flex-col rounded-xl bg-[#103D32] p-4 text-white shadow-sm md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start" aria-label="Navegación de voluntarios" data-i18n-aria-label="volLive.nav">
-      <a href="/portal" class="vt-portal-brand mb-1 flex items-center gap-2 text-base font-bold"><img src="/img/volunturno-logo.png" alt="" width="42" height="42"/><span>VolunTurno</span></a>
+      <MarcaVolunTurno href="/portal" clase="vt-portal-brand" />
       <p id="portal-org-lateral" class="mb-7 text-xs text-emerald-100" data-i18n="vol.volunteer">Voluntariado</p>
       <nav aria-label="Secciones del voluntario" data-i18n-aria-label="volLive.nav" class="min-h-0 flex-1 overflow-y-auto">
-        <ul class="space-y-2">{menu.map(item=><li><a href={item.ruta} aria-current={pagina===item.id?'page':undefined}
+        <ul class="space-y-2">{menu.map(item=><li><a href={item.ruta} data-portal-nav={item.id} aria-current={pagina===item.id?'page':undefined}
           class:list={['flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white',pagina===item.id?'bg-emerald-700 font-semibold text-white':'']}>
           <span aria-hidden="true" class="shrink-0"><IconoPortal nombre={item.icono} size={20}/></span><span data-i18n={item.clave}>{item.texto}</span>
         </a></li>)}</ul>
@@ -32,28 +43,54 @@ const menu=[
       <header class="vt-portal-header mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4 shadow-sm dark:bg-slate-900">
         <div><p class="text-sm font-semibold"><span data-i18n="volLive.orgLabel">Organización</span>: <span id="portal-org-nombre" data-i18n="shell.loadingOrganization">Cargando organización...</span></p>
         <p id="portal-nombre-usuario" class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="shell.verifying">Verificando usuario...</p></div>
-        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications"><IconoPortal nombre="bell" /></a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /></div>
+        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications"><IconoPortal nombre="bell" /></a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /><span data-vt-mobile-voice></span></div>
       </header>
-      <nav class="vt-portal-mobile mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios" data-i18n-aria-label="volLive.mobileNav">
-        {menu.map(item=><a href={item.ruta} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']} data-i18n={item.clave}>{item.texto}</a>)}
-        <button type="button" data-portal-salir class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-i18n="shell.logout">Salir</button>
+      <EstadoConexion />
+      <div class="vt-mobile-bottom vt-smart-dock" data-vt-mobile-disclosure data-vt-mobile-open="false" data-vt-breakpoint="56rem">
+        <button type="button" class="vt-menu-launch" data-vt-mobile-toggle aria-expanded="false" aria-controls="vt-mobile-vol-menu"><IconoPortal nombre="menu" size={22}/><span data-i18n="mobile4b.menu">Menú de navegación</span></button>
+      <nav id="vt-mobile-vol-menu" data-vt-mobile-panel class="vt-portal-mobile mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios" data-i18n-aria-label="volLive.mobileNav">
+        <div class="vt-mobile-menu-heading"><IconoPortal nombre="menu" size={20}/><span data-i18n="mobile4b.menu">Menú de navegación</span></div>
+        {menu.map(item=><a href={item.ruta} data-portal-nav={item.id} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']}><IconoPortal nombre={item.icono} size={20}/><span data-i18n={item.clave}>{item.texto}</span></a>)}
+        <button type="button" data-portal-salir class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"><IconoPortal nombre="logout" size={20}/><span data-i18n="shell.logout">Cerrar sesión</span></button>
       </nav>
-      <section class:list={["vt-portal-page-heading mb-5",pagina==='portal'?'vt-portal-heading':'']}><h1 class="text-2xl font-bold tracking-tight" data-i18n={`vol.page.${pagina}`}>{titulo}</h1>
+      </div>
+      <section class:list={["vt-portal-page-heading mb-5",pagina==='portal'?'vt-portal-heading':'']}><h1 class="text-2xl font-bold tracking-tight">{pagina==='portal'?<><span data-vt-titulo-vista="inicio" data-i18n="vol.page.portal">{titulo}</span><span data-vt-titulo-vista="eventos" data-i18n="portalEventos.discover">Explorar eventos</span><span data-vt-titulo-vista="turnos" data-i18n="portalEventos.myShifts">Mis turnos</span></>:<span data-i18n={`vol.page.${pagina}`}>{titulo}</span>}</h1>
         {descripcion&&<p class="mt-1 text-sm text-slate-600 dark:text-slate-400" data-i18n={`vol.description.${pagina}`}>{descripcion}</p>}</section>
-      <main id="contenido-principal" tabindex="-1" class="hidden" aria-busy="true"><slot /></main>
-      <div id="portal-verificando" role="status" class="space-y-3 rounded-xl border p-4"><p data-i18n="shell.verifying">Verificando usuario...</p><div class="vt-ui-skeleton h-12 rounded-lg" aria-hidden="true"></div></div>
+      <main id="contenido-principal" tabindex="-1" class="hidden" aria-busy="true" data-vt-anticipar={anticipar?'true':undefined} inert={anticipar}><slot />
+        <EvaluacionSAM rol="voluntario" /></main>
+      <div id="portal-verificando" role="status" class:list={['space-y-3 rounded-xl border p-4',anticipar?'vt-verificando-anticipado':'']}><p data-i18n="shell.verifying">Verificando usuario...</p><div class="vt-ui-skeleton h-12 rounded-lg" aria-hidden="true"></div></div>
       <div id="portal-error-contenedor" class="hidden rounded-lg border border-red-300 p-4"><p id="portal-error-sesion" role="alert"></p><button id="portal-reintentar" type="button" class="mt-3 min-h-10 rounded-lg border px-4" data-i18n="volLive.refresh">Actualizar</button></div>
     </div>
   </div>
 </div>
+<style is:global>
+@media(max-width:480px){
+ html body .vt-portal-shell[data-portal-page] .vt-portal-header>div:last-child{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,5.5rem);width:100%;gap:.4rem;align-items:center}
+ html body .vt-portal-shell[data-portal-page] .vt-portal-header>div:last-child>a[href="/mis-notificaciones"]{display:grid;place-items:center;min-height:44px;padding:0}
+ html body .vt-portal-shell[data-portal-page] .vt-portal-header [data-preferencias]{min-width:0}
+ html body .vt-portal-shell[data-portal-page] #preferencias-abrir{width:100%;min-width:0;min-height:44px;justify-content:center;gap:.25rem;font-size:.8rem;padding:.4rem .25rem;overflow-wrap:anywhere}
+ html body .vt-portal-shell[data-portal-page] #preferencias-abrir #inicial-usuario{display:none}
+ html body .vt-portal-shell[data-portal-page] #preferencias-abrir svg{flex:none;width:16px;height:16px}
+ html body .vt-portal-shell[data-portal-page] [data-vt-mobile-voice]{min-width:0;width:100%}
+ html body .vt-portal-shell[data-portal-page] [data-vt-mobile-voice] #vg-flotante{min-width:0;min-height:44px;padding:.35rem .25rem;gap:.2rem;font-size:.8rem;overflow-wrap:anywhere}
+ html body .vt-portal-shell[data-portal-page] [data-vt-mobile-voice] #vg-flotante svg{width:16px;height:16px;flex:none}
+}
+</style>
 <script>
+import {limpiarDatosLocales} from '../utils/pwa-storage.mjs';
+import {limpiarBorradores} from '../utils/borrador-disponibilidad.mjs';
 import {apiVol,nodo,boton,exigir,obj,orgValida,marcarTexto,textoOriginal,errorVol,avisoUI,ErrorSolicitud} from '../utils/vol-stack';
 let ocupado=false,saliendo=false,autorizado=false,orgActualizada=false;const main=nodo('contenido-principal'),reintentar=boton('portal-reintentar');
 function nombre(u:{nombre:string;apellido:string}){marcarTexto(nodo('portal-nombre-usuario'),'volLive.nameRole',{nombre:`${u.nombre} ${u.apellido}`.trim()});const inicial=document.getElementById('inicial-usuario');if(inicial)textoOriginal(inicial,u.nombre.charAt(0).toUpperCase());}
 function org(o:any){for(const id of ['portal-org-nombre','portal-org-lateral']){if(o)textoOriginal(nodo(id),o.nombre);else marcarTexto(nodo(id),'vol.noOrganization');}}
-async function verificar(){if(ocupado||autorizado)return;ocupado=true;reintentar.disabled=true;nodo('portal-verificando').classList.remove('hidden');nodo('portal-error-contenedor').classList.add('hidden');try{const d=await apiVol('/api/auth/me');const u=d.usuario;exigir(obj(u)&&typeof u.nombre==='string'&&typeof u.apellido==='string'&&typeof u.rol==='string');if(u.requiereCambio||u.requiere_cambio_password){location.replace('/cambiar-password');return;}if(u.rol==='coordinador'){location.replace('/dashboard');return;}if(u.rol==='admin'){location.replace('/admin');return;}if(!['voluntario','personal'].includes(u.rol)){location.replace('/login');return;}nombre(u);autorizado=true;main.dataset.volAutorizado='true';main.classList.remove('hidden');main.setAttribute('aria-busy','false');nodo('portal-verificando').classList.add('hidden');document.dispatchEvent(new CustomEvent('volunturno:voluntario-autorizado',{detail:u}));
+async function verificar(){if(ocupado||autorizado)return;ocupado=true;reintentar.disabled=true;nodo('portal-verificando').classList.remove('hidden');nodo('portal-error-contenedor').classList.add('hidden');try{const d=await apiVol('/api/auth/me');const u=d.usuario;exigir(obj(u)&&typeof u.nombre==='string'&&typeof u.apellido==='string'&&typeof u.rol==='string');if(u.requiereCambio||u.requiere_cambio_password){location.replace('/cambiar-password');return;}if(u.rol==='coordinador'){location.replace('/dashboard');return;}if(u.rol==='admin'){location.replace('/admin');return;}if(!['voluntario','personal'].includes(u.rol)){location.replace('/login');return;}nombre(u);autorizado=true;main.dataset.volRole=u.rol;main.dataset.volUserId=String(u.id_usuario??u.id??'');main.dataset.volAutorizado='true';main.classList.remove('hidden');main.removeAttribute('data-vt-anticipar');main.removeAttribute('inert');main.setAttribute('aria-busy','false');nodo('portal-verificando').classList.add('hidden');document.dispatchEvent(new CustomEvent('volunturno:voluntario-autorizado',{detail:u}));// La vista del fragmento ya está seleccionada desde el head; no saltar al cargar datos.
 try{const r=await apiVol('/api/voluntario/organizacion');exigir(r.organizacion===null||orgValida(r.organizacion));if(!orgActualizada)org(r.organizacion);}catch{if(!orgActualizada)for(const id of ['portal-org-nombre','portal-org-lateral'])marcarTexto(nodo(id),'volLive.orgUnavailable');}
-}catch(e){main.classList.add('hidden');nodo('portal-error-contenedor').classList.remove('hidden');errorVol(nodo('portal-error-sesion'),e,false);}finally{ocupado=false;reintentar.disabled=false;nodo('portal-verificando').classList.add('hidden');}}
+}catch(e){main.removeAttribute('data-vt-anticipar');main.classList.add('hidden');nodo('portal-error-contenedor').classList.remove('hidden');errorVol(nodo('portal-error-sesion'),e,false);}finally{ocupado=false;reintentar.disabled=false;nodo('portal-verificando').classList.add('hidden');}}
 reintentar.addEventListener('click',()=>void verificar());document.addEventListener('volunturno:perfil-actualizado',e=>{const d=(e as CustomEvent).detail;if(autorizado&&typeof d?.nombre==='string'&&typeof d?.apellido==='string')nombre(d);});document.addEventListener('volunturno:organizacion-actualizada',e=>{const d=(e as CustomEvent).detail;if(autorizado&&(d===null||orgValida(d))){orgActualizada=true;org(d);}});
-const salidas=[...document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]')];for(const b of salidas)b.addEventListener('click',async()=>{if(saliendo)return;saliendo=true;salidas.forEach(x=>x.disabled=true);try{await apiVol('/api/auth/logout',{method:'POST'});location.replace('/login');}catch(e){if(!(e instanceof ErrorSolicitud&&e.status===401))avisoUI('error','volLive.logoutError');}finally{saliendo=false;salidas.forEach(x=>x.disabled=false);}});void verificar();
+const salidas=[...document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]')];for(const b of salidas)b.addEventListener('click',async()=>{if(saliendo)return;saliendo=true;salidas.forEach(x=>x.disabled=true);try{await apiVol('/api/auth/logout',{method:'POST'});try{limpiarBorradores(sessionStorage);}catch{}limpiarDatosLocales();location.replace('/login');}catch(e){if(!(e instanceof ErrorSolicitud&&e.status===401))avisoUI('error','volLive.logoutError');}finally{saliendo=false;salidas.forEach(x=>x.disabled=false);}});void verificar();
+</script>
+
+<script>
+function seccionActiva(){if(!document.querySelector('[data-portal-page="portal"]'))return;const vista=document.documentElement.dataset.vtPortalVista;const id=vista==='eventos'?'eventos':vista==='turnos'?'turnos':'portal';for(const a of document.querySelectorAll<HTMLElement>('[data-portal-nav]')){const activo=a.dataset.portalNav===id;if(activo)a.setAttribute('aria-current',id==='portal'?'page':'location');else a.removeAttribute('aria-current');a.classList.toggle('bg-emerald-700',activo);a.classList.toggle('font-semibold',activo);a.classList.toggle('text-white',activo);}}
+window.addEventListener('hashchange',()=>{seccionActiva();if(document.querySelector('[data-portal-page="portal"]')&&['#eventos','#portal-turnos',''].includes(location.hash))window.scrollTo({top:0,behavior:'auto'});});seccionActiva();
 </script>

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import AppShell from '../components/AppShell.astro';
+import IconoPortal from '../components/IconoPortal.astro';
 ---
 
 <Layout>
@@ -32,8 +33,8 @@ import AppShell from '../components/AppShell.astro';
     <section id="dash-estado" class="vt-ui-alert vt-ui-alert--info mb-4" aria-labelledby="dash-estado-titulo" data-estado="loading">
       <div id="dash-estado-icono" aria-hidden="true" class="shrink-0"></div>
       <div class="min-w-0 flex-1">
-        <h2 id="dash-estado-titulo" class="font-semibold" data-i18n="dashboardLive.stateLoading">Cargando información</h2>
-        <p id="dash-estado-mensaje" class="mt-1 text-sm" data-i18n="dashboardLive.stateLoadingNote">Consultando las estadísticas de tu organización.</p>
+        <h2 aria-live="polite" id="dash-estado-titulo" class="font-semibold" data-i18n="dashboardLive.stateLoading">Cargando información</h2>
+        <p aria-live="polite" id="dash-estado-mensaje" class="mt-1 text-sm" data-i18n="dashboardLive.stateLoadingNote">Consultando las estadísticas de tu organización.</p>
         <button id="dash-reintentar" type="button" class="vt-ui-button vt-ui-button--outline mt-3" hidden data-i18n="dashboardLive.retry">Reintentar</button>
       </div>
     </section>
@@ -44,22 +45,22 @@ import AppShell from '../components/AppShell.astro';
     <div id="dash-datos" hidden aria-busy="true">
     <section aria-label="Indicadores de la organización" data-i18n-aria-label="dashboardLive.indicatorsAria" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.shifts">Turnos próximos</h2><span aria-hidden="true" class="rounded-lg bg-emerald-50 px-2 py-1 text-emerald-700 dark:bg-emerald-950">▦</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.shifts">Turnos próximos</h2><span aria-hidden="true" class="vt-dashboard-metric-icon rounded-lg bg-emerald-50 px-2 py-1 text-emerald-700 dark:bg-emerald-950"><IconoPortal nombre="calendar" size={20}/></span></div>
         <p id="total-turnos" class="mt-2 text-3xl font-bold tabular-nums">—</p>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.shiftsNote">Actividades publicadas por realizar</p>
       </article>
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.slots">Cupos por cubrir</h2><span aria-hidden="true" class="rounded-lg bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950">◷</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.slots">Cupos por cubrir</h2><span aria-hidden="true" class="vt-dashboard-metric-icon rounded-lg bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950"><IconoPortal nombre="clock" size={20}/></span></div>
         <p id="total-cupos" class="mt-2 text-3xl font-bold tabular-nums">—</p>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.slotsNote">Turnos próximos con vacantes</p>
       </article>
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.volunteers">Voluntarios activos</h2><span aria-hidden="true" class="rounded-lg bg-sky-50 px-2 py-1 text-sky-700 dark:bg-sky-950">♙</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.volunteers">Voluntarios activos</h2><span aria-hidden="true" class="vt-dashboard-metric-icon rounded-lg bg-sky-50 px-2 py-1 text-sky-700 dark:bg-sky-950"><IconoPortal nombre="team" size={20}/></span></div>
         <p id="total-personas" class="mt-2 text-3xl font-bold tabular-nums">—</p>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.volunteersNote">Miembros de esta organización</p>
       </article>
       <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.attendance">Asistencias pendientes</h2><span aria-hidden="true" class="rounded-lg bg-violet-50 px-2 py-1 text-violet-700 dark:bg-violet-950">✓</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm text-slate-600 dark:text-slate-400" data-i18n="dashboardLive.attendance">Asistencias pendientes</h2><span aria-hidden="true" class="vt-dashboard-metric-icon rounded-lg bg-violet-50 px-2 py-1 text-violet-700 dark:bg-violet-950"><IconoPortal nombre="check" size={20}/></span></div>
         <p id="total-asistencias" class="mt-2 text-3xl font-bold tabular-nums">—</p>
         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" data-i18n="dashboardLive.attendanceNote">Turnos finalizados sin registro</p>
       </article>
@@ -171,6 +172,8 @@ import AppShell from '../components/AppShell.astro';
 </style>
 
 <script>
+import { API_BASE } from '../utils/api-base.mjs';
+
   import { idiomaActual, traducir, traducirConDatos, marcarTexto, marcarAria, aplicarTraducciones } from '../utils/i18n';
   import { notificar, obtenerIcono } from '../utils/feedback.mjs';
   import { determinarEstadoDashboard, esRespuestaDashboard, type EstadoUI } from '../utils/ui-stack';
@@ -595,7 +598,7 @@ import AppShell from '../components/AppShell.astro';
     try {
       const meses = (buscar('rango-meses') as HTMLSelectElement).value;
       const respuesta = await fetch(
-        `http://localhost:3006/api/dashboard/resumen?meses=${meses}`,
+        `${API_BASE}/api/dashboard/resumen?meses=${meses}`,
         { credentials: 'include', cache: 'no-store', signal: control.signal }
       );
       if (peticion !== control) return;
@@ -625,7 +628,7 @@ import AppShell from '../components/AppShell.astro';
       else if (!errorActual) errorActual = { clave: error instanceof SyntaxError ? 'dashboardLive.errorInvalid' : 'dashboardLive.errorNetwork' };
       datosActuales = null;
       mostrarEstado('error');
-      if (manual) avisoDashboard('error', errorActual.clave, 'dashboardLive.stateError', errorActual.datos);
+      // El error persistente incluye recuperación; no se repite como aviso flotante.
     } finally {
       window.clearTimeout(timeout);
       if (peticion === control) {

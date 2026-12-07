@@ -5,4 +5,4 @@ export function rutaEvento(id){const n=idPositivo(id);return n?`/actividades-pub
 export function orgIntencion(search){return idPositivo(new URLSearchParams(search).get('organizacion'));}
 export function eventoIntencion(search){return idPositivo(new URLSearchParams(search).get('evento'));}
 export function rutaIntencion(ruta,id,evento){const n=idPositivo(id),e=idPositivo(evento);if(!['/login','/login?cambio=ok','/registro','/recuperar','/explorar-organizaciones'].includes(ruta))throw new Error('ruta');return n?`${ruta}${ruta.includes('?')?'&':'?'}organizacion=${n}${e?'&evento='+e:''}`:ruta;}
-export function destinoParticipacion(destino,id,evento){return destino==='/portal'&&idPositivo(id)?rutaIntencion('/explorar-organizaciones',id,evento):destino;}
+export function destinoParticipacion(destino,id,evento){return destino==='/portal'?(idPositivo(evento)?`/portal#evento-publico-${idPositivo(evento)}`:idPositivo(id)?rutaIntencion('/explorar-organizaciones',id):destino):destino;}

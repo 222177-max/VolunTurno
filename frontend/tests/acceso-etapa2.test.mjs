@@ -8,7 +8,7 @@ test('evento seleccionado sigue en login, registro, recuperacion y destino volun
  const q='?organizacion=2&evento=15'; const o=orgIntencion(q),e=eventoIntencion(q);
  for(const r of ['/login','/registro','/recuperar','/explorar-organizaciones']) assert.equal(rutaIntencion(r,o,e),r+q);
  assert.equal(rutaIntencion('/login?cambio=ok',o,e),'/login?cambio=ok&organizacion=2&evento=15');
- assert.equal(destinoParticipacion('/portal',o,e),'/explorar-organizaciones'+q);
+ assert.equal(destinoParticipacion('/portal',o,e),'/portal#evento-publico-15');
 });
 test('no permite redirecciones externas ni ids manipulados',()=>{
  assert.throws(()=>rutaIntencion('//malicioso.test',2,15)); assert.equal(eventoIntencion('?evento=javascript:alert(1)'),null);
