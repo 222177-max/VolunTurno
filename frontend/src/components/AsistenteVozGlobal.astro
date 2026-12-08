@@ -3,29 +3,104 @@
 ---
 <div id="vg-widget" class="vg-widget" data-voz-global hidden>
   <section id="vg-panel" class="vg-panel vt-ui-card" hidden aria-labelledby="vg-titulo">
-    <header class="vg-header"><div><h2 id="vg-titulo" data-i18n="voice.title">Asistente VolunTurno</h2><p id="vg-subtitulo" data-i18n="voice.subtitle">Voz y comandos inteligentes</p></div><button id="vg-cerrar" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n-aria-label="dialogos.close">×</button></header>
+    <header class="vg-header"><div class="vg-heading"><span class="vg-brand" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg></span><div><h2 id="vg-titulo" data-i18n="voice.title">Asistente VolunTurno</h2><p id="vg-subtitulo" data-i18n="voice.subtitle">Voz y comandos inteligentes</p></div></div><button id="vg-cerrar" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n-aria-label="dialogos.close">×</button></header>
     <label id="vg-modo-label" for="vg-modo" data-i18n="voice.mode">Modo</label>
     <select id="vg-modo" class="vt-ui-input"><option value="ia" data-i18n="voice.ai">Gemini · lenguaje natural</option><option value="comandos" data-i18n="voice.local">Comandos sin Gemini</option><option value="dictado" data-i18n="voice.dictation">Dictado en campo seleccionado</option></select>
+    <div id="vg-modos-rapidos" class="vg-modes" role="group" aria-labelledby="vg-modo-label" hidden><button type="button" data-vg-mode="ia" aria-pressed="false">Inteligente</button><button type="button" data-vg-mode="comandos" aria-pressed="false">Comandos</button><button type="button" data-vg-mode="dictado" aria-pressed="false">Dictado</button></div>
+    <div id="vg-body" class="vg-body">
+    <div class="vg-wave-card">
+      <span class="vg-wave" aria-hidden="true"><svg viewBox="0 0 64 44" width="64" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 19v6M15 14v16M23 9v26M32 4v36M41 9v26M49 14v16M57 19v6"/></svg></span>
+      <p id="vg-estado" class="vg-status" role="status" aria-live="polite" data-i18n="voice.ready">Escribe o dicta una instrucción.</p>
+    </div>
     <p id="vg-privacidad" class="vg-note" data-i18n="voice.privacy">Al interpretar con Gemini se envía este texto a Google. No incluyas datos privados ni credenciales.</p>
     <p id="vg-publico-nota" class="vg-note" hidden><span data-i18n="homeCompact.voiceNote">Navega por voz o texto. Gemini está disponible al iniciar sesión.</span> <a href="/login" data-i18n="publicSite.login">Iniciar sesión</a></p>
     <label for="vg-texto" data-i18n="voice.instruction">Instrucción</label>
     <textarea id="vg-texto" class="vt-ui-input" rows="3" maxlength="600" autocomplete="off" data-i18n-placeholder="voice.placeholder" placeholder="Escribe o dicta una instrucción"></textarea>
     <div class="vg-actions"><button id="vg-hablar" type="button" class="vt-ui-button vt-ui-button--outline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span id="vg-hablar-label" data-i18n="voice.listen">Hablar</span></button><button id="vg-enviar" class="vt-ui-button vt-ui-button--primary" type="button" data-i18n="voice.interpret">Interpretar</button><button id="vg-teclado" class="vt-ui-button vt-ui-button--outline" type="button" data-i18n="voice.keyboard">Teclado</button></div>
     <div class="vg-actions"><button id="vg-voz-respuesta" type="button" class="vt-ui-button vt-ui-button--outline" role="switch" aria-checked="false"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span data-i18n="sensory.speech">Respuestas habladas</span></button><button id="vg-detener-voz" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="sensory.stopSpeech">Silenciar respuesta</button></div>
+    <div id="vg-accesos" class="vg-shortcuts" hidden><p>Acciones sugeridas</p><div id="vg-accesos-lista"></div></div>
     <p id="vg-voz-info" class="vg-note" role="status"></p>
-    <p id="vg-estado" class="vg-status" role="status" aria-live="polite" data-i18n="voice.ready">Escribe o dicta una instrucción.</p>
+
     <p id="vg-error" class="vg-error" hidden role="alert"></p>
     <p id="vg-medicion" class="vg-note" hidden></p>
     <button id="vg-cancelar-interpretacion" hidden type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="voice.cancelInterpret">Cancelar interpretación</button>
     <details id="vg-ayuda"><summary data-i18n="voice.examples">Ejemplos</summary><ul id="vg-ejemplos"></ul></details>
+    </div>
   </section>
   <button id="vg-flotante" class="vt-ui-button vt-ui-button--primary vg-float" type="button" aria-controls="vg-panel" aria-expanded="false" data-i18n-aria-label="voice.title"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span id="vg-etiqueta" data-i18n="voice.short">Voz IA</span></button>
 </div>
 <style>
 .vg-widget{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:9999;display:grid;justify-items:end;gap:.5rem}.vg-widget[hidden],.vg-widget [hidden]{display:none!important}.vg-panel{position:absolute;right:0;bottom:calc(100% + .65rem);width:min(25rem,calc(100vw - 2rem));max-height:min(72dvh,38rem);overflow:auto;overscroll-behavior:contain;display:grid;gap:.7rem;padding:1rem;box-shadow:0 12px 36px #0003}.vg-header{display:flex;align-items:start;justify-content:space-between;gap:.5rem}.vg-header h2{font-weight:700;font-size:1.05rem}.vg-header p,.vg-note{font-size:.78rem;color:var(--vt-muted-foreground)}.vg-panel label{font-weight:600;font-size:.85rem}.vg-actions{display:flex;flex-wrap:wrap;gap:.4rem}.vg-actions button{flex:1 1 auto}.vg-status,.vg-error{font-size:.85rem;overflow-wrap:anywhere}.vg-error{padding:.6rem;background:var(--vt-error-bg);color:var(--vt-error);border-radius:var(--vt-radius-md)}.vg-float{border-radius:999px;min-height:3.5rem;box-shadow:0 4px 20px #0003}.vg-actions [role="switch"][aria-checked="true"]{background:var(--vt-secondary);color:var(--vt-secondary-foreground);border-color:var(--vt-ring)}.vg-panel textarea{resize:vertical;min-height:4.5rem}.vg-panel details{font-size:.82rem}.vg-panel summary{cursor:pointer;font-weight:600}.vg-panel ul{padding-left:1.2rem;list-style:disc}.vg-float[data-listening=true]{background:var(--vt-error);color:var(--vt-card)}
+/* Refinamiento visual del asistente: estados existentes, sin nuevos servicios. */
+.vg-panel{gap:.65rem;padding:1rem;border-radius:1.15rem;border:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);box-shadow:0 18px 50px #0003;scrollbar-width:thin}
+.vg-header{align-items:center;padding-bottom:.7rem;border-bottom:1px solid var(--vt-border)}
+.vg-heading{display:flex;align-items:center;gap:.65rem;min-width:0}
+.vg-heading>div{min-width:0}
+.vg-header h2{font-size:1rem;line-height:1.3;margin:0}
+.vg-header p{margin:.2rem 0 0;line-height:1.4}
+.vg-brand{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:.8rem;background:var(--vt-primary);color:var(--vt-primary-foreground)}
+#vg-cerrar{width:44px;min-height:44px;padding:0;font-size:1.4rem;flex:none}
+.vg-wave-card{display:grid;justify-items:center;gap:.55rem;padding:.85rem .7rem;background:var(--vt-muted);border:1px solid var(--vt-border);border-radius:.85rem;text-align:center}
+.vg-wave{display:grid;place-items:center;width:82px;height:82px;border-radius:50%;background:var(--vt-card);border:1px solid var(--vt-border);color:var(--vt-primary)}
+.vg-widget:has(#vg-flotante[data-listening=true]) .vg-wave,.vg-panel[aria-busy=true] .vg-wave{background:var(--vt-primary);color:var(--vt-primary-foreground);border-color:var(--vt-primary);box-shadow:0 0 0 5px var(--vt-border)}
+.vg-wave-card .vg-status{margin:0;line-height:1.45;font-weight:600;color:var(--vt-card-foreground);max-width:100%}
+.vg-panel textarea{min-height:4.8rem;max-height:11rem;border-radius:.75rem;padding:.7rem;line-height:1.5}
+.vg-panel select{min-height:44px;max-width:100%;border-radius:.65rem}
+.vg-panel .vg-actions{gap:.4rem}
+.vg-panel .vg-actions button{min-height:44px;min-width:0;font-size:.8rem;white-space:normal;overflow-wrap:anywhere;border-radius:.65rem}
+.vg-panel .vg-note{line-height:1.5;margin:0;overflow-wrap:anywhere}
+.vg-panel details{padding:.2rem .65rem;border:1px solid var(--vt-border);border-radius:.7rem;background:var(--vt-muted)}
+.vg-panel summary{min-height:44px;line-height:1.5;padding:.7rem 0}
+.vg-panel ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));list-style:none;padding:0;gap:.4rem;margin:0 0 .6rem}
+.vg-panel li{padding:.5rem;border:1px solid var(--vt-border);background:var(--vt-card);color:var(--vt-card-foreground);border-radius:.55rem;overflow-wrap:anywhere}
+.vg-panel :is(button,select,textarea,summary):focus-visible{outline:2px solid var(--vt-ring);outline-offset:2px}
+/* Compact assistant status and local form suggestions. */
+.vg-wave-card{grid-template-columns:48px minmax(0,1fr);align-items:center;justify-items:start;padding:.55rem .65rem;gap:.65rem;text-align:left}
+.vg-wave{width:48px;height:48px}.vg-wave svg{width:34px;height:30px}
+.vg-wave-card .vg-status{font-size:.82rem;line-height:1.35}
+.vg-panel{gap:.5rem}.vg-header{padding-bottom:.45rem}.vg-panel textarea{min-height:3.6rem;max-height:8rem}
+.vg-sugerencia{display:block;width:100%;text-align:left;min-height:44px;background:transparent;color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+/* Voice 2: compact status, header and primary controls. */
+.vg-panel .vg-wave-card{grid-template-columns:36px minmax(0,1fr);padding:.4rem .5rem;gap:.5rem}
+.vg-panel .vg-wave{width:36px;height:36px}.vg-panel .vg-wave svg{width:26px;height:24px}
+.vg-panel .vg-header{position:sticky;top:-1rem;background:var(--vt-card);z-index:2;padding:.25rem 0 .4rem}
+.vg-panel .vg-brand{width:36px;height:36px}.vg-panel textarea{min-height:3.25rem;max-height:7rem}
+/* Compact modes and contextual shortcuts, using existing theme tokens. */
+.vg-panel .vg-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--vt-border);background:var(--vt-muted);border-radius:.7rem}
+.vg-modes button,.vg-shortcuts button{min-height:44px;min-width:0;padding:.35rem .45rem;border:1px solid transparent;border-radius:.5rem;color:var(--vt-card-foreground);font-size:.78rem;font-weight:600;overflow-wrap:anywhere;cursor:pointer}
+.vg-modes button[aria-pressed=true]{background:var(--vt-card);border-color:var(--vt-border);color:var(--vt-primary);box-shadow:0 1px 3px #0001}
+.vg-shortcuts p{font-size:.76rem;font-weight:600;margin:0 0 .3rem;color:var(--vt-muted-foreground)}
+#vg-accesos-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:.3rem}
+.vg-shortcuts button{border-color:var(--vt-border);background:var(--vt-card);text-align:left}
+.vg-shortcuts button:hover,.vg-modes button:hover{border-color:var(--vt-ring)}
+.vg-shortcuts button:disabled,.vg-modes button:disabled{opacity:.65;cursor:not-allowed}
+.vg-panel .vg-header{top:0;margin:-.65rem -.65rem 0;padding:.55rem .65rem;background:var(--vt-card);border-radius:.7rem .7rem 0 0}
+.vg-panel .vg-wave-card{padding:.35rem .5rem}
+.vg-widget:has(#vg-flotante[data-listening=true]) .vg-wave{outline:3px solid var(--vt-ring);outline-offset:2px}
+.vg-panel[aria-busy=true] .vg-wave{border:2px dashed var(--vt-primary-foreground)}
+
+/* Fixed header and modes; only the content scrolls. */
+.vg-panel{display:flex;flex-direction:column;overflow:hidden;min-height:0;gap:.45rem;padding:.65rem}
+.vg-panel>.vg-header{position:static;flex:none;margin:0;padding:0 0 .45rem;border-radius:0;z-index:auto}
+.vg-panel>:is(#vg-modo-label,#vg-modo,#vg-modos-rapidos){flex:none;margin:0}
+.vg-panel>.vg-body{display:grid;align-content:start;gap:.5rem;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:.2rem .2rem .35rem;flex:1 1 auto}
+.vg-panel .vg-modes button[aria-pressed=true]{background:var(--vt-primary);color:var(--vt-primary-foreground);border-color:var(--vt-primary)}
+@media(max-height:420px){.vg-panel{overflow:auto}.vg-panel>.vg-body{overflow:visible;flex:none}}
+/* Actual recognition lifecycle, not simulated audio amplitude. */
+.vg-widget[data-vg-listening=true] .vg-wave svg{animation:vg-escucha .85s ease-in-out infinite alternate;transform-origin:center}
+.vg-panel[aria-busy=true] .vg-wave svg{animation:vg-proceso 1.4s ease-in-out infinite alternate}
+@keyframes vg-escucha{from{transform:scaleY(.65)}to{transform:scaleY(1.08)}}
+@keyframes vg-proceso{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.vg-widget .vg-wave svg{animation:none!important}}
+:global(html[data-vt-movimiento=reduce]) .vg-wave svg{animation:none!important}
 </style>
 <script>
 import { API_BASE } from '../utils/api-base.mjs';
+import {interpretarFormularioAdmin} from '../utils/voz-formularios.mjs';
+import {filtroVoz} from '../utils/voz-filtros.mjs';
+import {llaveContinuidad,destinoContinuidad,crearContinuidad,leerContinuidad} from '../utils/voz-continuidad.mjs';
+import {interpretarContexto} from '../utils/voz-contexto.mjs';
+import {sugerenciasVoz,fraseNavegacion} from '../utils/voz-accesos.mjs';
 
 import {destinoPublico} from '../utils/voz-publica.mjs';
 import {confirmarDialogo,dialogoActivo} from '../utils/dialogos';
@@ -49,13 +124,27 @@ function decir(clave:string){if(!rec&&!document.hidden)hablarRespuesta(t(clave),
 function informar(clave:string,fallo=false,datos:Record<string,string|number>={},leer=true){marcarTexto($('vg-estado'),clave,datos);$('vg-error').hidden=!fallo;if(fallo){marcarTexto($('vg-error'),clave,datos);retroalimentar('error');}if(leer&&hablables.has(clave))decir(clave);}
 function visible(n:HTMLElement|null):n is HTMLElement{return !!n&&n.isConnected&&!n.closest('[hidden],[inert]')&&n.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden';}
 function editable(n:Element|null):n is Campo{return (n instanceof HTMLInputElement||n instanceof HTMLTextAreaElement)&&visible(n)&&!n.disabled&&!n.readOnly&&!n.closest('[aria-busy=true]')&&!/password|clave|token|secret|jwt|contrase|credencial/i.test(`${n.id} ${n.name} ${n.autocomplete}`)&&(!(n instanceof HTMLInputElement)||['text','search','tel','number','email','url'].includes(n.type));}
-function controles(){$('vg-cancelar-interpretacion').hidden=!ocupado;hablar.disabled=ocupado||!Constructor;enviar.disabled=ocupado||!!rec;modo.disabled=ocupado||!!rec;texto.disabled=ocupado||!!rec;($('vg-voz-respuesta') as HTMLButtonElement).disabled=!!rec;panel.setAttribute('aria-busy',String(ocupado));$('vg-privacidad').hidden=modo.value!=='ia';marcarTexto($('vg-hablar-label'),rec?'voice.stop':'voice.listen');flotante.dataset.listening=String(!!rec);if(!Constructor&&!ocupado)hablar.title=t('voice.unsupported');}
-function detener(){const r=rec;rec=null;if(r)try{r.abort();}catch{}controles();}
+// Keep the native select as fallback for other languages, and all original handlers.
+let claveAccesos='';
+function sincronizarAccesos(){
+ const usar=!esPublica&&!!rol&&idiomaActual()==='es';
+ const grupo=$('vg-modos-rapidos'), caja=$('vg-accesos'), lista=$('vg-accesos-lista');
+ grupo.hidden=!usar;modo.hidden=esPublica||usar;
+ for(const b of grupo.querySelectorAll<HTMLButtonElement>('button')){b.disabled=ocupado||!!rec;b.setAttribute('aria-pressed',String(b.dataset.vgMode===modo.value));}
+ const sugeridas=sugerenciasVoz(rol,ruta,location.hash,modo.value,idiomaActual());
+ caja.hidden=!usar||!sugeridas.length;
+ const k=JSON.stringify(sugeridas);
+ if(k!==claveAccesos){claveAccesos=k;lista.replaceChildren();for(const a of sugeridas){const b=document.createElement('button');b.type='button';b.textContent=a.label;b.addEventListener('click',()=>{if(ocupado||rec)return;modo.value='comandos';modo.dispatchEvent(new Event('change'));texto.value=a.command;texto.dispatchEvent(new Event('input',{bubbles:true}));texto.focus();});lista.append(b);}}
+ for(const b of lista.querySelectorAll<HTMLButtonElement>('button'))b.disabled=ocupado||!!rec;
+}
+
+function controles(){sincronizarAccesos();$('vg-cancelar-interpretacion').hidden=!ocupado;hablar.disabled=ocupado||!Constructor;enviar.disabled=ocupado||!!rec;modo.disabled=ocupado||!!rec;texto.disabled=ocupado||!!rec;($('vg-voz-respuesta') as HTMLButtonElement).disabled=!!rec;panel.setAttribute('aria-busy',String(ocupado));$('vg-privacidad').hidden=modo.value!=='ia';marcarTexto($('vg-hablar-label'),rec?'voice.stop':'voice.listen');flotante.dataset.listening=String(!!rec);if(!Constructor&&!ocupado)hablar.title=t('voice.unsupported');}
+function detener(){delete widget.dataset.vgListening;const r=rec;rec=null;if(r)try{r.abort();}catch{}controles();}
 function cancelar(){detenerRespuesta();generacion++;control?.abort();control=null;detener();ocupado=false;controles();}
 function medir(origen:'local'|'gemini',inicio:number){const n=$('vg-medicion');marcarTexto(n,origen==='local'?'voice.timingLocal':'voice.timingGemini',{segundos:((performance.now()-inicio)/1000).toFixed(2)});n.hidden=false;}
-function abrir(){panel.hidden=false;flotante.setAttribute('aria-expanded','true');controles();vozEstado();if(esPublica)texto.focus();}
+function abrir(){const nuevo=panel.hidden;panel.hidden=false;panel.scrollTop=0;if(nuevo){$('vg-body').scrollTop=0;if(!esPublica&&modo.value==='dictado'){modo.value='ia';modo.dispatchEvent(new Event('change'));}}flotante.setAttribute('aria-expanded','true');controles();vozEstado();if(esPublica)texto.focus();}
 function cerrar(foco=false){cancelar();panel.hidden=true;flotante.setAttribute('aria-expanded','false');if(foco)flotante.focus();}
-function ejemplos(){const lista=$('vg-ejemplos');lista.replaceChildren();if(esPublica){for(const clave of ['homeCompact.exampleActivities','homeCompact.exampleOrganizations','homeCompact.exampleRegister','homeCompact.exampleLogin']){const li=document.createElement('li');marcarTexto(li,clave);lista.append(li);}return;}for(const a of permitidas(rol).filter(a=>a!=='desconocida')){const li=document.createElement('li');marcarTexto(li,'voice.actions.'+a);lista.append(li);}}
+function ejemplos(){const lista=$('vg-ejemplos');lista.replaceChildren();if(rol==='admin'&&idiomaActual()==='es'){for(const comando of ['Preparar organización nombre EcoVida, tipo ONG, ciudad Abancay','Preparar coordinador nombre Ana, apellido Rivera']){const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='vg-sugerencia';b.textContent=comando;b.addEventListener('click',()=>{if(ocupado||rec)return;modo.value='comandos';modo.dispatchEvent(new Event('change'));texto.value=comando;texto.focus();});li.append(b);lista.append(li);}}if(esPublica){for(const clave of ['homeCompact.exampleActivities','homeCompact.exampleOrganizations','homeCompact.exampleRegister','homeCompact.exampleLogin']){const li=document.createElement('li');marcarTexto(li,clave);lista.append(li);}return;}for(const a of permitidas(rol).filter(a=>a!=='desconocida')){const li=document.createElement('li');marcarTexto(li,'voice.actions.'+a);lista.append(li);}}
 async function sesion(signal?:AbortSignal){const r=await fetch(base+'/api/auth/me',{credentials:'include',cache:'no-store',signal:signal||AbortSignal.timeout(8000)});if(!r.ok)throw new Error('voice.session');const u=(await r.json()).usuario;const actual=rolValido(u?.rol);if(!actual||u.requiereCambio||Number(u.requiere_cambio_password)!==0||!Number.isSafeInteger(Number(u.id_usuario)))throw new Error('voice.session');return {rol:actual,uid:String(u.id_usuario)};}
 function paginaRol(r:string){return r==='admin'?ruta==='/admin':r==='coordinador'?['/dashboard','/calendario','/crear-turno','/personal','/asignar-personal','/asignacion-registrada','/reemplazos','/equipos','/asistencia','/organizacion','/turnos-gestion','/solicitudes','/solicitudes-eventos','/reemplazos-solicitudes'].includes(ruta):['/portal','/mi-disponibilidad','/mi-organizacion','/mis-notificaciones','/mi-perfil','/detalle-mi-turno','/mis-eventos','/mis-equipos','/mis-reemplazos','/explorar-organizaciones'].includes(ruta);}
 function formDisponible(){const f=$<HTMLFormElement>('form-turno');return ruta==='/crear-turno'&&visible(f)&&f.getAttribute('aria-busy')!=='true'&&!$<HTMLButtonElement>('cancelar-creacion')?.disabled;}
@@ -83,19 +172,123 @@ async function ejecutar(p:Record<string,any>,g:number){if(g!==generacion||dialog
  if((f&&!f.hidden&&previa?.some(Boolean))||visible($('credencial-temporal'))||visible($('credencial-generada'))){informar('voice.manualLogout',true);return;}const b=rol==='admin'?['cerrar']:rol==='coordinador'?['cerrar-sesion','cerrar-sesion-movil']:[];if(rol==='voluntario'){const v=[...document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]')].find(n=>visible(n)&&!n.disabled);if(v){v.click();return;}}else if(clic(b))return;informar('voice.unavailable',true);return;}
  const acciones:Record<string,{pagina:string,ids:string[]}>={actualizar_admin:{pagina:'/admin',ids:['admin-refresh']},semana_siguiente:{pagina:'/calendario',ids:['siguiente']},semana_anterior:{pagina:'/calendario',ids:['anterior']},calendario_hoy:{pagina:'/calendario',ids:['hoy']},siguiente_paso:{pagina:'/crear-turno',ids:['siguiente-1','siguiente-2']},anterior_paso:{pagina:'/crear-turno',ids:['anterior-2','editar']},publicar_turno:{pagina:'/crear-turno',ids:['publicar']},guardar_borrador:{pagina:'/crear-turno',ids:['borrador']},confirmar_participacion:{pagina:'/detalle-mi-turno',ids:['detalle-confirmar']},rechazar_participacion:{pagina:'/detalle-mi-turno',ids:['detalle-rechazar']}};
  const x=acciones[a];if(x&&ruta===x.pagina&&clic(x.ids))informar('voice.requested');else informar('voice.unavailable',true);}
+// Local form assistance, only on the actual authorized page. No implicit navigation.
+async function prepararContexto(p:any,g:number){
+ if(ruta!==p.ruta){informar('voice.unavailable',true);return;}
+ const f=$<HTMLFormElement>(p.form), esperadoRol=rol, esperadoUid=uid;
+ const disponible=()=>!!f&&visible(f)&&!f.closest('[inert],[aria-busy=true]')&&(p.kind!=='equipo'||(!!$<HTMLButtonElement>('crear-equipo')&&!$<HTMLButtonElement>('crear-equipo').disabled))&&!dialogoActivo()&&g===generacion&&rol===esperadoRol&&uid===esperadoUid;
+ if(!disponible()){informar('voice.unavailable',true);return;}
+ if(p.kind==='disponibilidad'){
+  const dia=f.querySelector<HTMLFieldSetElement>(`[data-dia="${p.dia}"]`);
+  const c=dia?.querySelector<HTMLInputElement>('.dia-habilitado'), a=dia?.querySelector<HTMLInputElement>('.dia-desde'), b=dia?.querySelector<HTMLInputElement>('.dia-hasta');
+  const listo=()=>disponible()&&!!c&&!!a&&!!b&&visible(c)&&visible(a)&&visible(b)&&!c.disabled&&!a.readOnly&&!b.readOnly&&(!c.checked||(!a.disabled&&!b.disabled));
+  if(!listo()){informar('voice.unavailable',true);return;}
+  const prev=[c.checked,a.value,b.value], nombre=dia.querySelector('label span')?.textContent||String(p.dia);
+  if(!await confirmarDialogo(t('voice.review'),{titulo:t('vol.weeklyHours'),detalles:[`${nombre}: ${c.checked?a.value+' – '+b.value+' → ':''}${p.inicio} – ${p.fin}`]})){informar('voice.cancelled');return;}
+  const s=await sesion();if(!listo()||s.rol!==esperadoRol||s.uid!==esperadoUid||c.checked!==prev[0]||a.value!==prev[1]||b.value!==prev[2]){informar('voice.changed',true);return;}
+  // Inactive day has disabled time inputs by design. Enable only this day; dispatch the original form input once after all values are prepared.
+  c.checked=true;a.value=p.inicio;b.value=p.fin;
+  if(a.value!==p.inicio||b.value!==p.fin){c.checked=Boolean(prev[0]);a.value=String(prev[1]);b.value=String(prev[2]);informar('voice.invalidForm',true);return;}
+  c.dispatchEvent(new Event('input',{bubbles:true}));notificar('informacion',t('voice.applied'),t('voice.title'));cerrar();c.focus();return;
+ }
+ const pares=Object.entries(p.fields).map(([k,v])=>({k,v:String(v),n:f.elements.namedItem(k)}));
+ const valido=()=>disponible()&&pares.every(({n,v})=>editable(n as Element)&&(n as Campo).form===f&&((n as Campo).maxLength<0||v.length<=(n as Campo).maxLength));
+ if(!valido()){informar('voice.invalidForm',true);return;}
+ const prev=pares.map(({n})=>(n as Campo).value);
+ if(!await confirmarDialogo(t('voice.review'),{titulo:t(p.kind==='equipo'?'coordModules.createTeamButton':'vol.profile'),detalles:pares.map(({k,v},i)=>`${k}: ${prev[i]?prev[i]+' → ':''}${v}`)})){informar('voice.cancelled');return;}
+ const s=await sesion();if(!valido()||s.rol!==esperadoRol||s.uid!==esperadoUid||pares.some(({n},i)=>(n as Campo).value!==prev[i])){informar('voice.changed',true);return;}
+ for(const {n,v} of pares)(n as Campo).value=v;
+ if(pares.some(({n,v})=>(n as Campo).value!==v||!(n as Campo).validity.valid)){pares.forEach(({n},i)=>(n as Campo).value=prev[i]);informar('voice.invalidForm',true);return;}
+ for(const {n} of pares){(n as Campo).dispatchEvent(new Event('input',{bubbles:true}));(n as Campo).dispatchEvent(new Event('change',{bubbles:true}));}
+ notificar('informacion',t('voice.applied'),t('voice.title'));cerrar();(pares[0].n as Campo).focus();
+}
+
+// Admin form preparation: never submit or choose a coordinator automatically.
+async function prepararFormularioAdmin(p:any,g:number){
+ const vigente=()=>g===generacion&&rol==='admin'&&ruta==='/admin'&&!dialogoActivo();
+ const disponible=(form:HTMLFormElement|null)=>visible(form)&&!form.closest('[inert],[aria-busy=true]')&&!visible($('credencial-temporal'));
+ if(!vigente()||visible($('credencial-temporal'))){informar('voice.unavailable',true);return;}
+ if(location.hash!==p.hash){
+  const anterior=['form-coordinador','form-organizacion'].map(id=>$<HTMLFormElement>(id)).find(f=>visible(f));
+  const campos=anterior?[...anterior.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input,textarea,select')]:[];
+  const valores=campos.map(n=>n.value);const hayDatos=valores.some(v=>v.trim());
+  const hashAnterior=location.hash;
+  if(!await confirmarDialogo(t(hayDatos?'dialogos.leaveQuestion':'voice.review'),{titulo:t(p.kind==='organizacion'?'adminLive.registerOrg':'adminLive.registerCoord'),detalles:Object.entries(p.fields).map(([k,v])=>`${k}: ${v}`)})){informar('voice.cancelled');return;}
+  if(location.hash!==hashAnterior||campos.some((n,i)=>n.value!==valores[i])){informar('voice.changed',true);return;}
+  if(!vigente()||visible($('credencial-temporal')))return;
+  location.hash=p.hash;
+  // Wait for the existing admin view and its authorization/loading controls.
+  await new Promise(r=>setTimeout(r,120));
+ }
+ const hasta=Date.now()+8000;let form=$<HTMLFormElement>(p.form);
+ while(vigente()&&location.hash===p.hash&&!disponible(form)&&Date.now()<hasta){await new Promise(r=>setTimeout(r,100));form=$<HTMLFormElement>(p.form);}
+ if(!vigente()||location.hash!==p.hash||!disponible(form)){informar('voice.unavailable',true);return;}
+ const pares=Object.entries(p.fields).map(([k,v])=>({k,v:String(v),n:form.elements.namedItem(k)}));
+ if(!pares.length){cerrar();form.querySelector<HTMLElement>('input:not([disabled])')?.focus();return;}
+ if(pares.some(({n,v})=>!editable(n as Element)||!((n as Campo).form===form)||((n as Campo).maxLength>=0&&v.length>(n as Campo).maxLength))){informar('voice.invalidForm',true);return;}
+ const prev=pares.map(({n})=>(n as Campo).value);
+ const detalles=pares.map(({k,v},i)=>`${k}: ${prev[i]?prev[i]+' → ':''}${v}`);
+ if(!await confirmarDialogo(t('voice.review'),{titulo:t(p.kind==='organizacion'?'adminLive.registerOrg':'adminLive.registerCoord'),detalles})){informar('voice.cancelled');return;}
+ if(!vigente()||location.hash!==p.hash||!disponible(form))return;
+ const s=await sesion();
+ if(!vigente()||s.rol!==rol||s.uid!==uid||location.hash!==p.hash||!disponible(form)||pares.some(({n},i)=>!editable(n as Element)||(n as Campo).value!==prev[i])){informar('voice.changed',true);return;}
+ for(const {n,v} of pares)(n as Campo).value=v;
+ if(pares.some(({n,v})=>(n as Campo).value!==v||!(n as Campo).validity.valid)){
+  pares.forEach(({n},i)=>(n as Campo).value=prev[i]);informar('voice.invalidForm',true);return;
+ }
+ for(const {n} of pares){(n as Campo).dispatchEvent(new Event('input',{bubbles:true}));(n as Campo).dispatchEvent(new Event('change',{bubbles:true}));}
+ informar('voice.applied');notificar('informacion',t('voice.applied'),t('voice.title'));cerrar();(pares[0].n as Campo).focus();
+}
+
 async function procesar(){if(ocupado||rec||dialogoActivo()||(!rol&&!esPublica))return;
  if(esPublica){const destino=destinoPublico(texto.value);if(!destino){informar('homeCompact.voiceUnknown',true);return;}cerrar();location.assign(destino);return;}
 detenerRespuesta();const entrada=texto.value.trim();if(!entrada||entrada.length>600){informar('voice.empty',true);return;}const g=++generacion;const inicio=performance.now();$('vg-medicion').hidden=true;ocupado=true;controles();informar('voice.checking',false,{},false);const solicitud=new AbortController();control=solicitud;const timeout=window.setTimeout(()=>solicitud.abort(),28000);try{const s=await sesion(control.signal);if(g!==generacion)return;if(s.rol!==rol||s.uid!==uid){informar('voice.session',true);return;}
  if(modo.value==='dictado'){if(!editable(ultimo)){informar('voice.selectField',true);return;}const campo=ultimo,antes=campo.value;clearTimeout(timeout);if(!await confirmarDialogo(t('voice.review'),{titulo:t('voice.dictation'),detalles:[entrada]}))return;if(g!==generacion||!editable(campo)||campo.value!==antes)return;const valor=entrada.slice(0,campo.maxLength>0?campo.maxLength:600);campo.value=valor;campo.dispatchEvent(new Event('input',{bubbles:true}));campo.dispatchEvent(new Event('change',{bubbles:true}));informar('voice.dictated');return;}
- let p:any;let origen:'local'|'gemini'='local';if(modo.value==='comandos'){p=comandoLocal(entrada,rol);if(!p&&rol==='coordinador'&&ruta==='/crear-turno'){const m=entrada.match(/^(actividad|lugar|funciones|cupos|fecha|inicio|fin)\s+(.+)$/i);if(m){const k=normalizar(m[1]);p=propuesta('crear_turno',{[k]:k==='cupos'?Number(m[2]):m[2].trim()});}else if(['manana','tarde'].includes(normalizar(entrada)))p=propuesta('crear_turno',normalizar(entrada)==='manana'?{inicio:'08:00',fin:'13:00'}:{inicio:'14:00',fin:'18:00'});else {const h=normalizar(entrada).match(/^hora\s+(\d{1,2})(?::(\d{2}))?\s+(?:termina|hasta)\s+(\d{1,2})(?::(\d{2}))?$/);if(h)p=propuesta('crear_turno',{inicio:h[1].padStart(2,'0')+':'+(h[2]||'00'),fin:h[3].padStart(2,'0')+':'+(h[4]||'00')});}}}
- else {if(entradaPrivada(entrada)){informar('voice.private',true);return;}p=comandoRapido(entrada,rol);if(!p){origen='gemini';informar('voice.thinking');const r=await fetch(base+'/api/ia/interpretar',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({instruccion:entrada,idioma:idiomaActual()}),signal:control.signal});const d=await r.json().catch(()=>null);if(g!==generacion)return;if(!r.ok||d?.estado!=='ok'){informar(claveFalloIA(r.status,d?.codigo),true);return;}p=d.interpretacion;}}
+ const filtro=filtroVoz(entrada,rol);
+ if(filtro){clearTimeout(timeout);if(filtro.error){informar('voice.unknown',true);return;}medir('local',inicio);
+ if(ruta!==filtro.ruta||(filtro.hash&&location.hash!==filtro.hash)){if(!await irContinuidad(entrada,filtro.ruta+(filtro.hash||''),g))return;}
+ const coincide=()=>ruta===filtro.ruta&&(!filtro.hash||location.hash===filtro.hash);
+ if(!await esperarControles(()=>coincide()&&Object.keys(filtro.fields).every(id=>visible($(id))&&!($(id) as HTMLInputElement).disabled&&!$(id).closest('[aria-busy=true]')),g)){informar('voice.unavailable',true);return;}
+ const pares=Object.entries(filtro.fields).map(([id,v])=>({n:$(id) as HTMLInputElement|HTMLSelectElement,v}));
+ const valido=()=>pares.length>0&&pares.every(({n,v})=>visible(n)&&!n.disabled&&!n.closest('[aria-busy=true]')&&(n instanceof HTMLSelectElement?typeof v==='string'&&Array.from(n.options).some(o=>o.value===v&&!o.disabled):n instanceof HTMLInputElement&&(n.type==='checkbox'?typeof v==='boolean':n.type==='search'&&typeof v==='string'&&v.length<=n.maxLength)));
+ if(!valido()){informar('voice.unavailable',true);return;}
+ const antes=pares.map(({n})=>n instanceof HTMLInputElement&&n.type==='checkbox'?n.checked:n.value);
+ if(!await confirmarDialogo(t('voice.review'),{titulo:t('voice.title'),detalles:pares.map(({n,v},i)=>`${n.labels?.[0]?.textContent?.trim()||n.id}: ${String(antes[i])} → ${String(v)}`)})){informar('voice.cancelled');return;}
+ const actual=await sesion();if(g!==generacion||actual.uid!==uid||actual.rol!==rol||ruta!==filtro.ruta||(filtro.hash&&location.hash!==filtro.hash)||!valido()||pares.some(({n},i)=>(n instanceof HTMLInputElement&&n.type==='checkbox'?n.checked:n.value)!==antes[i]))return;
+ const form=filtro.form?$(filtro.form) as HTMLFormElement:null;if(filtro.form&&(!(form instanceof HTMLFormElement)||!visible(form)||!pares.every(({n})=>n.form===form))){informar('voice.unavailable',true);return;}
+ for(const {n,v} of pares){if(n instanceof HTMLInputElement&&n.type==='checkbox')n.checked=Boolean(v);else n.value=String(v);}
+ if(form)form.requestSubmit();else {const n=pares[pares.length-1].n;n.dispatchEvent(new Event(n instanceof HTMLInputElement&&n.type==='search'?'input':'change',{bubbles:true}));}
+ informar('voice.applied');return;
+ }
+ const contexto=interpretarContexto(entrada,rol);
+ if(contexto){clearTimeout(timeout);if(contexto.error){informar('voice.unknown',true);return;}medir('local',inicio);if(ruta!==contexto.ruta){await irContinuidad(entrada,contexto.ruta,g);return;}if(!await esperarControles(()=>visible($(contexto.form))&&!$(contexto.form).closest('[aria-busy=true]')&&(contexto.kind!=='equipo'||!$<HTMLButtonElement>('crear-equipo')?.disabled),g)){informar('voice.unavailable',true);return;}await prepararContexto(contexto,g);return;}
+ const formulario=interpretarFormularioAdmin(entrada,rol);
+ if(formulario){clearTimeout(timeout);if(formulario.error){informar('voice.unknown',true);return;}medir('local',inicio);await prepararFormularioAdmin(formulario,g);return;}
+ let p:any;let origen:'local'|'gemini'='local';if(modo.value==='comandos'){p=comandoLocal(entrada,rol)||fraseNavegacion(entrada,rol,comandoRapido,rutaAccion);if(!p&&rol==='coordinador'&&ruta==='/crear-turno'){const m=entrada.match(/^(actividad|lugar|funciones|cupos|fecha|inicio|fin)\s+(.+)$/i);if(m){const k=normalizar(m[1]);p=propuesta('crear_turno',{[k]:k==='cupos'?Number(m[2]):m[2].trim()});}else if(['manana','tarde'].includes(normalizar(entrada)))p=propuesta('crear_turno',normalizar(entrada)==='manana'?{inicio:'08:00',fin:'13:00'}:{inicio:'14:00',fin:'18:00'});else {const h=normalizar(entrada).match(/^hora\s+(\d{1,2})(?::(\d{2}))?\s+(?:termina|hasta)\s+(\d{1,2})(?::(\d{2}))?$/);if(h)p=propuesta('crear_turno',{inicio:h[1].padStart(2,'0')+':'+(h[2]||'00'),fin:h[3].padStart(2,'0')+':'+(h[4]||'00')});}}}
+ else {if(entradaPrivada(entrada)){informar('voice.private',true);return;}p=comandoRapido(entrada,rol)||fraseNavegacion(entrada,rol,comandoRapido,rutaAccion);if(!p){origen='gemini';informar('voice.thinking');const r=await fetch(base+'/api/ia/interpretar',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({instruccion:entrada,idioma:idiomaActual()}),signal:control.signal});const d=await r.json().catch(()=>null);if(g!==generacion)return;if(!r.ok||d?.estado!=='ok'){informar(claveFalloIA(r.status,d?.codigo),true);return;}p=d.interpretacion;}}
  clearTimeout(timeout);if(g!==generacion)return;const validada=validarPropuesta(p,rol);if(!validada){informar('voice.unknown',true);return;}medir(origen,inicio);await ejecutar(validada,g);
  }catch(e){if(g===generacion)informar(solicitud.signal.aborted?'voice.timeout':e instanceof Error&&e.message==='voice.session'?'voice.session':'voice.failed',true);}finally{clearTimeout(timeout);if(g===generacion){control=null;ocupado=false;controles();}}}
-function iniciar(){if(ocupado||dialogoActivo())return;detenerRespuesta();if(rec){detener();informar('voice.stopped');return;}if(!Constructor){informar('voice.unsupported',true);texto.focus();return;}if(idiomaActual()==='qu'){informar('voice.quechuaMic',true);return;}const r=new Constructor();rec=r;r.lang=idiomaActual()==='en'?'en-US':'es-PE';r.continuous=false;r.interimResults=false;r.onstart=()=>{if(rec===r)informar('voice.listening');};r.onresult=e=>{if(rec!==r)return;const reconocido=e.results[0]?.[0]?.transcript?.trim();if(reconocido){texto.value=reconocido.slice(0,600);$('vg-medicion').hidden=true;informar('voice.transcribed');}else informar('voice.micError',true);};r.onerror=e=>{if(rec!==r)return;const claves:Record<string,string>={'not-allowed':'sensory.micPermission','service-not-allowed':'sensory.micPermission','audio-capture':'sensory.micDevice','network':'sensory.micNetwork','no-speech':'sensory.micSilence','language-not-supported':'voice.unsupported'};if(e.error==='aborted'){detener();informar('voice.stopped');return;}informar(claves[e.error]||'voice.micError',true);};r.onend=()=>{if(rec===r){rec=null;controles();}};try{r.start();controles();}catch{rec=null;controles();informar('voice.micError',true);}}
+// Only transfer commands that the local role-specific parsers recognize.
+// Conservatively require manual exit from editable screens, rather than lose drafts.
+function salidaProtegida(){return ['form-turno','form-coordinador','form-organizacion','form-crear-equipo','perfil-form','form-disponibilidad','credencial-temporal','credencial-generada'].some(id=>visible($(id)));}
+async function irContinuidad(entrada:string,destino:string,g:number){
+ if(!rol||destinoContinuidad(entrada,rol)!==destino||salidaProtegida()){informar('voice.unavailable',true);return false;}
+ const origen=ruta+location.hash,esperadoRol=rol,esperadoUid=uid;
+ if(!await confirmarDialogo(t('voice.review'),{titulo:t('voice.title'),detalles:[entrada]})){informar('voice.cancelled');return false;}
+ const actual=await sesion();if(g!==generacion||dialogoActivo()||ruta+location.hash!==origen||salidaProtegida()||actual.rol!==esperadoRol||actual.uid!==esperadoUid){informar('voice.changed',true);return false;}
+ if(destino.startsWith(ruta+'#')){location.hash=destino.split('#')[1];return true;}
+ const raw=crearContinuidad(entrada,esperadoRol,esperadoUid);if(!raw){informar('voice.unavailable',true);return false;}
+ try{sessionStorage.setItem(llaveContinuidad,raw);}catch{informar('voice.unavailable',true);return false;}
+ location.assign(destino);return false;
+}
+async function esperarControles(listo:()=>boolean,g:number){const hasta=Date.now()+8000;while(g===generacion&&!listo()&&Date.now()<hasta)await new Promise(r=>setTimeout(r,100));return g===generacion&&listo();}
+function iniciar(){if(ocupado||dialogoActivo())return;detenerRespuesta();if(rec){detener();informar('voice.stopped');return;}if(!Constructor){informar('voice.unsupported',true);texto.focus();return;}if(idiomaActual()==='qu'){informar('voice.quechuaMic',true);return;}const r=new Constructor();rec=r;r.lang=idiomaActual()==='en'?'en-US':'es-PE';r.continuous=false;r.interimResults=false;r.onstart=()=>{if(rec===r){widget.dataset.vgListening='true';informar('voice.listening');}};r.onresult=e=>{if(rec!==r)return;const reconocido=e.results[0]?.[0]?.transcript?.trim();if(reconocido){texto.value=reconocido.slice(0,600);$('vg-medicion').hidden=true;informar('voice.transcribed');}else informar('voice.micError',true);};r.onerror=e=>{if(rec!==r)return;const claves:Record<string,string>={'not-allowed':'sensory.micPermission','service-not-allowed':'sensory.micPermission','audio-capture':'sensory.micDevice','network':'sensory.micNetwork','no-speech':'sensory.micSilence','language-not-supported':'voice.unsupported'};if(e.error==='aborted'){detener();informar('voice.stopped');return;}detener();informar(claves[e.error]||'voice.micError',true);};r.onend=()=>{if(rec===r){delete widget.dataset.vgListening;rec=null;controles();}};try{r.start();controles();}catch{rec=null;controles();informar('voice.micError',true);}}
+for(const b of document.querySelectorAll<HTMLButtonElement>('[data-vg-mode]'))b.addEventListener('click',()=>{if(ocupado||rec||esPublica)return;modo.value=b.dataset.vgMode||'ia';modo.dispatchEvent(new Event('change'));});
+window.addEventListener('hashchange',sincronizarAccesos);
 flotante.addEventListener('click',()=>panel.hidden?abrir():cerrar(true));$('vg-cerrar').addEventListener('click',()=>cerrar(true));hablar.addEventListener('click',iniciar);enviar.addEventListener('click',()=>void procesar());$('vg-cancelar-interpretacion').addEventListener('click',()=>{if(!ocupado||dialogoActivo())return;cancelar();$('vg-medicion').hidden=true;informar('voice.cancelled');texto.focus();});$('vg-teclado').addEventListener('click',()=>{detener();texto.focus();});modo.addEventListener('change',()=>{$('vg-medicion').hidden=true;controles();informar('voice.ready');});texto.addEventListener('input',()=>{$('vg-medicion').hidden=true;});document.addEventListener('focusin',e=>{if(editable(e.target as Element)&&!widget.contains(e.target as Node))ultimo=e.target as Campo;});document.addEventListener('volunturno:dialogo-abierto',()=>{detener();detenerRespuesta();});document.addEventListener('volunturno:idioma',()=>{detener();ejemplos();controles();vozEstado();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!dialogoActivo()&&!e.defaultPrevented){cerrar(true);e.preventDefault();}});window.addEventListener('pagehide',cancelar);
 $('vg-voz-respuesta').addEventListener('click',()=>{const activo=!preferencia('voz');establecerPreferencia('voz',activo);if(activo&&!rec)decir('sensory.speechEnabled');});
 $('vg-detener-voz').addEventListener('click',detenerRespuesta);
 document.addEventListener('volunturno:voz-cambiado',vozEstado);window.speechSynthesis?.addEventListener('voiceschanged',vozEstado);
 // Solo mostrar el asistente en vistas privadas de un rol autenticado.
-void (async()=>{if(esPublica){modo.value='comandos';modo.hidden=true;$('vg-modo-label').hidden=true;$('vg-publico-nota').hidden=false;marcarTexto($('vg-subtitulo'),'homeCompact.voiceTitle');marcarTexto($('vg-etiqueta'),'homeCompact.voiceButton');marcarTexto($('vg-estado'),'homeCompact.voiceReady');widget.hidden=false;ejemplos();aplicarTraducciones();controles();return;}if(!['admin','coordinador','voluntario'].some(paginaRol))return;try{const s=await sesion();if(!paginaRol(s.rol))return;rol=s.rol;uid=s.uid;widget.hidden=false;ejemplos();aplicarTraducciones();controles();if(ruta==='/crear-turno'){let raw:string|null=null;try{raw=sessionStorage.getItem(llave);sessionStorage.removeItem(llave);}catch{}if(!raw)return;const p=leerTransferencia(raw,uid);if(!p)return;const hasta=Date.now()+15000;while(!formDisponible()&&Date.now()<hasta)await new Promise(r=>setTimeout(r,100));if(formDisponible()&&aplicarTurno(p,true))mostrarAplicado();else{abrir();informar('voice.invalidForm',true);}}}catch{/* No hay sesión válida o el backend no responde. No habilitar comandos. */}})();
+void (async()=>{if(esPublica){modo.value='comandos';modo.hidden=true;$('vg-modo-label').hidden=true;$('vg-publico-nota').hidden=false;marcarTexto($('vg-subtitulo'),'homeCompact.voiceTitle');marcarTexto($('vg-etiqueta'),'homeCompact.voiceButton');marcarTexto($('vg-estado'),'homeCompact.voiceReady');widget.hidden=false;ejemplos();aplicarTraducciones();controles();return;}if(!['admin','coordinador','voluntario'].some(paginaRol))return;try{const s=await sesion();if(!paginaRol(s.rol))return;rol=s.rol;uid=s.uid;modo.value='ia';widget.hidden=false;ejemplos();aplicarTraducciones();controles();let pendiente:string|null=null;try{const raw=sessionStorage.getItem(llaveContinuidad);sessionStorage.removeItem(llaveContinuidad);pendiente=leerContinuidad(raw,rol,uid,ruta+location.hash);}catch{}if(pendiente){abrir();modo.value='comandos';texto.value=pendiente;controles();void procesar();return;}if(ruta==='/crear-turno'){let raw:string|null=null;try{raw=sessionStorage.getItem(llave);sessionStorage.removeItem(llave);}catch{}if(!raw)return;const p=leerTransferencia(raw,uid);if(!p)return;const hasta=Date.now()+15000;while(!formDisponible()&&Date.now()<hasta)await new Promise(r=>setTimeout(r,100));if(formDisponible()&&aplicarTurno(p,true))mostrarAplicado();else{abrir();informar('voice.invalidForm',true);}}}catch{/* No hay sesión válida o el backend no responde. No habilitar comandos. */}})();
 </script>
