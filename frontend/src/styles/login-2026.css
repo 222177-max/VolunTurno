@@ -158,3 +158,15 @@ html[data-vt-paleta]:not([data-vt-paleta="normal"]) .vt-access-page--uniform .vt
 @media (forced-colors:active) {
   .vt-access-page--uniform .vt-access-frame .vt-ui-input { background-image: none; }
 }
+
+/* Cierre IHC: ajustes de espacio, sin ocultar contenido. */
+@media (min-width:801px) and (max-height:960px) {
+ .vt-access-page--uniform .vt-access-main{padding-block:.65rem;}
+ .vt-access-page--uniform .vt-access-frame .vt-access-story{padding:1.15rem;gap:.85rem;}
+ .vt-access-page--uniform .vt-login-photo{aspect-ratio:16/10;max-height:clamp(11rem,34vh,19rem);}
+ .vt-access-page--uniform .vt-access-frame .vt-access-form{padding-block:1rem;}
+ .vt-access-page--uniform .vt-access-frame :is(.login-card,.registro-card,.recuperar-card){gap:.55rem;}
+ .vt-access-page--uniform .vt-access-frame :is(.login-card,.registro-card) fieldset{gap:.5rem;}
+ .vt-access-page--uniform .vt-access-frame .vt-google{gap:.4rem;}
+ .vt-access-page--uniform .vt-access-frame .vt-access-roles{padding:.45rem .65rem;}
+}

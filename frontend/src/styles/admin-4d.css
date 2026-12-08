@@ -152,3 +152,8 @@ html.vt-alto-contraste body .vt-admin .vt-admin-ring-layout,html[data-vt-paleta]
 html.vt-alto-contraste body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row{grid-template-columns:minmax(0,1fr) auto}
 html.vt-alto-contraste body .vt-admin .vt-admin-ring-legend progress,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring-legend progress{display:block;grid-column:1/-1}
 @media(forced-colors:active){html body .vt-admin .vt-admin-ring,html body .vt-admin .vt-admin-ring-dot{display:none}html body .vt-admin .vt-admin-ring-layout{display:block}html body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row{grid-template-columns:minmax(0,1fr) auto}html body .vt-admin .vt-admin-ring-legend progress{display:block;grid-column:1/-1}}
+
+/* Cierre IHC: ajustes de espacio, sin ocultar contenido. */
+html body .vt-admin .vt-admin-titlebar .vt-admin-page-title{flex:0 1 auto;width:fit-content;max-width:100%;overflow-wrap:anywhere;}
+html body .vt-admin .vt-admin-titlebar #admin-refresh{margin-inline-start:auto;}
+html body .vt-admin .vt-admin-titlebar .vt-admin-page-title:focus{outline:2px solid var(--vt-ring);outline-offset:3px;}

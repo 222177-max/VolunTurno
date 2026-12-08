@@ -173,3 +173,52 @@ html body .vt-admin #admin-estado[data-estado-ui=loading]{position:fixed;inset:a
  html body #vt-dias .vt-esqueleto{height:1.75rem;margin-bottom:0;}
  html body #vt-dias .vt-agenda-dia-vacio{min-height:1.75rem;align-content:center;}
 }
+
+
+/* Asistente integrado en encabezados de escritorio. */
+html body [data-vt-mobile-voice]:has(#vg-widget[data-vt-voice-desktop=true]){
+  display:inline-flex;
+  align-items:center;
+  min-width:0;
+  max-width:100%;
+  width:auto;
+}
+
+html body [data-vt-mobile-voice] #vg-widget[data-vt-voice-desktop=true]{
+  position:relative;
+  inset:auto;
+  display:inline-flex;
+  width:auto;
+  z-index:auto;
+}
+
+html body #vg-widget[data-vt-voice-desktop=true][hidden]{
+  display:none!important;
+}
+
+html body #vg-widget[data-vt-voice-desktop=true] #vg-flotante{
+  width:auto;
+  min-height:44px;
+  padding:.55rem .85rem;
+  border-radius:.65rem;
+  box-shadow:none;
+  font-size:.875rem;
+}
+
+html body #vg-widget[data-vt-voice-desktop=true] #vg-panel{
+  position:absolute;
+  top:calc(100% + .75rem);
+  right:0;
+  bottom:auto;
+  left:auto;
+  width:min(25rem,calc(100vw - 2rem));
+  max-height:min(65dvh,36rem);
+  z-index:70;
+}
+
+html body :is(.vt-shared-header,.vt-portal-header):has(
+  #vg-widget[data-vt-voice-desktop=true] #vg-panel:not([hidden])
+){
+  z-index:70;
+  overflow:visible;
+}

@@ -1,4 +1,5 @@
 ---
+import CreditosFotograficos from "./CreditosFotograficos.astro";
 import { API_BASE } from '../utils/api-base.mjs';
 import '../styles/catalogo-publico.css';
 import '../styles/participacion-publica.css';
@@ -41,6 +42,7 @@ const etiquetas = ['Medio ambiente','Rescate','Apoyo social','Educación','Salud
       <div id="vt-catalogo-grid" class="vt-catalogo-grid" aria-busy={voluntario ? "true" : undefined}>{voluntario && [1,2,3].map(()=><div class="vt-ui-skeleton vt-evento-skeleton" aria-hidden="true"></div>)}</div>
       <nav id="vt-paginas" class="vt-paginas" aria-label="Páginas de eventos" data-i18n-aria-label="catalogo.paginas" hidden><button id="vt-pagina-anterior" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.anterior">Anterior</button><span id="vt-pagina-actual"></span><button id="vt-pagina-siguiente" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.siguiente">Siguiente</button></nav>
     </div>
+    <CreditosFotograficos />
     <noscript><p data-i18n="catalogo.javascript">Activa JavaScript para consultar los eventos.</p></noscript>
   </section>
   <section id="organizaciones-publicas" class="vt-org-section" aria-labelledby="vt-org-title">

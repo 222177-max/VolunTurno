@@ -21,9 +21,18 @@ export function iniciarNavegacionMovil(doc, win) {
   const widget=doc.getElementById('vg-widget');
   const slot=doc.querySelector('[data-vt-mobile-voice]');
   if(widget&&slot){
-    const marker=doc.createComment('voice-home');widget.before(marker);
+
     const media=win.matchMedia(doc.querySelector('.vt-admin')?'(max-width: 1023px)':'(max-width: 56rem)');
-    const place=()=>{if(media.matches){slot.append(widget);widget.dataset.vtMobileInline='true';}else{marker.after(widget);delete widget.dataset.vtMobileInline;}};
+    const place=()=>{
+      if(widget.parentNode!==slot)slot.append(widget);
+      if(media.matches){
+        widget.dataset.vtMobileInline='true';
+        delete widget.dataset.vtVoiceDesktop;
+      }else{
+        delete widget.dataset.vtMobileInline;
+        widget.dataset.vtVoiceDesktop='true';
+      }
+    };
     media.addEventListener('change',place);place();
   }
 }
