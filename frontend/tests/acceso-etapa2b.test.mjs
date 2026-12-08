@@ -10,7 +10,15 @@ test('tres formularios comparten plantilla sin consultas decorativas',()=>{
  for(const page of ['login','registro','recuperar']) assert.match(read('pages/'+page+'.astro'),/<MarcoAcceso/);
 });
 test('registro conserva politica, activa cuenta y no confirma entrega SMTP',()=>{
- const s=read('pages/registro.astro');assert.match(s,/new TextEncoder\(\).encode\(password.value\).length>72/);assert.match(s,/solicitarEnlace\('registro-enlace'/);assert.match(read('pages/activar-cuenta.astro'),/solicitarEnlace\('activar-enlace'/);assert.doesNotMatch(s,/id="codigo-form"/);
+ const s=read('pages/registro.astro');assert.match(s,/new TextEncoder\(\).encode\(password.value\).length>72/);assert.match(s,/enviarRegistro\('registro-codigo'/);
+ assert.match(s,/enviarRegistro\('verificar-codigo'/);
+ assert.match(s,/enviarRegistro\('activar-cuenta'/);
+ assert.match(s,/id="codigo-form"/);
+ assert.match(s,/id="perfil-form"/);
+ assert.match(s,/autocomplete="one-time-code"/);
+ assert.match(s,/etapa!==3\|\|!token/);
+ assert.doesNotMatch(s,/solicitarEnlace\('registro-enlace'/);
+ assert.match(read('pages/activar-cuenta.astro'),/solicitarEnlace\('activar-enlace'/);
  assert.equal(passwordValido('Aa1!'+ 'x'.repeat(69)),false);
  for(const lang of ['es','en','qu']){ const r=JSON.parse(read('i18n/'+lang+'.json')).register;assert.ok(r.passwordTooLong);assert.doesNotMatch(r.policy,/bytes/); }
  assert.equal(JSON.parse(read('i18n/es.json')).register.recipient,'Correo indicado');

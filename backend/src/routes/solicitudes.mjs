@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { limiteIp as rateLimit } from '../services/limite-ip.mjs';
 import db from '../config/db.mjs';
 import { verificarSesion } from './auth.mjs';
 import { ErrorSolicitud, crearSolicitud, responderSolicitud, resumenSolicitudes } from '../services/solicitudes.mjs';

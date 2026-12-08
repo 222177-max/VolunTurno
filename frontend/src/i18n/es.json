@@ -47,9 +47,18 @@
       "solicitudes": "Solicitudes de ingreso"
     },
     "page": {
-      "reemplazos-solicitudes": {"title": "Solicitudes de reemplazo", "description": "Supervisa solicitudes y propone reemplazos."},
-      "solicitudes-eventos": {"title": "Solicitudes de eventos", "description": "Gestiona las solicitudes de participación de tus voluntarios."},
-      "turnos-gestion": {"title": "Mis turnos", "description": "Consulta todos los turnos creados en tu organización."},
+      "reemplazos-solicitudes": {
+        "title": "Solicitudes de reemplazo",
+        "description": "Supervisa solicitudes y propone reemplazos."
+      },
+      "solicitudes-eventos": {
+        "title": "Solicitudes de eventos",
+        "description": "Gestiona las solicitudes de participación de tus voluntarios."
+      },
+      "turnos-gestion": {
+        "title": "Mis turnos",
+        "description": "Consulta todos los turnos creados en tu organización."
+      },
       "dashboard": {
         "title": "Panel principal",
         "description": "Resumen de actividad y tareas prioritarias."
@@ -586,7 +595,6 @@
     "httpError": "Error HTTP {codigo}",
     "serverDetail": "{mensaje} · Detalle del servidor: {detalle}",
     "loadingOrg": "Cargando organización...",
-    "orgUnavailable": "No se pudo consultar la organización.",
     "orgUnavailable": "Organización no disponible",
     "errors": {
       "role": "Solo los coordinadores pueden gestionar reemplazos.",
@@ -1520,7 +1528,7 @@
     "haveAccount": "Ya tengo una cuenta",
     "invalidEmail": "Escribe un correo electrónico válido.",
     "sent": "Si el correo puede registrarse, recibirás un código. Revisa también el correo no deseado.",
-    "activateTitle": "Tu cuenta está lista",
+    "activateTitle": "Activa tu cuenta",
     "activateIntro": "Completa tus datos y elige tu contraseña definitiva.",
     "policy": "Mínimo 12 caracteres, una mayúscula, una minúscula, un número y un símbolo.",
     "confirm": "Confirmar contraseña",
@@ -1560,7 +1568,13 @@
     "linkActivating": "Activando tu cuenta…",
     "linkConfirm": "Confirma tus datos",
     "linkSuccess": "¡Ya eres parte de VolunTurno!",
-    "linkContinue": "Comenzar"
+    "linkContinue": "Comenzar",
+    "otpStep1": "Paso 1 de 3 · Correo",
+    "otpStep2": "Paso 2 de 3 · Verificación",
+    "otpStep3": "Paso 3 de 3 · Tu perfil",
+    "otpIntro": "Primero verifica tu correo. Luego completa tu perfil.",
+    "otpVerifyIntro": "Ingresa el código de seis dígitos enviado a tu correo.",
+    "otpSuccess": "¡Tu cuenta está lista!"
   },
   "membership": {
     "adminMonitor": "Supervisión de membresías",

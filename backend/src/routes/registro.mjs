@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { randomBytes } from 'node:crypto';
 import { contextoCorreo, enlaceCuenta } from '../services/enlaces-cuenta.mjs';
 import { datosRegistroEnlace, sellarRegistro, abrirRegistro } from '../services/registro-enlace.mjs';
-import { rateLimit } from 'express-rate-limit';
+import { limiteIp as rateLimit } from '../services/limite-ip.mjs';
 import db from '../config/db.mjs';
 import { correoRegistro, datosActivacion, solicitarRegistro, activarRegistro, configuracionRegistro } from '../services/registro.mjs';
 import { emitirCodigo, comprobarCodigo, codigoValido } from '../services/codigos-registro.mjs';

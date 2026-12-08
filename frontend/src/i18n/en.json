@@ -47,9 +47,18 @@
       "solicitudes": "Membership requests"
     },
     "page": {
-      "reemplazos-solicitudes": {"title": "Replacement requests", "description": "Review requests and propose replacements."},
-      "solicitudes-eventos": {"title": "Event requests", "description": "Manage participation requests from your volunteers."},
-      "turnos-gestion": {"title": "My shifts", "description": "View all shifts created in your organization."},
+      "reemplazos-solicitudes": {
+        "title": "Replacement requests",
+        "description": "Review requests and propose replacements."
+      },
+      "solicitudes-eventos": {
+        "title": "Event requests",
+        "description": "Manage participation requests from your volunteers."
+      },
+      "turnos-gestion": {
+        "title": "My shifts",
+        "description": "View all shifts created in your organization."
+      },
       "dashboard": {
         "title": "Dashboard",
         "description": "Overview of activities and priority tasks."
@@ -586,7 +595,6 @@
     "httpError": "HTTP error {codigo}",
     "serverDetail": "{mensaje} · Server detail: {detalle}",
     "loadingOrg": "Loading organization...",
-    "orgUnavailable": "Could not load the organization.",
     "orgUnavailable": "Organization unavailable",
     "errors": {
       "role": "Only coordinators can manage replacements.",
@@ -1520,7 +1528,7 @@
     "haveAccount": "I already have an account",
     "invalidEmail": "Enter a valid email address.",
     "sent": "If this email is eligible, you will receive a code. Check your spam folder too.",
-    "activateTitle": "Your account is ready",
+    "activateTitle": "Activate your account",
     "activateIntro": "Complete your details and choose your permanent password.",
     "policy": "At least 12 characters, uppercase, lowercase, a number and a symbol.",
     "confirm": "Confirm password",
@@ -1560,7 +1568,13 @@
     "linkActivating": "Activating your account…",
     "linkConfirm": "Confirm your details",
     "linkSuccess": "Welcome to VolunTurno!",
-    "linkContinue": "Get started"
+    "linkContinue": "Get started",
+    "otpStep1": "Step 1 of 3 · Email",
+    "otpStep2": "Step 2 of 3 · Verification",
+    "otpStep3": "Step 3 of 3 · Your profile",
+    "otpIntro": "Verify your email first, then complete your profile.",
+    "otpVerifyIntro": "Enter the six-digit code sent to your email.",
+    "otpSuccess": "Your account is ready!"
   },
   "membership": {
     "adminMonitor": "Membership oversight",

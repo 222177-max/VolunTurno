@@ -47,9 +47,18 @@
       "solicitudes": "Yaykunapaq mañakuykuna"
     },
     "page": {
-      "reemplazos-solicitudes": {"title": "Solicitudes de reemplazo", "description": "Supervisa solicitudes y propone reemplazos."},
-      "solicitudes-eventos": {"title": "Ruwanapaq mañakuykuna", "description": "Yanapaq runakunapa mañakuykunata kamachiy."},
-      "turnos-gestion": {"title": "Turnoykuna", "description": "Organizacionniykipi kamasqa llapan turnokunata qaway."},
+      "reemplazos-solicitudes": {
+        "title": "Solicitudes de reemplazo",
+        "description": "Supervisa solicitudes y propone reemplazos."
+      },
+      "solicitudes-eventos": {
+        "title": "Ruwanapaq mañakuykuna",
+        "description": "Yanapaq runakunapa mañakuykunata kamachiy."
+      },
+      "turnos-gestion": {
+        "title": "Turnoykuna",
+        "description": "Organizacionniykipi kamasqa llapan turnokunata qaway."
+      },
       "dashboard": {
         "title": "Qallariy qawana",
         "description": "Ruraykunapa chaymanta ñawpaq llamkaykunapa willakuynin."
@@ -586,7 +595,6 @@
     "httpError": "HTTP pantay {codigo}",
     "serverDetail": "{mensaje} · Servidorpa willakuynin: {detalle}",
     "loadingOrg": "Huñunakuyninta apamuchkan...",
-    "orgUnavailable": "Huñuta manam apamuyta atikunchu.",
     "orgUnavailable": "Huñunakuy mana tarikunchu",
     "errors": {
       "role": "Kamachiqkunallam tikraqkunata kamachiyta atinku.",
@@ -1520,7 +1528,7 @@
     "haveAccount": "Cuentayña kan",
     "invalidEmail": "Allin correota qillqay.",
     "sent": "Correo allin kaptin códigota chaskinki. Mana munasqa correokunatapas qaway.",
-    "activateTitle": "Cuentayki kichasqaña",
+    "activateTitle": "Cuentaykita kichay",
     "activateIntro": "Willakuyniykita huntachiy, tukuy pacha kichanaykita akllay.",
     "policy": "12 sanampamanta aswan; hatun sanampa, uchuy sanampa, yupay, huk rikuchina.",
     "confirm": "Kichanata chiqaqchay",
@@ -1560,7 +1568,13 @@
     "linkActivating": "Activando tu cuenta…",
     "linkConfirm": "Confirma tus datos",
     "linkSuccess": "¡Ya eres parte de VolunTurno!",
-    "linkContinue": "Comenzar"
+    "linkContinue": "Comenzar",
+    "otpStep1": "Paso 1 de 3 · Correo",
+    "otpStep2": "Paso 2 de 3 · Verificación",
+    "otpStep3": "Paso 3 de 3 · Tu perfil",
+    "otpIntro": "Primero verifica tu correo. Luego completa tu perfil.",
+    "otpVerifyIntro": "Ingresa el código de seis dígitos enviado a tu correo.",
+    "otpSuccess": "¡Tu cuenta está lista!"
   },
   "membership": {
     "adminMonitor": "Organización ukhuman yaykuyta qhawariy",

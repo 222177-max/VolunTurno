@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { limiteIp as rateLimit } from '../services/limite-ip.mjs';
 import bcrypt from 'bcryptjs';
 import dbReal from '../config/db.mjs';
 import { configuracionRegistro } from '../services/registro.mjs';

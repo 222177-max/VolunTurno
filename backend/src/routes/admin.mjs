@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
-import { rateLimit } from 'express-rate-limit';
+import { limiteIp as rateLimit } from '../services/limite-ip.mjs';
 import db from '../config/db.mjs';
 import { verificarSesion } from './auth.mjs';
 

@@ -1,7 +1,7 @@
     import { Router } from 'express';
     import bcrypt from 'bcryptjs';
     import jwt from 'jsonwebtoken';
-    import { rateLimit } from 'express-rate-limit';
+    import { limiteIp as rateLimit } from '../services/limite-ip.mjs';
     import db from '../config/db.mjs';
 import registroRouter from './registro.mjs';
 import recuperacionRouter from './recuperacion.mjs';
