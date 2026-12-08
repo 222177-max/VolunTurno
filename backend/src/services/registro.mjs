@@ -1,3 +1,4 @@
+import { opcionesBrevo } from './correo-brevo.mjs';
 import { randomBytes, createHash } from 'node:crypto';
 
 export const hashToken = token => createHash('sha256').update(token).digest('hex');
@@ -65,6 +66,7 @@ export function configuracionRegistro(env, ip, origin) {
   if(env.NODE_ENV==='production'&&url.protocol!=='https:')return null;
   const modo=env.REGISTRO_CORREO_MODO;
   if(modo==='terminal'&&env.NODE_ENV!=='production'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(ip)&&['localhost','127.0.0.1','[::1]'].includes(url.hostname))return {modo,base:url.origin};
+  if(modo==='brevo'){try{opcionesBrevo(env);return {modo,base:url.origin};}catch{return null;}}
   if(modo==='smtp'&&env.SMTP_HOST&&env.SMTP_FROM&&env.SMTP_USER&&env.SMTP_PASS&&['465','587'].includes(String(env.SMTP_PORT||587)))return {modo,base:url.origin};
   return null;
 }

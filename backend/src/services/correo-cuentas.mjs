@@ -1,3 +1,4 @@
+import { enviarBrevo } from './correo-brevo.mjs';
 import { enlaceCorreoValido } from './enlaces-cuenta.mjs';
 import { readFile } from 'node:fs/promises';
 import nodemailer from 'nodemailer';
@@ -104,7 +105,7 @@ export function opcionesSMTP(env) {
 
 export async function enviarCorreoCuenta(datos, conf, {
   env = process.env, crearTransporte = nodemailer.createTransport,
-  leerLogo = () => readFile(LOGO), escribirLocal = mensaje => console.log(mensaje)
+  leerLogo = () => readFile(LOGO), escribirLocal = mensaje => console.log(mensaje), solicitar = globalThis.fetch
 } = {}) {
   // La ruta ya valida IP y Origin. Esta segunda barrera impide activar el modo local en producción.
   if (conf?.modo === 'terminal') {
@@ -116,6 +117,11 @@ export async function enviarCorreoCuenta(datos, conf, {
     const etiqueta = datos.tipo === 'recuperacion' ? 'RECUPERACION' : 'REGISTRO';
     escribirLocal(`[${etiqueta} LOCAL — ${datos.correo}; dato privado de prueba] ${datoPrivado}`);
     return { modo: 'terminal' };
+  }
+  // Brevo conserva la plantilla HTML con marca textual, sin adjuntos CID.
+  if (conf?.modo === 'brevo') {
+    if (env.REGISTRO_CORREO_MODO !== 'brevo') throw new Error('CORREO_MODO_NO_CONFIGURADO');
+    return enviarBrevo(crearMensajeCuenta(datos), env, solicitar);
   }
   if (conf?.modo !== 'smtp') throw new Error('CORREO_MODO_NO_CONFIGURADO');
   const opciones = opcionesSMTP(env);
@@ -135,7 +141,7 @@ export async function enviarCorreoCuenta(datos, conf, {
 // Cola acotada del proceso: nunca se imprime el mensaje, destinatario, token ni error.message.
 // Una caída puede perder mensajes pendientes; el usuario puede solicitar otro tras 60 s.
 export function crearColaCorreos({ maximo = 40, concurrencia = 2,
-  registrarError = () => console.error('Correo de cuenta: envío no completado; revisa la configuración SMTP.')
+  registrarError = () => console.error('Correo de cuenta: envío no completado; revisa la configuración del transporte.')
 } = {}) {
   let ocupados = 0, activos = 0;
   const pendientes = [];
