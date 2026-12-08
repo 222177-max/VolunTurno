@@ -80,3 +80,47 @@ html[data-vt-portal-vista="turnos"] .vt-portal-vistas > :is(.vt-portal-hero,.vt-
 .vt-portal-shell #sol-vinculo{min-block-size:2.75rem;}
 .vt-portal-shell #sol-estado{min-block-size:1.75rem;}
 @media(max-width:680px){.vt-portal-shell #vt-catalogo-grid .vt-evento-skeleton{height:clamp(22rem,95vw,29rem);}}
+
+/* Mejoras finales IHC: inicio privado, sin alterar las vistas por fragmento. */
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-vistas{gap:1.05rem;min-width:0}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr);min-height:0;border-radius:1.15rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero-copy{padding:clamp(1.15rem,2.5vw,1.8rem);min-block-size:10.5rem;gap:.65rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero h2{font-size:clamp(1.65rem,2.7vw,2.35rem);line-height:1.18;max-width:28ch}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero-copy>p:not(.vt-portal-eyebrow){max-width:50ch;line-height:1.55}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero .vt-ui-button{min-height:44px;white-space:normal;overflow-wrap:anywhere;gap:.65rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-emerald-art{max-height:11rem;justify-self:center}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.85rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-metric{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;gap:.8rem;min-height:7rem;padding:1rem;border-radius:1rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-metric strong{font-size:clamp(1.65rem,2.5vw,2.1rem);font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1.2}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-metric div a{min-height:44px;line-height:1.4;text-decoration:none;align-items:center;font-weight:600}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-metric div a:hover{text-decoration:underline;text-underline-offset:3px}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-metric-icon{width:2.65rem;height:2.65rem;border-radius:.8rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-quick{padding:1.15rem;border-radius:1rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-quick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.7rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-quick-grid a{min-height:4.2rem;padding:.75rem;line-height:1.4;border-radius:.8rem;transition:background .16s ease,border-color .16s ease}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-quick-grid a:focus-visible{outline:3px solid var(--vt-ring);outline-offset:2px}
+/* Catalogo compartido: solo presentacion; mantiene afiches completos y acciones reales. */
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-catalogo-grid{gap:1rem;align-items:stretch}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-evento-card{border-radius:1rem;overflow:hidden;min-width:0}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-evento-card .vt-cat-media{aspect-ratio:16/10;width:100%;border-radius:0}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-evento-card .vt-cat-media img{object-fit:contain}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-evento-copy{padding:1rem;gap:.6rem;min-width:0}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-evento-copy h3{font-size:1.05rem;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico .vt-evento-actions{border-top:1px solid var(--vt-border);padding-top:.75rem;gap:.65rem}
+.vt-portal-shell[data-portal-page="portal"] #catalogo-publico :is(.vt-filtros .vt-ui-input,.vt-evento-actions .vt-ui-button){min-height:44px;white-space:normal}
+/* Turnos propios: los estados textuales y enlaces existentes se conservan. */
+.vt-portal-shell[data-portal-page="portal"] :is(#portal-lista-turnos,#portal-lista-historial){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.8rem;align-items:stretch}
+.vt-portal-shell[data-portal-page="portal"] :is(#portal-lista-turnos,#portal-lista-historial)>:not(article){grid-column:1/-1}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-shift{margin:0;padding:1rem;border:1px solid var(--vt-border);border-radius:.8rem;align-content:start;gap:.55rem;min-width:0}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-shift:first-child{padding:1rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-shift h3{font-size:1.05rem;line-height:1.4}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-shift-link{width:100%;min-height:44px;justify-self:stretch;text-align:center}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-status{border:1px solid currentColor;max-width:100%;line-height:1.4}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-panel{border-radius:1rem;padding:1.15rem}
+.vt-portal-shell[data-portal-page="portal"] .vt-portal-panel-head{padding-bottom:.6rem;border-bottom:1px solid var(--vt-border)}
+.vt-portal-shell[data-portal-page="portal"] #portal-horarios li:not(.vt-ui-skeleton){padding:.6rem .75rem;border:1px solid var(--vt-border);border-radius:.6rem;background:var(--vt-muted);color:var(--vt-muted-foreground);overflow-wrap:anywhere}
+@media(max-width:48rem){.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero{grid-template-columns:minmax(0,1fr)}.vt-portal-shell[data-portal-page="portal"] .vt-emerald-art{display:none}.vt-portal-shell[data-portal-page="portal"] .vt-portal-hero-copy{min-block-size:0}}
+@media(max-width:40rem){.vt-portal-shell[data-portal-page="portal"] .vt-portal-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.vt-portal-shell[data-portal-page="portal"] .vt-portal-metric{grid-template-columns:minmax(0,1fr);gap:.35rem;padding:.75rem;min-height:0}.vt-portal-shell[data-portal-page="portal"] .vt-portal-quick-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:22.5rem){.vt-portal-shell[data-portal-page="portal"] .vt-portal-metrics{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.vt-portal-shell[data-portal-page="portal"] .vt-portal-quick-grid a{transition:none}}
+@media(forced-colors:active){.vt-portal-shell[data-portal-page="portal"] .vt-emerald-art{display:none}.vt-portal-shell[data-portal-page="portal"] .vt-portal-status{border-color:currentColor}}

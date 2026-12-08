@@ -21,5 +21,11 @@ test('inicio privado y acceso común respetan el rol autenticado',()=>{
 });
 test('indicadores del coordinador usan iconos SVG sin cambiar identificadores de datos',()=>{
  const s=read('pages/dashboard.astro');for(const id of ['total-turnos','total-cupos','total-personas','total-asistencias'])assert.ok(s.includes('id="'+id+'"'));
- assert.equal((s.match(/<IconoPortal nombre=/g)||[]).length,4);
+ const tarjetas = [...s.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(m => m[0]);
+
+ for (const id of ['total-turnos','total-cupos','total-personas','total-asistencias']) {
+  const indicadores = tarjetas.filter(t => t.includes('id="'+id+'"'));
+  assert.equal(indicadores.length, 1);
+  assert.equal((indicadores[0].match(/<IconoPortal nombre=/g)||[]).length, 1);
+ }
 });

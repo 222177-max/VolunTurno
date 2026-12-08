@@ -70,6 +70,14 @@ export function iniciarCatalogo(raiz,{traducir:t,traducirConDatos:td,idiomaActua
       copy.append(nodo('p','vt-evento-date',`${fechaPublica(evento.fecha,idioma())} · ${evento.hora_inicio} – ${evento.hora_fin}`));
       const ver=nodo('button','vt-ui-button vt-ui-button--outline',tr('verEvento'));ver.type='button';ver.setAttribute('aria-haspopup','dialog');ver.setAttribute('aria-label',tr('verEvento')+': '+evento.titulo);ver.addEventListener('click',()=>abrirDetalle(evento,ver));
       const actions=nodo('div','vt-evento-actions');actions.append(cap,ver);copy.append(actions);
+      // Mejora visual publica: la barra representa cupos libres, no ocupados.
+      if(!portal){
+        const barra=nodo('progress','vt-evento-disponibilidad');
+        barra.max=evento.cupos;barra.value=evento.cupos_disponibles;
+        barra.setAttribute('aria-hidden','true'); // El texto cap ya informa el valor accesible.
+        actions.insertBefore(barra,ver);
+        ver.classList.replace('vt-ui-button--outline','vt-ui-button--primary');
+      }
     }
     return copy;
   }

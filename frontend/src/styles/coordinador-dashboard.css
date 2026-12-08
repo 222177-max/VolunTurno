@@ -1,0 +1,67 @@
+/* VT: coordinador, refinamiento visual aislado al dashboard. */
+.vt-coordinator-shell #contenido-principal .vt-dashboard-overview {
+  border:1px solid var(--vt-border); border-radius:1rem;
+  padding:clamp(.85rem,2vw,1.2rem); gap:1rem;
+  background:var(--vt-card); color:var(--vt-card-foreground);
+}
+.vt-dashboard-overview #organizacion-dashboard {font-size:clamp(1.05rem,2vw,1.4rem);line-height:1.35;overflow-wrap:anywhere;}
+.vt-dashboard-overview .vt-dashboard-actions {display:flex;flex-wrap:wrap;align-items:end;gap:.65rem;min-width:0;}
+.vt-dashboard-overview .vt-dashboard-actions > div {min-width:0;}
+.vt-dashboard-overview .vt-dashboard-actions :is(button,a) {display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;white-space:normal;text-align:center;}
+.vt-dashboard-overview #rango-meses {max-width:100%;min-width:0;}
+.vt-dashboard-data {container-type:inline-size;min-width:0;}
+.vt-dashboard-data > section:first-child {grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}
+.vt-dashboard-data > section:first-child > article {
+  display:flex;flex-direction:column;min-width:0;gap:.4rem;
+  padding:clamp(.85rem,1.4vw,1.15rem);border:1px solid var(--vt-border);border-radius:1rem;
+  background:var(--vt-card);color:var(--vt-card-foreground);
+}
+.vt-dashboard-data > section:first-child > article > div:first-child {flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:.55rem;}
+.vt-dashboard-data > section:first-child > article h2 {font-weight:650;line-height:1.35;overflow-wrap:anywhere;}
+.vt-dashboard-data > section:first-child > article > p:nth-child(2) {font-size:clamp(1.75rem,3vw,2.1rem);line-height:1.2;margin-top:.3rem;}
+.vt-dashboard-data > section:first-child > article > p:last-child {line-height:1.4;margin-top:auto;padding-top:.15rem;}
+.vt-dashboard-data > div.grid {grid-template-columns:minmax(0,1fr);gap:.9rem;margin-top:.9rem;}
+.vt-dashboard-data > section[aria-labelledby],.vt-dashboard-data > div.grid > section {border:1px solid var(--vt-border);border-radius:1rem;background:var(--vt-card);color:var(--vt-card-foreground);padding:clamp(.85rem,1.7vw,1.25rem);min-width:0;box-shadow:var(--vt-shadow-sm);}
+.vt-dashboard-data section[aria-labelledby] > h2,.vt-dashboard-data section[aria-labelledby] > div:first-child h2 {font-size:1.03rem;line-height:1.4;}
+.vt-dashboard-data #grafica-mensual {align-items:end;gap:.55rem;min-height:13rem;scrollbar-width:thin;padding:.3rem .15rem .6rem;}
+.vt-dashboard-data #grafica-mensual > div {min-width:44px;gap:.35rem;}
+.vt-dashboard-data #grafica-mensual button {position:relative;isolation:isolate;border-radius:.4rem;min-width:44px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--vt-border) calc(25% - 1px),var(--vt-border) 25%);}
+.vt-dashboard-data #grafica-mensual button > span {max-width:2.2rem;border-radius:.35rem .35rem 0 0;}
+.vt-dashboard-data #grafica-mensual button:focus-visible {outline:3px solid var(--vt-ring);outline-offset:2px;}
+.vt-dashboard-data #detalle-mes {min-height:1.25rem;overflow-wrap:anywhere;}
+.vt-dashboard-data section[aria-labelledby="titulo-asignaciones"] > div {display:flex;flex-wrap:wrap;flex-direction:row;align-items:center;justify-content:center;gap:1.1rem;}
+.vt-dashboard-data #grafica-asignaciones {width:9.5rem;height:9.5rem;}
+.vt-dashboard-data #grafica-asignaciones > div {width:6.6rem;height:6.6rem;background:var(--vt-card);color:var(--vt-card-foreground);}
+.vt-dashboard-data #leyenda-asignaciones {flex:1 1 9rem;min-width:0;max-width:18rem;gap:.5rem;}
+.vt-dashboard-data #leyenda-asignaciones li {padding:.35rem 0;border-bottom:1px solid var(--vt-border);flex-wrap:wrap;}
+.vt-dashboard-data #leyenda-asignaciones li > span:first-child {min-width:0;overflow-wrap:anywhere;}
+.vt-dashboard-data :is(#lista-turnos,#lista-tareas,#dash-historial-turnos) > :is(article,div) {padding:.85rem;border-color:var(--vt-border);border-radius:.75rem;min-width:0;overflow-wrap:anywhere;}
+.vt-dashboard-data :is(#lista-turnos,#lista-tareas,#dash-historial-turnos) a {overflow-wrap:anywhere;text-underline-offset:3px;}
+.vt-dashboard-data #lista-turnos [role="progressbar"] {height:.55rem;background:var(--vt-muted);}
+.vt-dashboard-data #lista-tareas > div {border-inline-start:3px solid var(--vt-primary);}
+.vt-dashboard-data section[aria-labelledby="titulo-asistencia-general"] > div.grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+.vt-dashboard-data section[aria-labelledby="titulo-asistencia-general"] > div.grid > div {border:1px solid var(--vt-border);border-radius:.75rem;min-width:0;overflow-wrap:anywhere;}
+.vt-dashboard-data #dash-asistencia-mensual {display:grid;gap:.4rem;}
+.vt-dashboard-data #dash-asistencia-mensual > p {margin:0 0 .55rem;line-height:1.45;}
+.vt-dashboard-data #dash-asistencia-mensual > div {margin:0;}
+.vt-dashboard-data #dash-asistencia-mensual [role="img"] {height:.85rem;border:1px solid var(--vt-border);}
+.vt-dashboard-data section[aria-labelledby="titulo-historial-voluntarios"] > .overflow-x-auto {border:1px solid var(--vt-border);border-radius:.75rem;max-width:100%;overscroll-behavior-inline:contain;}
+.vt-dashboard-data section[aria-labelledby="titulo-historial-voluntarios"] th {white-space:normal;vertical-align:bottom;}
+.vt-dashboard-data #dash-historial-voluntarios td {border-bottom:1px solid var(--vt-border);}
+.vt-dashboard-data #dash-historial-voluntarios td:first-child {font-weight:600;overflow-wrap:anywhere;}
+@container (min-width:45rem) {
+  .vt-dashboard-data > section:first-child {grid-template-columns:repeat(4,minmax(0,1fr));}
+  .vt-dashboard-data > div.grid {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);}
+  .vt-dashboard-data section[aria-labelledby="titulo-asistencia-general"] > div.grid {grid-template-columns:repeat(5,minmax(0,1fr));}
+}
+@container (max-width:25rem) {
+  .vt-dashboard-data > section:first-child,.vt-dashboard-data section[aria-labelledby="titulo-asistencia-general"] > div.grid {grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:540px) {
+  .vt-dashboard-overview .vt-dashboard-actions {width:100%;align-items:stretch;}
+  .vt-dashboard-overview .vt-dashboard-actions > * {flex:1 1 100%;}
+  .vt-dashboard-overview #rango-meses {width:100%;}
+}
+@media (prefers-reduced-motion:reduce) {.vt-dashboard-data * {transition:none!important;animation:none!important;}}
+html[data-vt-movimiento="reduce"] .vt-dashboard-data * {transition:none!important;animation:none!important;}
+@media (forced-colors:active) {.vt-dashboard-data #grafica-mensual button {border:1px solid ButtonText;}.vt-dashboard-data #grafica-mensual button > span {background:Highlight;}.vt-dashboard-data #grafica-asignaciones {border:2px solid CanvasText;}}

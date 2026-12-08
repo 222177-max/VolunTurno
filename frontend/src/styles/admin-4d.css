@@ -38,3 +38,117 @@ html body .vt-admin [data-admin-view] :is(.overflow-x-auto,.vt-ihc-table){min-wi
 html .vt-admin .vt-admin-org-actions :is(a,button){min-height:44px;padding:.55rem .9rem;font-size:.875rem;white-space:normal;text-align:center}
 html .vt-admin .vt-admin-page-title:focus{outline:2px solid var(--vt-ring);outline-offset:3px;width:fit-content;max-width:100%;border-radius:4px}
 @media(max-width:600px){.vt-admin-org-actions{justify-content:flex-start;width:100%}.vt-admin-org-actions>*{flex:1 1 9rem}}
+
+/* VT: mejora visual administrativa, sin cambios de datos ni permisos. */
+html body .vt-admin #admin-indicadores {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));
+  gap:.85rem; margin-block:1rem 1.25rem; min-width:0;
+}
+html body .vt-admin #admin-indicadores > article {
+  position:relative; min-width:0; display:flex; flex-direction:column;
+  gap:.5rem; padding:1rem; border:1px solid var(--vt-border);
+  border-radius:1rem; background:var(--vt-card); color:var(--vt-card-foreground);
+  box-shadow:var(--vt-shadow-sm,none);
+}
+html body .vt-admin #admin-indicadores > article > p:first-child {
+  font-size:.84rem; line-height:1.4; font-weight:600; color:var(--vt-muted-foreground); margin:0;
+}
+html body .vt-admin #admin-indicadores > article > [id^="dato-"] {
+  font-size:clamp(1.7rem,2.6vw,2.25rem); font-weight:750; letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums; line-height:1.15; margin:.15rem 0 0;
+  overflow-wrap:anywhere;
+}
+/* Decoracion discreta, sin informacion nueva ni significado por color. */
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-admin #admin-indicadores > article {
+  border-top:3px solid var(--vt-primary);
+}
+html body .vt-admin #admin-graficos {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem; align-items:stretch; min-width:0;
+}
+html body .vt-admin #admin-graficos .vt-admin-chart {
+  border:1px solid var(--vt-border); border-radius:1rem; padding:clamp(1rem,2vw,1.35rem);
+  background:var(--vt-card); color:var(--vt-card-foreground); min-width:0;
+  box-shadow:var(--vt-shadow-sm,none);
+}
+html body .vt-admin .vt-admin-chart h2 {
+  font-size:1.03rem; font-weight:700; line-height:1.35; letter-spacing:-.02em; margin:0;
+}
+html body .vt-admin .vt-admin-chart > p {
+  font-size:.85rem; line-height:1.4; margin:.45rem 0 1rem; padding-bottom:.7rem;
+  border-bottom:1px solid var(--vt-border); color:var(--vt-muted-foreground); font-variant-numeric:tabular-nums;
+}
+html body .vt-admin .vt-admin-chart-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline;
+  gap:.4rem .75rem; margin:.85rem 0; font-size:.875rem; line-height:1.4;
+}
+html body .vt-admin .vt-admin-chart-row > strong {
+  font-weight:700; font-variant-numeric:tabular-nums; text-align:end;
+}
+html body .vt-admin .vt-admin-chart-row progress {
+  grid-column:1/-1; display:block; width:100%; height:.55rem; accent-color:var(--vt-primary);
+}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-admin .vt-admin-chart-row progress {
+  appearance:none; border:0; border-radius:999px; background:var(--vt-muted); overflow:hidden;
+}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-admin .vt-admin-chart-row progress::-webkit-progress-bar {background:var(--vt-muted);border-radius:999px}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-admin .vt-admin-chart-row progress::-webkit-progress-value {background:var(--vt-primary);border-radius:999px}
+html:not(.vt-alto-contraste):not([data-vt-paleta]:not([data-vt-paleta="normal"])) .vt-admin .vt-admin-chart-row progress::-moz-progress-bar {background:var(--vt-primary);border-radius:999px}
+html body .vt-admin #admin-graficos > .vt-ui-alert {grid-column:1/-1;}
+html body .vt-admin .vt-admin-filters {
+  padding:.85rem; background:var(--vt-muted); border:1px solid var(--vt-border); border-radius:.85rem;
+}
+html body .vt-admin .vt-admin-pagination {padding-top:.85rem; border-top:1px solid var(--vt-border); margin-top:.85rem;}
+html body .vt-admin #usuarios .overflow-x-auto {border:1px solid var(--vt-border);border-radius:.75rem;}
+html body .vt-admin #usuarios table {border-collapse:collapse; width:100%;}
+html body .vt-admin #usuarios thead th {font-weight:650;line-height:1.4; padding:.8rem;}
+html body .vt-admin #lista-usuarios td {padding:.8rem;line-height:1.5;vertical-align:middle;border-bottom:1px solid var(--vt-border);}
+html body .vt-admin #lista-usuarios tr:last-child td {border-bottom:0;}
+html body .vt-admin #lista-usuarios tr:focus-within {background:var(--vt-muted);}
+html body .vt-admin #lista-organizaciones {gap:.85rem;}
+html body .vt-admin #lista-organizaciones > article {border:1px solid var(--vt-border);border-radius:.85rem;min-width:0;}
+html body .vt-admin .vt-admin-page-title {font-weight:750;letter-spacing:-.035em;line-height:1.2;}
+@media(max-width:680px){
+  html body .vt-admin #admin-graficos {grid-template-columns:minmax(0,1fr)}
+  html body .vt-admin #admin-indicadores {grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+  html body .vt-admin #admin-indicadores > article {padding:.8rem}
+}
+@media(max-width:360px){html body .vt-admin #admin-indicadores {grid-template-columns:minmax(0,1fr)}}
+@media(forced-colors:active){
+  html body .vt-admin .vt-admin-chart-row progress {appearance:auto!important;forced-color-adjust:auto;}
+}
+/* FIN VT mejora visual administrativa */
+
+/* VT: indicadores con iconos y anillos de distribucion. */
+html body .vt-admin .vt-admin-titlebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin:1.15rem 0 .75rem;min-width:0}
+html body .vt-admin .vt-admin-titlebar .vt-admin-page-title{margin:0;min-width:0;flex:1 1 12rem}
+html body .vt-admin .vt-admin-titlebar #admin-refresh{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;flex:none}
+html body .vt-admin .vt-admin-ackbar:has(>button[hidden]){display:none}
+html body .vt-admin [data-admin-view="resumen"]{margin-top:.75rem}
+html body .vt-admin #admin-indicadores{margin-block:.75rem 1rem;gap:.75rem}
+html body .vt-admin #admin-indicadores > article{gap:.35rem;padding:.9rem;min-height:0}
+html body .vt-admin .vt-admin-metric-icon{display:inline-grid;place-items:center;align-self:flex-start;width:2.35rem;height:2.35rem;border-radius:.65rem;background:var(--vt-secondary);color:var(--vt-primary);margin-bottom:.3rem;flex:none}
+html body .vt-admin #admin-indicadores > article > p[data-admin-i18n]{font-size:.84rem;line-height:1.4;font-weight:600;margin:0;color:var(--vt-muted-foreground)}
+html body .vt-admin #admin-graficos{margin-top:.85rem;gap:.85rem}
+html body .vt-admin .vt-admin-chart{--vt-ring-0:#087e61;--vt-ring-1:#2563a6;--vt-ring-2:#bd6b12;--vt-ring-3:#7955a4;--vt-ring-4:#b54d5e;--vt-ring-5:#477b83}
+html.dark .vt-admin .vt-admin-chart{--vt-ring-0:#6bd4a9;--vt-ring-1:#82b4fa;--vt-ring-2:#f2bc6f;--vt-ring-3:#c2a1f0;--vt-ring-4:#f2a1ab;--vt-ring-5:#9ad2d9}
+html body .vt-admin .vt-admin-chart .vt-admin-ring-layout{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);gap:1rem;align-items:center}
+html body .vt-admin .vt-admin-ring{display:block;width:100%;max-width:12rem;height:auto;margin-inline:auto;overflow:visible}
+html body .vt-admin .vt-admin-ring-track{stroke:var(--vt-muted)}
+html body .vt-admin .vt-admin-ring-total{fill:var(--vt-card-foreground);font-size:26px;font-weight:750;font-variant-numeric:tabular-nums}
+.vt-admin-color-0{--vt-segment:var(--vt-ring-0)}.vt-admin-color-1{--vt-segment:var(--vt-ring-1)}.vt-admin-color-2{--vt-segment:var(--vt-ring-2)}.vt-admin-color-3{--vt-segment:var(--vt-ring-3)}.vt-admin-color-4{--vt-segment:var(--vt-ring-4)}.vt-admin-color-5{--vt-segment:var(--vt-ring-5)}
+html body .vt-admin .vt-admin-ring-segment{stroke:var(--vt-segment)}
+html body .vt-admin .vt-admin-ring-legend{min-width:0}
+html body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row{grid-template-columns:.65rem minmax(0,1fr) auto;align-items:center;gap:.5rem;margin:.7rem 0}
+html body .vt-admin .vt-admin-ring-dot{display:block;width:.65rem;height:.65rem;border-radius:50%;background:var(--vt-segment)}
+html body .vt-admin .vt-admin-ring-legend progress{display:none}
+html body .vt-admin .vt-admin-ring-legend strong{font-variant-numeric:tabular-nums}
+@media(min-width:1024px){html body .vt-admin .vt-admin-nav{width:16rem;padding-inline:.8rem}html body .vt-admin .vt-admin-nav nav a{padding:.55rem .65rem;gap:.55rem;min-height:2.75rem;font-size:.9rem}html body .vt-admin main#resumen{padding-inline:clamp(1.1rem,2.5vw,2.2rem);padding-top:1.5rem}}
+@media(max-width:1150px){html body .vt-admin .vt-admin-chart .vt-admin-ring-layout{grid-template-columns:1fr;gap:.5rem}}
+@media(max-width:680px){html body .vt-admin .vt-admin-titlebar{margin-top:.75rem}html body .vt-admin .vt-admin-metric-icon{width:2rem;height:2rem}}
+/* Preferencias: conservar barras y valores cuando el color personalizado no sea adecuado. */
+html.vt-alto-contraste body .vt-admin .vt-admin-ring,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring,html.vt-alto-contraste body .vt-admin .vt-admin-ring-dot,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring-dot{display:none}
+html.vt-alto-contraste body .vt-admin .vt-admin-ring-layout,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring-layout{display:block}
+html.vt-alto-contraste body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row{grid-template-columns:minmax(0,1fr) auto}
+html.vt-alto-contraste body .vt-admin .vt-admin-ring-legend progress,html[data-vt-paleta]:not([data-vt-paleta="normal"]) body .vt-admin .vt-admin-ring-legend progress{display:block;grid-column:1/-1}
+@media(forced-colors:active){html body .vt-admin .vt-admin-ring,html body .vt-admin .vt-admin-ring-dot{display:none}html body .vt-admin .vt-admin-ring-layout{display:block}html body .vt-admin .vt-admin-ring-legend .vt-admin-chart-row{grid-template-columns:minmax(0,1fr) auto}html body .vt-admin .vt-admin-ring-legend progress{display:block;grid-column:1/-1}}

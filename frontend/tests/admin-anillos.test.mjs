@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {segmentosAnillo,crearAnillo} from '../src/utils/admin-anillos.mjs';
+test('anillo conserva proporciones reales y total, incluso con cero',()=>{const a=segmentosAnillo([{total:21},{total:228},{total:1}]);assert.equal(a.total,250);assert.deepEqual(a.segmentos.map(x=>x.porcentaje),[8.4,91.2,.4]);assert.ok(Math.abs(a.segmentos.at(-1).offset+a.segmentos.at(-1).porcentaje-100)<1e-9);assert.equal(segmentosAnillo([{total:0}]).segmentos[0].porcentaje,0);assert.equal(segmentosAnillo([]).total,0);});
+test('SVG decorativo usa segmentos positivos y cifra real sin HTML externo',()=>{const doc={createElementNS(ns,tag){return {tag,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v;},append(n){this.children.push(n);}};}};const svg=crearAnillo([{total:0},{total:246},{total:4}],doc);assert.equal(svg.attrs['aria-hidden'],'true');assert.equal(svg.children.length,4);assert.equal(svg.children.at(-1).textContent,'250');assert.ok(Math.abs(parseFloat(svg.children[1].attrs['stroke-dasharray'])-98.4)<1e-9);});

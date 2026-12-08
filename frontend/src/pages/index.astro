@@ -31,12 +31,13 @@ const pasos = [
         <div class="vt-home-section-heading"><h2 id="vt-home-feature-title" data-i18n="publicV4.upcoming">Próximas actividades</h2><a class="vt-home-back" href="/actividades-publicas#eventos" data-i18n="catalogo.verTodos">Ver todos los eventos</a></div>
         <div id="vt-home-feature" data-api={API_BASE}>
           <p id="vt-home-status" role="status" data-i18n="catalogo.loading">Cargando eventos…</p>
-          <div id="vt-home-cards" class="vt-home-cards"></div>
           <nav id="vt-home-controls" class="vt-home-carousel-controls" aria-label="Páginas de eventos" data-i18n-aria-label="catalogo.paginas" hidden>
+            <button id="vt-home-pause" class="vt-home-btn vt-home-btn-outline" type="button">Pausar rotación</button>
             <button id="vt-home-prev" class="vt-home-btn vt-home-btn-outline" type="button" aria-label="Anterior" data-i18n-aria-label="catalogo.anterior"><span aria-hidden="true">←</span></button>
-            <span id="vt-home-position" role="status" aria-live="polite"></span>
+            <span id="vt-home-position" role="status" aria-live="off"></span>
             <button id="vt-home-next" class="vt-home-btn vt-home-btn-outline" type="button" aria-label="Siguiente" data-i18n-aria-label="catalogo.siguiente"><span aria-hidden="true">→</span></button>
           </nav>
+          <div id="vt-home-cards" class="vt-home-cards"></div>
           <button id="vt-home-retry" class="vt-home-btn vt-home-btn-outline" type="button" hidden data-i18n="membership.refresh">Actualizar</button>
         </div>
       </section>

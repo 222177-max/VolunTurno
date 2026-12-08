@@ -28,7 +28,6 @@ import CatalogoPublico from '../components/CatalogoPublico.astro';
           {id:'avisos',icon:'bell',key:'portal2026.unread',label:'Avisos sin leer',href:'/mis-notificaciones'}
         ].map(m=><div class="vt-ui-card vt-portal-metric"><span class="vt-portal-metric-icon"><IconoPortal nombre={m.icon}/></span><div><strong id={`portal-metrica-${m.id}`}>—</strong>{m.href?<a href={m.href} data-i18n={m.key}>{m.label}</a>:<span data-i18n={m.key}>{m.label}</span>}</div></div>)}
       </section>
-      <CatalogoPublico voluntario={true} />
       <section class="vt-ui-card vt-portal-quick" aria-labelledby="portal-acciones-h">
         <h2 id="portal-acciones-h" data-i18n="portal2026.quickActions">Acciones rápidas</h2>
         <div class="vt-portal-quick-grid">
@@ -40,6 +39,7 @@ import CatalogoPublico from '../components/CatalogoPublico.astro';
           ].map(a=><a href={a.ruta}><span class="vt-portal-metric-icon"><IconoPortal nombre={a.icono}/></span><span data-i18n={a.clave}>{a.texto}</span><span class="vt-quick-arrow"><IconoPortal nombre="arrow" size={17}/></span></a>)}
         </div>
       </section>
+      <CatalogoPublico voluntario={true} />
       <div id="portal-contenido" class="vt-portal-content">
         <section id="portal-turnos" tabindex="-1" class="vt-ui-card vt-portal-panel" aria-labelledby="mis-turnos-h">
           <div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="calendar"/></span><h2 id="mis-turnos-h" data-i18n="portal2026.upcoming">Próximos turnos</h2></div>

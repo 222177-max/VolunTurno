@@ -104,3 +104,28 @@ html.dark .vt-home .vt-home-btn-outline{background:var(--vt-card);color:var(--vt
 /* 4D.1: preservar el arte completo y reservar espacio durante la consulta. */
 .vt-home-card-photo{aspect-ratio:16/9;object-fit:contain;background:var(--vt-muted);}
 .vt-home-card-skeleton{min-height:16rem;border-radius:1rem;}
+
+/* Mejoras IHC: carrusel automatico de portada, sin afectar el catalogo. */
+.vt-home #vt-home-feature{min-width:0;}
+.vt-home #vt-home-controls{justify-content:flex-end;gap:8px;margin:0 0 14px;flex-wrap:wrap;}
+.vt-home #vt-home-controls .vt-home-btn{width:auto;min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;font-size:.88rem;box-shadow:none;}
+.vt-home #vt-home-controls :is(#vt-home-prev,#vt-home-next){width:44px;padding:0;font-size:1.35rem;}
+.vt-home #vt-home-controls button[aria-disabled="true"]{opacity:.5;cursor:default;transform:none;}
+.vt-home #vt-home-position{min-width:62px;text-align:center;font-variant-numeric:tabular-nums;}
+.vt-home #vt-home-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;min-width:0;overflow:clip;padding:2px 2px 12px;}
+.vt-home #vt-home-cards .vt-home-card{border-radius:18px;box-shadow:0 5px 12px rgb(15 23 42 / .05);display:flex;flex-direction:column;}
+.vt-home #vt-home-cards .vt-home-card-photo{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center;background:var(--vt-muted);}
+.vt-home #vt-home-cards .vt-home-card-body{padding:18px;gap:5px;flex:1;}
+.vt-home #vt-home-cards .vt-home-card h3{font-size:1.12rem;font-weight:750;line-height:1.35;margin:0 0 5px;}
+.vt-home #vt-home-cards .vt-home-card p{margin:0;line-height:1.5;}
+.vt-home #vt-home-cards .vt-home-cap{font-weight:700;color:var(--vt-primary);margin:6px 0 10px;}
+.vt-home #vt-home-cards .vt-home-card-body .vt-home-back{display:flex;justify-content:center;width:100%;margin-top:auto;border:1px solid var(--vt-border);border-radius:10px;padding:8px 12px;box-sizing:border-box;text-decoration:none;}
+.vt-home #vt-home-cards .vt-home-card-body .vt-home-back:hover{background:var(--vt-secondary);border-color:var(--vt-primary);}
+.vt-home #vt-home-cards .vt-home-card-body .vt-home-back:focus-visible{outline:3px solid var(--vt-ring);outline-offset:-3px;}
+.vt-home #vt-home-cards[data-direccion="siguiente"] .vt-home-card{animation:vt-home-entra-derecha .42s ease-out both;}
+.vt-home #vt-home-cards[data-direccion="anterior"] .vt-home-card{animation:vt-home-entra-izquierda .42s ease-out both;}
+@keyframes vt-home-entra-derecha{from{transform:translateX(12%);opacity:.45}to{transform:translateX(0);opacity:1}}
+@keyframes vt-home-entra-izquierda{from{transform:translateX(-12%);opacity:.45}to{transform:translateX(0);opacity:1}}
+@media(max-width:980px){.vt-home #vt-home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:680px){.vt-home #vt-home-cards{grid-template-columns:minmax(0,1fr);}.vt-home #vt-home-controls{justify-content:center;}.vt-home #vt-home-cards .vt-home-card-body{padding:16px;}}
+@media(prefers-reduced-motion:reduce){.vt-home #vt-home-cards .vt-home-card{animation:none!important;transition:none!important;}}
