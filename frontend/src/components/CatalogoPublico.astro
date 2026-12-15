@@ -10,6 +10,7 @@ const base = API_BASE;
 const etiquetas = ['Medio ambiente','Rescate','Apoyo social','Educación','Salud','Otros'];
 ---
 <div class="vt-catalogo" id="catalogo-publico" data-api={base} data-voluntario={String(voluntario)}>
+  <p class="vt-ui-alert vt-ui-alert--info my-3 rounded-lg border p-3 text-sm" data-i18n="auditClosing.demo">Entorno de demostración: los eventos y organizaciones de ejemplo no son convocatorias reales.</p>
   <section class="vt-banner" id="eventos-destacados" aria-labelledby="vt-banner-title" hidden>
     <h2 class={voluntario?"mb-4":"vt-cat-sr"} id="vt-banner-title" data-i18n="catalogo.destacados">Eventos destacados</h2>
     <div class="vt-banner-stage" id="vt-banner-stage" role="group" aria-roledescription="carrusel" aria-label="Eventos destacados" data-i18n-aria-label="catalogo.destacados">

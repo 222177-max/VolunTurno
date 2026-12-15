@@ -69,7 +69,7 @@
       },
       "crear-turno": {
         "title": "Turnuta ruray",
-        "description": "Kimsa ruraypi turnuta allichay; qaway hinaspa riqsichiy."
+        "description": "Turnupa willakuyninta huntachiy, qaway hinaspa riqsichiy."
       },
       "personal": {
         "title": "Llamkaq runakuna",
@@ -177,11 +177,11 @@
     "error": "Pantay · Allinchay",
     "realNote": "Tikraysqa willakuykunata waqaychachkan.",
     "demoNote": "Qawachiylla: mana waqaychakunchu.",
-    "stepsNav": "Turnuta ruranapaq kimsantin puriykuna",
-    "step1": "1 Hatun willakuy",
+    "stepsNav": "Turnuta ruranapaq iskay puriykuna",
+    "step1": "1 Turnupa willakuynin",
     "step2": "2 Llankaqkuna, ruwaykunapas",
-    "step3": "3 Qaway hinaspa riqsichiy",
-    "stepCounter": "{n} puriy, 3-manta",
+    "step3": "2 Qaway hinaspa riqsichiy",
+    "stepCounter": "Iskaymanta {n} kaq ruway",
     "loadingInfo": "Willakuyta apamuchkan...",
     "saved": "Turnu waqaychasqa",
     "viewCalendar": "Pacha yupaypi qaway",
@@ -1569,12 +1569,12 @@
     "linkConfirm": "Confirma tus datos",
     "linkSuccess": "¡Ya eres parte de VolunTurno!",
     "linkContinue": "Comenzar",
-    "otpStep1": "Paso 1 de 3 · Correo",
-    "otpStep2": "Paso 2 de 3 · Verificación",
-    "otpStep3": "Paso 3 de 3 · Tu perfil",
-    "otpIntro": "Primero verifica tu correo. Luego completa tu perfil.",
-    "otpVerifyIntro": "Ingresa el código de seis dígitos enviado a tu correo.",
-    "otpSuccess": "¡Tu cuenta está lista!"
+    "otpStep1": "1 kaq · Correo",
+    "otpStep2": "2 kaq · Chiqaqchay",
+    "otpStep3": "3 kaq · Willakuyniyki",
+    "otpIntro": "Ñawpaqta correoykita chiqaqchay. Chaymanta willakuyniykita huntachiy.",
+    "otpVerifyIntro": "Correoykiman apachisqa suqta yupayniyuq códigota qillqay.",
+    "otpSuccess": "Cuentayki wakichisqaña!"
   },
   "membership": {
     "adminMonitor": "Organización ukhuman yaykuyta qhawariy",
@@ -1758,7 +1758,7 @@
   "homeV5": {
     "eyebrow": "ALLIN ALCHASQA YANAPAKUY",
     "hero1": "Pachaykita tinkichiy",
-    "hero2": "allin ruwaykunawan",
+    "hero2": "allin tikray",
     "lead": "Aylluykipi yanapanakuy ruwaykunata kamachiy, chaypi llamkay.",
     "join": "Yanapakuq hina qillqakuy",
     "discover": "Imayna llamkasqanta riqsiy",
@@ -1766,11 +1766,11 @@
     "tag": "Huchuy ruwanakuna, hatun tikraykuna",
     "benefitsLabel": "VolunTurnupa allinkayninkuna",
     "benefit1": "Ruwaykunata tariy",
-    "benefit1Desc": "Ruwaykunapi yanapakuy.",
+    "benefit1Desc": "Ruwaykunata maskay.",
     "benefit2": "Huñukunawan llamkay",
     "benefit2Desc": "Aylluykipa ruwayninkunata yanapay.",
     "benefit3": "Allin ruwayta ruray",
-    "benefit3Desc": "Ruwaykunawan yanapay.",
+    "benefit3Desc": "Yanapanapaq atiykunata riqsiy.",
     "benefit4": "Waqaychasqa yaykuy",
     "benefit4Desc": "Cuentayki, atiykunaykipas waqaychasqan.",
     "how": "Imayna llamkan?",
@@ -2368,5 +2368,16 @@
     "clearFilters": "Maskana akllaykunata pichay",
     "samHelp": "SAM nisqa 1-manta 5-kama kusikuyta, rikchariyta, kamachiyta tupun. Hatun rikchariyqa manam mana allin kasqanta ninchu.",
     "keepDraft": "Mana waqaychasqa datokuna kanku. Qatiptiki kay pánkapi qipankaku. Formulario-manta lluqsinki?"
+  },
+  "auditClosing": {
+    "demo": "Kayqa yachakunapaqmi: qawachina ruwaykunapas huñunakuykunapas manam chiqap waqyakuykunachu.",
+    "reviewButton": "Willakuykunata qaway →",
+    "volunteer": "Yanapaq",
+    "date": "Ruwaypa punchawnin",
+    "participation": "Yanapakuypa rikchaynin",
+    "status": "Imayna kasqan",
+    "coordPortal": "Kamachiqpa portalnin",
+    "volPortal": "Yanapaqpa portalnin",
+    "availability": "Pachaykikuna mana tupaq turnukunata ama churanapaq yanapan."
   }
 }

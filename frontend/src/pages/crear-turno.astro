@@ -7,7 +7,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 <Layout>
   <AppShell
     titulo="Crear un turno"
-    descripcion="Organiza una actividad en tres pasos, revisa los datos y publícala."
+    descripcion="Completa los datos del turno, revisa y publica."
     pagina="crear-turno"
   >
     <section id="estado-formulario" data-estado="loading" class="mb-3 rounded-lg px-4 py-3 text-sm vt42-estado vt42-loading" aria-live="polite">
@@ -17,20 +17,20 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
     <!-- INDICADORES DE LOS TRES PASOS -->
     <nav aria-label="Pasos para crear un turno" data-i18n-aria-label="shift.stepsNav" class="mb-3">
-      <ol class="grid gap-2 sm:grid-cols-3">
+      <ol class="grid gap-2 sm:grid-cols-2">
         <li><span id="indicador-1" aria-current="step" class="indicador activo" data-i18n="shift.step1">
-          1 Información general
+          1 Datos del turno
         </span></li>
-        <li><span id="indicador-2" class="indicador" data-i18n="shift.step2">
+        <li hidden><span id="indicador-2" class="indicador" data-i18n="shift.step2">
           2 Personal y funciones
         </span></li>
         <li><span id="indicador-3" class="indicador" data-i18n="shift.step3">
-          3 Revisar y publicar
+          2 Revisar y publicar
         </span></li>
       </ol>
       <p id="numero-paso"
          class="mt-2 text-right text-xs text-slate-600 dark:text-slate-300">
-        Paso 1 de 3
+        Paso 1 de 2
       </p>
     </nav>
 
@@ -167,7 +167,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
               <p id="evento-error" hidden role="alert" class="vt-ui-alert--error rounded-lg p-2 text-sm"></p>
             </fieldset>
 
-            <div class="mt-7 flex flex-wrap items-center justify-between
+            <div hidden class="mt-7 flex flex-wrap items-center justify-between
                         gap-3 border-t border-slate-200 pt-4
                         dark:border-slate-700">
               <p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="shift.nextTip">
@@ -180,7 +180,7 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
           </section>
 
           <!-- PASO 2 -->
-          <section id="paso-2" hidden aria-labelledby="titulo-2">
+          <section id="paso-2" hidden aria-labelledby="titulo-2" class="mt-6 border-t pt-5" style="border-color:var(--vt-border)">
             <h2 id="titulo-2" tabindex="-1" class="text-lg font-bold" data-i18n="shift.staff">
               Personal y funciones
             </h2>
@@ -241,10 +241,10 @@ import BotonConfirmacionMultimodal from '../components/BotonConfirmacionMultimod
 
             <div class="mt-7 flex justify-between gap-3 border-t
                         border-slate-200 pt-4 dark:border-slate-700">
-              <button id="anterior-2" type="button" class="boton-secundario" data-i18n="shift.previous">
+              <button id="anterior-2" hidden type="button" class="boton-secundario" data-i18n="shift.previous">
                 ← Anterior
               </button>
-              <button id="siguiente-2" type="button" class="boton-primario" data-i18n="shift.next">
+              <button id="siguiente-2" type="button" class="boton-primario" data-i18n="auditClosing.reviewButton">
                 Siguiente →
               </button>
             </div>
@@ -693,19 +693,19 @@ import { API_BASE } from '../utils/api-base.mjs';
     paso = numero;
 
     for (let i = 1; i <= 3; i++) {
-      elemento(`paso-${i}`).hidden = i !== numero;
+      elemento(`paso-${i}`).hidden = numero === 3 ? i !== 3 : i === 3;
 
       const indicador = elemento(`indicador-${i}`);
-      indicador.classList.toggle('activo', i <= numero);
+      indicador.classList.toggle('activo', i === 1 || (i === 3 && numero === 3));
 
-      if (i === numero) {
+      if (i === (numero === 3 ? 3 : 1)) {
         indicador.setAttribute('aria-current', 'step');
       } else {
         indicador.removeAttribute('aria-current');
       }
     }
 
-    elemento('numero-paso').textContent = t('shift.stepCounter').replace('{n}',String(numero));
+    elemento('numero-paso').textContent = t('shift.stepCounter').replace('{n}',String(numero===3?2:1));
 
     const titulos = [t('shift.advice'), t('shift.adviceStaff'), t('shift.adviceReady')];
     const consejos = [
@@ -871,7 +871,7 @@ import { API_BASE } from '../utils/api-base.mjs';
   });
 
   elemento('siguiente-2').addEventListener('click', () => {
-    if (validarPaso2()) {
+    if (validarPaso1() && validarPaso2()) {
       errorActual=false; mostrarPaso(3);
       elemento('titulo-3').focus();
     }
@@ -1073,7 +1073,7 @@ import { API_BASE } from '../utils/api-base.mjs';
     const titulos=['shift.advice','shift.adviceStaff','shift.adviceReady'];
     const consejos=['shift.adviceGeneral','shift.adviceStaffText','shift.adviceReadyText'];
     elemento('titulo-lateral').textContent=t(titulos[paso-1]); elemento('consejo-lateral').textContent=t(consejos[paso-1]);
-    elemento('numero-paso').textContent=t('shift.stepCounter').replace('{n}',String(paso));
+    elemento('numero-paso').textContent=t('shift.stepCounter').replace('{n}',String(paso===3?2:1));
     for(const [item,clave] of erroresCampos) errorEnCampo(item,clave);
     if(claveMensaje) mensaje(claveMensaje,mensajeEsError);
     textoPublicar(t(estadoEnviando==='publicado'?'shift.publishingShort':'shift.publish')); borrador.textContent=t(estadoEnviando==='borrador'?'shift.saving':'shift.saveDraft');

@@ -69,7 +69,7 @@
       },
       "crear-turno": {
         "title": "Crear un turno",
-        "description": "Organiza una actividad en tres pasos, revisa los datos y publícala."
+        "description": "Completa los datos del turno, revisa y publica."
       },
       "personal": {
         "title": "Personal",
@@ -178,10 +178,10 @@
     "realNote": "Los cambios se guardarán en el sistema.",
     "demoNote": "Demostración: los cambios no se guardarán.",
     "stepsNav": "Pasos para crear un turno",
-    "step1": "1 Información general",
+    "step1": "1 Datos del turno",
     "step2": "2 Personal y funciones",
-    "step3": "3 Revisar y publicar",
-    "stepCounter": "Paso {n} de 3",
+    "step3": "2 Revisar y publicar",
+    "stepCounter": "Paso {n} de 2",
     "loadingInfo": "Cargando información...",
     "saved": "Turno guardado",
     "viewCalendar": "Ver en calendario",
@@ -1758,7 +1758,7 @@
   "homeV5": {
     "eyebrow": "VOLUNTARIADO ORGANIZADO",
     "hero1": "Conecta tu tiempo con un",
-    "hero2": "impacto real",
+    "hero2": "impacto positivo",
     "lead": "Organiza, participa y gestiona actividades de voluntariado en tu comunidad.",
     "join": "Únete como voluntario",
     "discover": "Conoce cómo funciona",
@@ -1766,11 +1766,11 @@
     "tag": "Pequeñas acciones, grandes cambios",
     "benefitsLabel": "Ventajas de VolunTurno",
     "benefit1": "Encuentra actividades",
-    "benefit1Desc": "Participa en campañas y eventos reales.",
+    "benefit1Desc": "Explora campañas y eventos.",
     "benefit2": "Colabora con organizaciones",
     "benefit2Desc": "Apoya iniciativas de tu comunidad.",
     "benefit3": "Genera un impacto positivo",
-    "benefit3Desc": "Contribuye con acciones reales.",
+    "benefit3Desc": "Conoce oportunidades de colaboración.",
     "benefit4": "Acceso protegido",
     "benefit4Desc": "Tu cuenta y tus permisos están protegidos.",
     "how": "¿Cómo funciona?",
@@ -2368,5 +2368,16 @@
     "clearFilters": "Limpiar filtros",
     "samHelp": "SAM mide agrado, activación y control percibido en una escala de 1 a 5. Un valor alto de activación no significa necesariamente una mala experiencia.",
     "keepDraft": "Tienes datos sin guardar. Si continúas, se conservarán en esta página sin registrarlos. ¿Deseas salir del formulario?"
+  },
+  "auditClosing": {
+    "demo": "Entorno de demostración: los eventos y organizaciones de ejemplo no son convocatorias reales.",
+    "reviewButton": "Revisar datos →",
+    "volunteer": "Voluntario",
+    "date": "Fecha del evento",
+    "participation": "Tipo de participación",
+    "status": "Estado",
+    "coordPortal": "Portal del coordinador",
+    "volPortal": "Portal del voluntario",
+    "availability": "Tus horarios ayudan a evitar asignaciones incompatibles."
   }
 }

@@ -15,6 +15,7 @@ const { publico = false } = Astro.props;
   >
     {publico ? <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--vt-primary)"/><circle cx="15" cy="17" r="2.5" fill="var(--vt-primary)"/></svg> : <span id="inicial-usuario" aria-hidden="true">U</span>}
     {!publico && <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5 9h14M12 9v5m0 0-4 5m4-5 4 5"/><circle cx="12" cy="6" r="1" fill="currentColor"/></svg><span data-i18n="preferences.title">Preferencias</span></>}
+    <span id="preferencias-idioma-activo" class="text-xs font-semibold" aria-hidden="true">ES</span>
   </button>
   <section
     id="preferencias-panel"
@@ -303,7 +304,22 @@ html body:has(#preferencias-panel:not([hidden])) :is(#vg-widget,#vg-flotante){
   aplicarTamano(leer('volunturno-texto') || 'normal', false);
   tamanoTexto?.addEventListener('change', () => aplicarTamano(tamanoTexto.value));
 
-  if (idioma) idioma.value = idiomaActual();
+  function mostrarIdiomaActivo(){
+      const etiqueta=document.getElementById('preferencias-idioma-activo');
+      const codigo=idiomaActual();
+
+      if(etiqueta) etiqueta.textContent=codigo.toUpperCase();
+
+      if(abrir) abrir.setAttribute(
+        'aria-description',
+        traducir('preferences.language')+': '+codigo.toUpperCase()
+      );
+    }
+
+    mostrarIdiomaActivo();
+    document.addEventListener('volunturno:idioma',mostrarIdiomaActivo);
+
+    if (idioma) idioma.value = idiomaActual();
   aplicarTraducciones();
   traducirExtras();
   idioma?.addEventListener('change', () => {
@@ -312,3 +328,7 @@ html body:has(#preferencias-panel:not([hidden])) :is(#vg-widget,#vg-flotante){
     traducirExtras();
   });
 </script>
+
+<style is:global>
+@media(max-width:480px){#preferencias-abrir [data-i18n="preferences.title"]{display:none}}
+</style>

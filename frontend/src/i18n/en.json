@@ -69,7 +69,7 @@
       },
       "crear-turno": {
         "title": "Create a shift",
-        "description": "Organize an activity in three steps, review the details, and publish it."
+        "description": "Enter shift details, review and publish."
       },
       "personal": {
         "title": "Staff",
@@ -178,10 +178,10 @@
     "realNote": "Changes will be saved in the system.",
     "demoNote": "Demo: changes will not be saved.",
     "stepsNav": "Steps to create a shift",
-    "step1": "1 General information",
+    "step1": "1 Shift details",
     "step2": "2 Staff and duties",
-    "step3": "3 Review and publish",
-    "stepCounter": "Step {n} of 3",
+    "step3": "2 Review and publish",
+    "stepCounter": "Step {n} of 2",
     "loadingInfo": "Loading information...",
     "saved": "Shift saved",
     "viewCalendar": "View in calendar",
@@ -1758,7 +1758,7 @@
   "homeV5": {
     "eyebrow": "ORGANIZED VOLUNTEERING",
     "hero1": "Connect your time with",
-    "hero2": "real impact",
+    "hero2": "positive impact",
     "lead": "Organize, join and manage volunteer activities in your community.",
     "join": "Join as a volunteer",
     "discover": "See how it works",
@@ -1766,11 +1766,11 @@
     "tag": "Small actions, big changes",
     "benefitsLabel": "Benefits of VolunTurno",
     "benefit1": "Find activities",
-    "benefit1Desc": "Join real campaigns and events.",
+    "benefit1Desc": "Explore campaigns and events.",
     "benefit2": "Work with organizations",
     "benefit2Desc": "Support community initiatives.",
     "benefit3": "Make a positive impact",
-    "benefit3Desc": "Contribute through real actions.",
+    "benefit3Desc": "Discover opportunities to collaborate.",
     "benefit4": "Protected access",
     "benefit4Desc": "Your account and permissions are protected.",
     "how": "How does it work?",
@@ -2368,5 +2368,16 @@
     "clearFilters": "Clear filters",
     "samHelp": "SAM measures pleasure, arousal and perceived control on a scale of 1 to 5. High arousal does not necessarily mean a bad experience.",
     "keepDraft": "You have unsaved data. Continuing keeps it on this page without saving it to the system. Leave the form?"
+  },
+  "auditClosing": {
+    "demo": "Demo environment: sample events and organizations are not real calls for volunteers.",
+    "reviewButton": "Review details →",
+    "volunteer": "Volunteer",
+    "date": "Event date",
+    "participation": "Participation type",
+    "status": "Status",
+    "coordPortal": "Coordinator portal",
+    "volPortal": "Volunteer portal",
+    "availability": "Your availability helps prevent conflicting assignments."
   }
 }
