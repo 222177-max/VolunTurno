@@ -31,7 +31,7 @@ const menu = [
     icono: 'calendar',
     id: 'calendario'
   },
-  {nombre:'Mis turnos',ruta:'/turnos-gestion',icono:'calendar',id:'turnos-gestion'},
+  {nombre:'Gestión de turnos',ruta:'/turnos-gestion',icono:'calendar',id:'turnos-gestion'},
   {
     nombre: 'Crear turno',
     ruta: '/crear-turno',
@@ -71,6 +71,8 @@ const menu = [
   id: 'organizacion'
 }
 ];
+const gruposNav=[["","dashboard"],["groupShifts","calendario","turnos-gestion","crear-turno","solicitudes-eventos","reemplazos","asistencia"],["groupPeople","personal","equipos"],["groupOrg","organizacion","solicitudes"]];
+const menuAgrupado=gruposNav.flatMap(([grupo,...ids])=>ids.map((id,i)=>({...menu.find(x=>x.id===id)!,grupo:i===0&&grupo?grupo:undefined})));
 ---
 
 <div
@@ -106,8 +108,8 @@ const menu = [
         class="min-h-0 flex-1 overflow-y-auto"
       >
         <ul class="space-y-2">
-          {menu.map((item) => (
-            <li>
+          {menuAgrupado.map((item) => (
+            <li>{item.grupo&&<span class="vt-nav-group" data-i18n={"auditCorrections."+item.grupo}></span>}
               <a
                 href={
                   item.ruta === '#'
@@ -248,7 +250,7 @@ const menu = [
       >
         <div class="vt-mobile-menu-heading"><IconoPortal nombre="menu" size={20}/><span data-i18n="mobile4b.menu">Menú de navegación</span></div>
         {
-          menu
+          menuAgrupado
             .filter(item => item.ruta !== '#')
             .map(item => (
               <a
@@ -374,6 +376,25 @@ import { API_BASE } from '../utils/api-base.mjs';
   let usuarioNombre = '';
   let nombreOrganizacion = '';
   let organizacionCargada = false;
+  let verificandoSesion = false;
+
+  function publicarAutorizacion(
+    estado: 'loading' | 'authorized' | 'error'
+  ) {
+    document.documentElement.dataset.vtAuth = estado;
+
+    if (estado === 'authorized') {
+      document.dispatchEvent(
+        new CustomEvent('volunturno:autorizado')
+      );
+    }
+
+    if (estado === 'error') {
+      document.dispatchEvent(
+        new CustomEvent('volunturno:autorizacion-error')
+      );
+    }
+  }
 
   function etiquetaOrganizacion(): string {
     return traducir('shell.organizationLabel');
@@ -394,10 +415,19 @@ import { API_BASE } from '../utils/api-base.mjs';
   }
 
   async function cargarOrganizacion() {
+    const control = new AbortController();
+    const limite = window.setTimeout(
+      () => control.abort(), 15000
+    );
+
     try {
       const respuesta = await fetch(
         (API_BASE+'/api/personal'),
-        { credentials: 'include' }
+        {
+          credentials: 'include',
+          cache: 'no-store',
+          signal: control.signal
+        }
       );
 
       if (!respuesta.ok) {
@@ -419,6 +449,7 @@ import { API_BASE } from '../utils/api-base.mjs';
       console.error('VolunTurno: error al consultar la organización', error);
       nombreOrganizacion = '';
     } finally {
+      window.clearTimeout(limite);
       organizacionCargada = true;
       mostrarOrganizacion();
     }
@@ -446,11 +477,23 @@ import { API_BASE } from '../utils/api-base.mjs';
   // ========================================
 
   async function comprobarUsuario() {
+    if (verificandoSesion) return;
+
+    verificandoSesion = true;
+    publicarAutorizacion('loading');
+
+    const control = new AbortController();
+    const limite = window.setTimeout(
+      () => control.abort(), 15000
+    );
+
     try {
       const respuesta = await fetch(
         (API_BASE+'/api/auth/me'),
         {
-          credentials: 'include'
+          credentials: 'include',
+          cache: 'no-store',
+          signal: control.signal
         }
       );
 
@@ -498,10 +541,8 @@ import { API_BASE } from '../utils/api-base.mjs';
           usuario.nombre?.charAt(0).toUpperCase() || 'C';
       }
 
-      // Avisar que el coordinador está autorizado
-      document.dispatchEvent(
-        new CustomEvent('volunturno:autorizado')
-      );
+      // Avisar y conservar el estado de autorizacion.
+      publicarAutorizacion('authorized');
 
     } catch {
       const nombre =
@@ -513,11 +554,21 @@ import { API_BASE } from '../utils/api-base.mjs';
         nombre.textContent =
           traducir('shell.connectionError');
       }
+
+      publicarAutorizacion('error');
+    } finally {
+      window.clearTimeout(limite);
+      verificandoSesion = false;
     }
   }
 
+  document.addEventListener(
+    'volunturno:reintentar-autorizacion',
+    () => void comprobarUsuario()
+  );
+
   mostrarOrganizacion();
-  comprobarUsuario();
+  void comprobarUsuario();
 
   // ========================================
   // CERRAR SESIÓN

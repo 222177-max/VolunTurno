@@ -534,6 +534,23 @@ router.put('/disponibilidad', async (req, res) => {
 // GET /api/voluntario/notificaciones
 // ==========================================
 
+router.get('/notificaciones/contador', async (req,res)=>{
+  try{
+    const [[fila]]=await db.execute(
+      'SELECT COUNT(*) AS no_leidas FROM notificaciones WHERE id_usuario=? AND leida=0',
+      [uid(req)]
+    );
+
+    const noLeidas=Number(fila.no_leidas);
+
+    if(!Number.isSafeInteger(noLeidas)||noLeidas<0)throw new Error('Conteo invalido');
+
+    res.json({noLeidas});
+  }catch{
+    res.status(500).json({mensaje:'No se pudieron consultar los avisos.'});
+  }
+});
+
 router.get('/notificaciones', async (req, res) => {
   try {
     let notificaciones;
@@ -550,16 +567,19 @@ router.get('/notificaciones', async (req, res) => {
     try {
       const [registros] = await db.execute(
         `SELECT
-           id_notificacion,
-           titulo,
-           mensaje,
-           id_turno,
-           leida,
-           DATE_FORMAT(fecha_creacion, '%Y-%m-%d %H:%i')
-             AS fecha_creacion
-         FROM notificaciones
-         WHERE id_usuario = ?
-         ORDER BY fecha_creacion DESC, id_notificacion DESC
+           n.id_notificacion,
+           n.titulo,
+           n.mensaje,
+           n.id_turno,
+           n.leida,
+           DATE_FORMAT(n.fecha_creacion, '%Y-%m-%d %H:%i') AS fecha_creacion,
+           DATE_FORMAT(t.fecha, '%Y-%m-%d') AS fecha_turno,
+           TIME_FORMAT(t.hora_inicio, '%H:%i') AS hora_inicio_turno,
+           TIME_FORMAT(t.hora_fin, '%H:%i') AS hora_fin_turno
+         FROM notificaciones n
+         LEFT JOIN turnos t ON t.id_turno=n.id_turno
+         WHERE n.id_usuario = ?
+         ORDER BY n.fecha_creacion DESC, n.id_notificacion DESC
          ${limite}`,
         params
       );
@@ -615,6 +635,25 @@ router.get('/notificaciones', async (req, res) => {
 // 12. MARCAR NOTIFICACIÓN COMO LEÍDA
 // PATCH /api/voluntario/notificaciones/:id/leida
 // ==========================================
+
+
+router.patch('/notificaciones/todas/leidas', async (req,res)=>{
+  try{
+    const [resultado]=await db.execute(
+      'UPDATE notificaciones SET leida=1 WHERE id_usuario=? AND leida=0',
+      [uid(req)]
+    );
+
+    return res.json({
+      actualizadas:Number(resultado.affectedRows)
+    });
+
+  }catch{
+    return res.status(500).json({
+      mensaje:'No se pudo actualizar el aviso.'
+    });
+  }
+});
 
 router.patch('/notificaciones/:id/leida', async (req, res) => {
   if (!idSeguro(req.params.id)) {

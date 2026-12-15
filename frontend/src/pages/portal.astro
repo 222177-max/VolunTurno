@@ -23,8 +23,8 @@ import CatalogoPublico from '../components/CatalogoPublico.astro';
       <section id="portal-metricas" class="vt-portal-metrics" aria-label="Resumen" data-i18n-aria-label="portal2026.summary" aria-busy="true">
         {[
           {id:'proximos',icon:'calendar',key:'portal2026.upcoming',label:'Próximos turnos',href:'#portal-turnos'},
-          {id:'pendientes',icon:'clock',key:'portal2026.pending',label:'Por confirmar',href:'#portal-turnos'},
-          {id:'confirmados',icon:'check',key:'portal2026.confirmed',label:'Confirmados',href:'#portal-turnos'},
+          {id:'pendientes',icon:'clock',key:'portal2026.pending',label:'Por confirmar',href:'/portal?estado=pendiente#portal-turnos'},
+          {id:'confirmados',icon:'check',key:'portal2026.confirmed',label:'Confirmados',href:'/portal?estado=confirmado#portal-turnos'},
           {id:'avisos',icon:'bell',key:'portal2026.unread',label:'Avisos sin leer',href:'/mis-notificaciones'}
         ].map(m=><div class="vt-ui-card vt-portal-metric"><span class="vt-portal-metric-icon"><IconoPortal nombre={m.icon}/></span><div><strong id={`portal-metrica-${m.id}`}>—</strong>{m.href?<a href={m.href} data-i18n={m.key}>{m.label}</a>:<span data-i18n={m.key}>{m.label}</span>}</div></div>)}
       </section>
@@ -43,6 +43,7 @@ import CatalogoPublico from '../components/CatalogoPublico.astro';
       <div id="portal-contenido" class="vt-portal-content">
         <section id="portal-turnos" tabindex="-1" class="vt-ui-card vt-portal-panel" aria-labelledby="mis-turnos-h">
           <div class="vt-portal-panel-head"><span class="vt-portal-metric-icon"><IconoPortal nombre="calendar"/></span><h2 id="mis-turnos-h" data-i18n="portal2026.upcoming">Próximos turnos</h2></div>
+          <div id="portal-filtro-activo" class="mb-3 flex flex-wrap items-center gap-3" hidden><strong id="portal-filtro-texto"></strong><a href="/portal#portal-turnos" class="vt-ui-button vt-ui-button--outline" data-i18n="auditCorrections.allShifts">Ver todos los turnos</a></div>
           <div id="portal-lista-turnos" aria-live="polite"><div class="vt-ui-skeleton vt-turnos-placeholder" aria-hidden="true"></div></div>
           <details id="portal-historial" hidden><summary data-i18n="portal2026.otherShifts">Otros turnos asignados</summary><div id="portal-lista-historial"></div></details>
         </section>
@@ -59,7 +60,15 @@ import {apiVol,nodo,boton,estado,elemento,exigir,listaValida,turnoValido,horario
 import {resumenPortal,turnoAdmiteRespuesta} from '../utils/resumen-portal.mjs';
 const lista=nodo('portal-lista-turnos'),historial=nodo('portal-historial'),historico=nodo('portal-lista-historial'),horarios=nodo('portal-horarios'),actualizar=boton('vol-actualizar');
 const metricas=nodo('portal-metricas'),seccionTurnos=nodo('portal-turnos'),orgResumen=nodo('portal-organizacion-resumen');
+
 let ocupado=false;
+const filtroURL=new URLSearchParams(location.search).get('estado');
+const filtroTurnos=filtroURL==='pendiente'||filtroURL==='confirmado'?filtroURL:null;
+const filtroActivo=nodo('portal-filtro-activo');
+filtroActivo.hidden=!filtroTurnos;
+if(filtroTurnos)marcarTexto(nodo('portal-filtro-texto'),
+  filtroTurnos==='pendiente'?'portal2026.pending':'portal2026.confirmed'
+);
 function contextoCatalogo(d:any=null){const root=document.getElementById('catalogo-publico');if(!root)return;root.dataset.contexto=d?JSON.stringify({organizacion:d.organizacion,turnos:d.turnos.map((t:Turno)=>({id_turno:t.id_turno})),rol:document.getElementById('contenido-principal')?.dataset.volRole}):'';document.dispatchEvent(new Event('volunturno:catalogo-contexto'));}
 function tarjeta(x:Turno){
  const card=elemento('article','vt-portal-shift','');
@@ -85,11 +94,31 @@ async function cargar(manual=false){
   marcarTexto(nodo('portal-saludo'),'portal2026.hello',{nombre:d.usuario.nombre});
   marcarTexto(nodo('portal-intro'),org?'portalEventos.intro':'portal2026.first');
   enlace('portal-hero-action','#eventos','portalEventos.discover');contextoCatalogo(d);
-  metric('proximos',r.proximos.length);metric('pendientes',r.pendientes);metric('confirmados',r.confirmados);metric('avisos',r.avisos);metricas.setAttribute('aria-busy','false');
+  metric('proximos',r.proximos.length);metric('pendientes',r.pendientes);metric('confirmados',r.confirmados);metric('avisos',r.avisos);document.dispatchEvent(new CustomEvent('volunturno:avisos-contados',{detail:d.noLeidas}));metricas.setAttribute('aria-busy','false');
   lista.replaceChildren();historico.replaceChildren();horarios.replaceChildren();orgResumen.replaceChildren();
-  if(!r.proximos.length)lista.append(elemento('p','vt-portal-empty vt-motion-empty','portal2026.noUpcoming',true));
-  for(const x of r.proximos)lista.append(tarjeta(x));
-  for(const x of r.anteriores)historico.append(tarjeta(x));historial.hidden=!r.anteriores.length;
+  const visibles=filtroTurnos
+    ?r.proximos.filter((x:Turno)=>x.estado_asignacion===filtroTurnos)
+    :r.proximos;
+
+  if(!visibles.length){
+
+    if(filtroTurnos){
+      lista.append(elemento('p','vt-portal-empty','auditCorrections.noFiltered',true));
+    }else{
+      lista.append(elemento('p','vt-portal-empty vt-motion-empty','portal2026.noUpcoming',true));
+    }
+
+
+    if(!filtroTurnos){
+      const a=elemento('a','vt-ui-button vt-ui-button--outline','portalEventos.discover',true) as HTMLAnchorElement;
+      a.href='/portal#eventos';
+      lista.append(a);
+    }
+  }
+
+  for(const x of visibles)lista.append(tarjeta(x));
+  for(const x of r.anteriores)historico.append(tarjeta(x));
+  historial.hidden=!!filtroTurnos||!r.anteriores.length;
   seccionTurnos.hidden=false;
   nodo('portal-org-panel').hidden=!org;
   nodo('portal-contenido').classList.toggle('vt-portal-content--new',!org&&!turnos.length);

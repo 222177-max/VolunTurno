@@ -136,3 +136,45 @@ html :is(.vt-admin,.vt-coordinator-shell,.vt-portal-shell) main :is(h1,h2,h3){ov
 html :is(.vt-admin,.vt-coordinator-shell) main :is(.sol-list,.inv-list){gap:1rem;}
 html .vt-admin main :is(.sol-card,.inv-card){background:var(--vt-muted);}
 html .vt-coordinator-shell #contenido-principal{scroll-margin-top:1rem;}
+
+
+/* Auditoria: grupos y controles uniformes. */
+
+html body :is(.vt-emerald-nav,.vt-portal-nav) .vt-nav-group{
+  display:block;
+  padding:.6rem .65rem .2rem;
+  font-size:.75rem;
+  font-weight:700;
+  border-top:1px solid currentColor;
+  opacity:.84;
+  overflow-wrap:anywhere;
+}
+
+html body :is(.vt-emerald-nav,.vt-portal-nav) nav ul{
+  gap:.15rem;
+}
+
+html body :is(.vt-emerald-nav,.vt-portal-nav) nav a{
+  min-height:44px;
+  padding-block:.4rem;
+}
+
+html body .vt-coordinator-shell .vt-dashboard-actions :is(#rango-meses,#actualizar-dashboard,.vt-ui-button){
+  height:3rem;
+  min-height:3rem;
+  box-sizing:border-box;
+  align-self:end;
+}
+
+html body .vt-coordinator-shell #rango-meses{
+  padding-block:.45rem;
+  line-height:1.3;
+  max-width:100%;
+}
+
+#portal-filtro-activo[hidden],
+#detalle-confirmado-aviso[hidden],
+#detalle-confirmar[hidden],
+#disp-sin-cambios[hidden]{
+  display:none!important;
+}

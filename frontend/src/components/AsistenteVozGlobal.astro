@@ -18,7 +18,8 @@
     <textarea id="vg-texto" class="vt-ui-input" rows="3" maxlength="600" autocomplete="off" data-i18n-placeholder="voice.placeholder" placeholder="Escribe o dicta una instrucción"></textarea>
     <div class="vg-actions"><button id="vg-hablar" type="button" class="vt-ui-button vt-ui-button--outline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span id="vg-hablar-label" data-i18n="voice.listen">Hablar</span></button><button id="vg-enviar" class="vt-ui-button vt-ui-button--primary" type="button" data-i18n="voice.interpret">Interpretar</button><button id="vg-teclado" class="vt-ui-button vt-ui-button--outline" type="button" data-i18n="voice.keyboard">Teclado</button></div>
     <div class="vg-actions"><button id="vg-voz-respuesta" type="button" class="vt-ui-button vt-ui-button--outline" role="switch" aria-checked="false"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span data-i18n="sensory.speech">Respuestas habladas</span></button><button id="vg-detener-voz" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="sensory.stopSpeech">Silenciar respuesta</button></div>
-    <div id="vg-accesos" class="vg-shortcuts" hidden><p>Acciones sugeridas</p><div id="vg-accesos-lista"></div></div>
+    <div id="vg-accesos" class="vg-shortcuts" hidden><p data-i18n="auditCorrections.suggested">Acciones sugeridas</p><div id="vg-accesos-lista"></div></div>
+    <section id="vg-consulta" hidden class="rounded-lg border p-3 text-sm" role="status" aria-live="polite"></section>
     <p id="vg-voz-info" class="vg-note" role="status"></p>
 
     <p id="vg-error" class="vg-error" hidden role="alert"></p>
@@ -107,7 +108,7 @@ import {confirmarDialogo,dialogoActivo} from '../utils/dialogos';
 import {idiomaActual,traducir as t,marcarTexto,aplicarTraducciones} from '../utils/i18n';
 import {notificar,retroalimentar} from '../utils/feedback.mjs';
 import {preferencia,establecerPreferencia,vozLocal,hablarRespuesta,detenerRespuesta} from '../utils/multimodal.mjs';
-import {camposTurno,rolValido,permitidas,rutaAccion,validarPropuesta,propuesta,comandoLocal,entradaPrivada,leerTransferencia,normalizar,comandoRapido,claveFalloIA} from '../utils/voz-ia.mjs';
+import {camposTurno,rolValido,permitidas,rutaAccion,validarPropuesta,propuesta,comandoLocal,entradaPrivada,leerTransferencia,normalizar,comandoRapido,claveFalloIA,consultaInformativa,turnosConsulta} from '../utils/voz-ia.mjs';
 type Reconocimiento={lang:string;continuous:boolean;interimResults:boolean;start():void;abort():void;onstart:(()=>void)|null;onend:(()=>void)|null;onerror:((e:{error:string})=>void)|null;onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null};
 type Campo=HTMLInputElement|HTMLTextAreaElement;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
@@ -122,6 +123,105 @@ const hablables=new Set(['voice.applied','voice.unknown','voice.unavailable','vo
 function vozEstado(){const activo=preferencia('voz');$('vg-voz-respuesta').setAttribute('aria-checked',String(activo));marcarTexto($('vg-voz-info'),vozLocal(idiomaActual())?'sensory.voiceAvailable':'sensory.voiceUnavailable');}
 function decir(clave:string){if(!rec&&!document.hidden)hablarRespuesta(t(clave),idiomaActual());}
 function informar(clave:string,fallo=false,datos:Record<string,string|number>={},leer=true){marcarTexto($('vg-estado'),clave,datos);$('vg-error').hidden=!fallo;if(fallo){marcarTexto($('vg-error'),clave,datos);retroalimentar('error');}if(leer&&hablables.has(clave))decir(clave);}
+async function responderConsulta(tipo:string,g:number,signal:AbortSignal){
+ const destino=$('vg-consulta');
+
+ destino.replaceChildren();
+ delete destino.dataset.i18n;
+ delete destino.dataset.i18nParams;
+ delete destino.dataset.i18nParamKeys;
+ destino.hidden=true;
+
+ if(tipo==='guia'||tipo==='orientacion'){
+   const clave=tipo==='orientacion'
+     ?'auditCorrections.queryUnsupported'
+     :rol==='coordinador'
+       ?'auditCorrections.guideCoord'
+       :rol==='voluntario'
+         ?'auditCorrections.guideVol'
+         :'auditCorrections.guideAdmin';
+
+   destino.hidden=false;
+   marcarTexto(destino,clave);
+   ($('vg-ayuda') as HTMLDetailsElement).open=true;
+   informar('auditCorrections.readOnly',false,{},false);
+   decir(clave);
+   return;
+ }
+
+ const r=await fetch(base+'/api/voluntario/resumen',{
+   credentials:'include',
+   cache:'no-store',
+   signal
+ });
+
+ const d=await r.json().catch(()=>null);
+
+ if(g!==generacion)return;
+
+ if(!r.ok){
+   destino.hidden=true;
+   informar(r.status===401||r.status===403?'voice.session':'voice.failed',true);
+   return;
+ }
+
+ const turnos=turnosConsulta(d?.turnos,tipo);
+
+ if(!turnos){
+   destino.hidden=true;
+   informar('voice.failed',true);
+   return;
+ }
+
+ destino.hidden=false;
+
+ const titulo=document.createElement('p');
+ titulo.className='font-semibold';
+
+ const clave=tipo==='confirmado'
+   ?'auditCorrections.queryConfirmed'
+   :tipo==='pendiente'
+     ?'auditCorrections.queryPending'
+     :'auditCorrections.queryAll';
+
+ marcarTexto(titulo,clave,{n:turnos.length});
+ destino.append(titulo);
+
+ if(turnos.length){
+   const lista=document.createElement('ul');
+
+   for(const x of turnos.slice(0,10)){
+     const li=document.createElement('li');
+
+     li.textContent=x.titulo+' · '+x.fecha.slice(8,10)+'/'+x.fecha.slice(5,7)+'/'+x.fecha.slice(0,4)+' · '+x.hora_inicio+'–'+x.hora_fin;
+
+     lista.append(li);
+   }
+
+   destino.append(lista);
+ }else{
+   const p=document.createElement('p');
+   marcarTexto(p,'auditCorrections.queryNone');
+   destino.append(p);
+ }
+
+ if(turnos.length>10||d.turnos.length===150){
+   const p=document.createElement('p');
+   marcarTexto(p,'auditCorrections.queryLimited');
+   destino.append(p);
+ }
+
+ const enlace=document.createElement('a');
+ enlace.href='/portal#portal-turnos';
+ enlace.className='vt-ui-button vt-ui-button--outline mt-2';
+ marcarTexto(enlace,'portalEventos.myShifts');
+ destino.append(enlace);
+
+ informar('auditCorrections.readOnly',false,{},false);
+
+ if(!rec&&!document.hidden)hablarRespuesta(titulo.textContent||'',idiomaActual());
+}
+
 function visible(n:HTMLElement|null):n is HTMLElement{return !!n&&n.isConnected&&!n.closest('[hidden],[inert]')&&n.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden';}
 function editable(n:Element|null):n is Campo{return (n instanceof HTMLInputElement||n instanceof HTMLTextAreaElement)&&visible(n)&&!n.disabled&&!n.readOnly&&!n.closest('[aria-busy=true]')&&!/password|clave|token|secret|jwt|contrase|credencial/i.test(`${n.id} ${n.name} ${n.autocomplete}`)&&(!(n instanceof HTMLInputElement)||['text','search','tel','number','email','url'].includes(n.type));}
 // Keep the native select as fallback for other languages, and all original handlers.
@@ -153,12 +253,13 @@ function aplicarTurno(p:Record<string,any>,soloVacio=false){if(!formDisponible()
 function mostrarAplicado(){abrir();informar('voice.applied');notificar('informacion',t('voice.applied'),t('voice.title'));}
 function clic(ids:string[],permitirOculto=false){for(const id of ids){const n=$<HTMLButtonElement>(id);if(n&&!n.disabled&&n.getAttribute('aria-disabled')!=='true'&&!n.closest('[inert]')&&(visible(n)||permitirOculto)){n.click();return true;}}return false;}
 async function ejecutar(p:Record<string,any>,g:number){if(g!==generacion||dialogoActivo()||!rol||!permitidas(rol).includes(p.accion))return;const a=p.accion;const etiqueta=t('voice.actions.'+a);if(a==='desconocida'){informar('voice.unknown',true);return;}
+ if(a==='ayuda'){($('vg-ayuda') as HTMLDetailsElement).open=true;informar('voice.requested');return;}
  const detalles=camposTurno.filter(k=>p[k]!==null).map(k=>`${t(camposLabel[k])}: ${p[k]}`);const destino=rutaAccion(rol,a);const f=$<HTMLFormElement>('form-turno');const previa=f?nodosTurno().map(([,n])=>n?.value):null;
  const cambiaPagina=!!destino&&!destino.startsWith(ruta+'#')&&destino!==ruta;
  if(cambiaPagina&&f&&(f.getAttribute('aria-busy')==='true'||(!f.hidden&&$<HTMLButtonElement>('cancelar-creacion')?.disabled))) {informar('voice.unavailable',true);return;}
  const pierde=cambiaPagina&&previa?.some(Boolean)&&!f?.hidden;
  informar('sensory.reviewReady',false,{},false);
- const revision=confirmarDialogo(t(pierde?'dialogos.leaveQuestion':'voice.review'),{titulo:etiqueta,detalles,aceptar:t('dialogos.accept'),cancelar:t('dialogos.cancel')});
+ const revision=confirmarDialogo(t(pierde?'dialogos.leaveQuestion':'voice.review'),{titulo:etiqueta,detalles:detalles.length?detalles:[etiqueta],aceptar:t('dialogos.accept'),cancelar:t('dialogos.cancel')});
  if(dialogoActivo()&&!rec)hablarRespuesta(`${etiqueta}. ${t(pierde?'dialogos.leaveQuestion':'voice.review')}`,idiomaActual());
  const aprobado=await revision;detenerRespuesta();
  if(!aprobado){informar('voice.cancelled');return;}
@@ -166,7 +267,6 @@ async function ejecutar(p:Record<string,any>,g:number){if(g!==generacion||dialog
  if(previa&&nodosTurno().some(([,n],i)=>n?.value!==previa[i])){informar('voice.changed',true);return;}
  if(a==='crear_turno'&&detalles.length){if(ruta==='/crear-turno'){if(!aplicarTurno(p)){informar('voice.invalidForm',true);return;}mostrarAplicado();return;}try{sessionStorage.setItem(llave,JSON.stringify({uid,expira:Date.now()+120000,propuesta:p}));}catch{informar('voice.unavailable',true);return;}location.assign('/crear-turno');return;}
  if(destino){if(destino===ruta){informar('voice.already');return;}if(destino.startsWith(ruta+'#')){location.hash=destino.split('#')[1];informar('voice.requested');return;}location.assign(destino);return;}
- if(a==='ayuda'){($('vg-ayuda') as HTMLDetailsElement).open=true;informar('voice.requested');return;}
  if(a==='cambiar_tema'){if(clic(['cambiar-tema'],true))informar('voice.requested');else informar('voice.unavailable',true);return;}
  if(a==='cerrar_sesion'){// No descartar borradores o credenciales sin revisión manual.
  if((f&&!f.hidden&&previa?.some(Boolean))||visible($('credencial-temporal'))||visible($('credencial-generada'))){informar('voice.manualLogout',true);return;}const b=rol==='admin'?['cerrar']:rol==='coordinador'?['cerrar-sesion','cerrar-sesion-movil']:[];if(rol==='voluntario'){const v=[...document.querySelectorAll<HTMLButtonElement>('[data-portal-salir]')].find(n=>visible(n)&&!n.disabled);if(v){v.click();return;}}else if(clic(b))return;informar('voice.unavailable',true);return;}
@@ -242,8 +342,20 @@ async function prepararFormularioAdmin(p:any,g:number){
 
 async function procesar(){if(ocupado||rec||dialogoActivo()||(!rol&&!esPublica))return;
  if(esPublica){const destino=destinoPublico(texto.value);if(!destino){informar('homeCompact.voiceUnknown',true);return;}cerrar();location.assign(destino);return;}
-detenerRespuesta();const entrada=texto.value.trim();if(!entrada||entrada.length>600){informar('voice.empty',true);return;}const g=++generacion;const inicio=performance.now();$('vg-medicion').hidden=true;ocupado=true;controles();informar('voice.checking',false,{},false);const solicitud=new AbortController();control=solicitud;const timeout=window.setTimeout(()=>solicitud.abort(),28000);try{const s=await sesion(control.signal);if(g!==generacion)return;if(s.rol!==rol||s.uid!==uid){informar('voice.session',true);return;}
+detenerRespuesta();$('vg-consulta').hidden=true;const entrada=texto.value.trim();if(!entrada||entrada.length>600){informar('voice.empty',true);return;}const g=++generacion;const inicio=performance.now();$('vg-medicion').hidden=true;ocupado=true;controles();informar('voice.checking',false,{},false);const solicitud=new AbortController();control=solicitud;const timeout=window.setTimeout(()=>solicitud.abort(),28000);try{const s=await sesion(control.signal);if(g!==generacion)return;if(s.rol!==rol||s.uid!==uid){informar('voice.session',true);return;}
  if(modo.value==='dictado'){if(!editable(ultimo)){informar('voice.selectField',true);return;}const campo=ultimo,antes=campo.value;clearTimeout(timeout);if(!await confirmarDialogo(t('voice.review'),{titulo:t('voice.dictation'),detalles:[entrada]}))return;if(g!==generacion||!editable(campo)||campo.value!==antes)return;const valor=entrada.slice(0,campo.maxLength>0?campo.maxLength:600);campo.value=valor;campo.dispatchEvent(new Event('input',{bubbles:true}));campo.dispatchEvent(new Event('change',{bubbles:true}));informar('voice.dictated');return;}
+ if(modo.value==='ia'){
+   const consulta=consultaInformativa(entrada,rol);
+
+   if(consulta){
+     await responderConsulta(consulta,g,solicitud.signal);
+
+     if(g===generacion)medir('local',inicio);
+
+     return;
+   }
+ }
+
  const filtro=filtroVoz(entrada,rol);
  if(filtro){clearTimeout(timeout);if(filtro.error){informar('voice.unknown',true);return;}medir('local',inicio);
  if(ruta!==filtro.ruta||(filtro.hash&&location.hash!==filtro.hash)){if(!await irContinuidad(entrada,filtro.ruta+(filtro.hash||''),g))return;}
@@ -285,6 +397,7 @@ async function esperarControles(listo:()=>boolean,g:number){const hasta=Date.now
 function iniciar(){if(ocupado||dialogoActivo())return;detenerRespuesta();if(rec){detener();informar('voice.stopped');return;}if(!Constructor){informar('voice.unsupported',true);texto.focus();return;}if(idiomaActual()==='qu'){informar('voice.quechuaMic',true);return;}const r=new Constructor();rec=r;r.lang=idiomaActual()==='en'?'en-US':'es-PE';r.continuous=false;r.interimResults=false;r.onstart=()=>{if(rec===r){widget.dataset.vgListening='true';informar('voice.listening');}};r.onresult=e=>{if(rec!==r)return;const reconocido=e.results[0]?.[0]?.transcript?.trim();if(reconocido){texto.value=reconocido.slice(0,600);$('vg-medicion').hidden=true;informar('voice.transcribed');}else informar('voice.micError',true);};r.onerror=e=>{if(rec!==r)return;const claves:Record<string,string>={'not-allowed':'sensory.micPermission','service-not-allowed':'sensory.micPermission','audio-capture':'sensory.micDevice','network':'sensory.micNetwork','no-speech':'sensory.micSilence','language-not-supported':'voice.unsupported'};if(e.error==='aborted'){detener();informar('voice.stopped');return;}detener();informar(claves[e.error]||'voice.micError',true);};r.onend=()=>{if(rec===r){delete widget.dataset.vgListening;rec=null;controles();}};try{r.start();controles();}catch{rec=null;controles();informar('voice.micError',true);}}
 for(const b of document.querySelectorAll<HTMLButtonElement>('[data-vg-mode]'))b.addEventListener('click',()=>{if(ocupado||rec||esPublica)return;modo.value=b.dataset.vgMode||'ia';modo.dispatchEvent(new Event('change'));});
 window.addEventListener('hashchange',sincronizarAccesos);
+document.addEventListener('volunturno:preferencias-abiertas',()=>{if(!panel.hidden)cerrar();});
 flotante.addEventListener('click',()=>panel.hidden?abrir():cerrar(true));$('vg-cerrar').addEventListener('click',()=>cerrar(true));hablar.addEventListener('click',iniciar);enviar.addEventListener('click',()=>void procesar());$('vg-cancelar-interpretacion').addEventListener('click',()=>{if(!ocupado||dialogoActivo())return;cancelar();$('vg-medicion').hidden=true;informar('voice.cancelled');texto.focus();});$('vg-teclado').addEventListener('click',()=>{detener();texto.focus();});modo.addEventListener('change',()=>{$('vg-medicion').hidden=true;controles();informar('voice.ready');});texto.addEventListener('input',()=>{$('vg-medicion').hidden=true;});document.addEventListener('focusin',e=>{if(editable(e.target as Element)&&!widget.contains(e.target as Node))ultimo=e.target as Campo;});document.addEventListener('volunturno:dialogo-abierto',()=>{detener();detenerRespuesta();});document.addEventListener('volunturno:idioma',()=>{detener();ejemplos();controles();vozEstado();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!dialogoActivo()&&!e.defaultPrevented){cerrar(true);e.preventDefault();}});window.addEventListener('pagehide',cancelar);
 $('vg-voz-respuesta').addEventListener('click',()=>{const activo=!preferencia('voz');establecerPreferencia('voz',activo);if(activo&&!rec)decir('sensory.speechEnabled');});
 $('vg-detener-voz').addEventListener('click',detenerRespuesta);

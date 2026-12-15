@@ -222,3 +222,227 @@ html body :is(.vt-shared-header,.vt-portal-header):has(
   z-index:70;
   overflow:visible;
 }
+
+
+/* Auditoria C12: navegacion sin cubrir las acciones. */
+
+@media(max-width:56rem){
+
+  html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-smart-dock{
+    position:static!important;
+    inset:auto;
+    z-index:auto;
+    width:100%;
+    max-width:100%;
+    margin:0 0 .75rem;
+  }
+
+  html body :is(.vt-portal-shell,.vt-coordinator-shell) .vt-nav-lateral{
+    display:none!important;
+  }
+
+  html body :is(.vt-portal-shell,.vt-coordinator-shell) :is(.vt-portal-header,.vt-shared-header){
+    position:static!important;
+    transform:none!important;
+    visibility:visible!important;
+    min-height:0;
+  }
+
+  html body .vt-portal-shell .vt-portal-frame,
+  html body .vt-coordinator-shell>div{
+    padding-bottom:1rem;
+  }
+
+  html:has(:is(.vt-portal-shell,.vt-coordinator-shell)){
+    scroll-padding-block:1rem;
+  }
+}
+
+@media(max-width:1023px){
+
+  html body .vt-admin .vt-admin-nav.vt-smart-dock{
+    position:static!important;
+    inset:auto;
+    z-index:auto;
+    width:auto;
+    max-width:none;
+    margin:.75rem .75rem 0;
+    height:auto;
+    max-height:none;
+    overflow:visible;
+  }
+
+  html body .vt-admin main .vt-shared-header{
+    position:static!important;
+    transform:none!important;
+    visibility:visible!important;
+    min-height:0;
+  }
+
+  html body .vt-admin #resumen{
+    padding-bottom:1rem;
+  }
+
+  html:has(.vt-admin){
+    scroll-padding-block:1rem;
+  }
+}
+
+html body .vt-smart-dock>.vt-menu-launch{
+  width:100%;
+  border-radius:.65rem;
+  box-shadow:none;
+}
+
+html body .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]{
+  position:static!important;
+  inset:auto;
+  width:100%;
+  max-height:min(65dvh,32rem);
+  margin:.5rem 0 0;
+  box-shadow:none;
+}
+
+html body .vt-smart-dock[data-vt-mobile-open=true]>[data-vt-mobile-panel]::before{
+  display:none;
+}
+
+html body .vt-admin #admin-estado[data-estado-ui=loading]{
+  position:static;
+  inset:auto;
+  width:auto;
+  z-index:auto;
+}
+
+/* Barra lateral del administrador en escritorio. */
+
+@media(min-width:1024px){
+
+  html body .vt-admin{
+    display:flex!important;
+    align-items:flex-start;
+  }
+
+  html body .vt-admin .vt-admin-nav.vt-smart-dock{
+    display:flex!important;
+    position:relative!important;
+    inset:auto;
+    width:15rem;
+    flex:0 0 15rem;
+    flex-direction:column;
+    max-width:none;
+    overflow-y:auto;
+    height:calc(100dvh - 2rem);
+    margin:1rem 0 1rem 1rem;
+  }
+
+  html body .vt-admin .vt-admin-nav.vt-smart-dock>.vt-menu-launch{
+    display:none!important;
+  }
+
+  html body .vt-admin .vt-admin-nav>[data-vt-mobile-panel]{
+    display:contents!important;
+  }
+
+  html body .vt-admin .vt-admin-nav nav{
+    display:grid;
+    min-height:0;
+    overflow-y:auto;
+  }
+
+  html body .vt-admin #resumen{
+    min-width:0;
+    flex:1 1 0;
+  }
+}
+
+html body .vt-admin h1.vt-admin-page-title:focus{
+  outline:none;
+  box-shadow:none;
+}
+
+html body .vt-admin h1.vt-admin-page-title:focus-visible{
+  text-decoration:underline;
+  text-decoration-thickness:2px;
+  text-underline-offset:.3rem;
+}
+
+/* Tabla de cuentas convertida visualmente en tarjetas. */
+
+.vt-admin-cell-label{
+  display:none;
+}
+
+@media(max-width:767px){
+
+  html body .vt-admin #usuarios{
+    padding:.85rem;
+  }
+
+  html body .vt-admin .vt-admin-accounts{
+    display:block;
+    width:100%;
+    min-width:0;
+  }
+
+  html body .vt-admin .vt-admin-accounts thead{
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+
+  html body .vt-admin .vt-admin-accounts tbody{
+    display:grid;
+    gap:.75rem;
+    width:100%;
+    min-width:0;
+  }
+
+  html body .vt-admin .vt-admin-accounts tbody tr{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    border:1px solid var(--vt-border);
+    background:var(--vt-card);
+    border-radius:.75rem;
+    padding:.5rem .75rem;
+    min-width:0;
+  }
+
+  html body .vt-admin .vt-admin-accounts tbody td{
+    display:grid;
+    grid-template-columns:minmax(0,5.5rem) minmax(0,1fr);
+    gap:.5rem;
+    padding:.45rem 0;
+    min-width:0;
+    overflow-wrap:anywhere;
+    align-items:start;
+  }
+
+  html body .vt-admin .vt-admin-cell-label{
+    display:block;
+    font-size:.8rem;
+    font-weight:600;
+    color:var(--vt-muted-foreground);
+  }
+
+  html body .vt-admin .vt-admin-cell-value{
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+
+  html body .vt-admin .vt-admin-accounts td[colspan]{
+    display:block;
+    text-align:center;
+  }
+
+  html body .vt-admin .vt-admin-accounts td button{
+    width:100%;
+    min-height:44px;
+    white-space:normal;
+  }
+}

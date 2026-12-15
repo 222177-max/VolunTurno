@@ -61,7 +61,7 @@ import AppShell from '../components/AppShell.astro';
     </section>
 
     <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-      <span class="text-xs text-emerald-700 dark:text-emerald-400" data-i18n="calendar.realOrigin">Origen: MySQL</span>
+      <span class="text-xs text-emerald-700 dark:text-emerald-400" id="calendario-actualizado">Calendario de la organización</span>
       <button id="actualizar-calendario" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="calendarLive.refresh">Actualizar</button>
     </div>
 
@@ -140,6 +140,12 @@ import AppShell from '../components/AppShell.astro';
         >
           <span data-i18n="shell.page.asignar-personal.title">Asignar personal</span>
         </a>
+
+        <p id="calendario-asignacion-aviso" hidden role="status" class="mt-4 rounded-lg border p-3 text-sm"></p>
+
+        <a id="calendario-ir-asistencia" hidden href="/asistencia"
+          class="mt-3 w-full vt-ui-button vt-ui-button--outline"
+          data-i18n="auditCorrections.attendance">Ir a asistencia</a>
 
         <form method="dialog" class="mt-3">
           <button
@@ -338,7 +344,7 @@ import AppShell from '../components/AppShell.astro';
 <script>
 import { API_BASE } from '../utils/api-base.mjs';
 
-  import { traducir as t, formatoFecha, idiomaActual, aplicarTraducciones, traducirConDatos, claveEstadoTurno } from '../utils/i18n';
+  import { traducir as t, formatoFecha, idiomaActual, aplicarTraducciones, traducirConDatos, claveEstadoTurno, marcarTexto } from '../utils/i18n';
   import { determinarEstadoCalendario, type EstadoUI } from '../utils/ui-stack';
   import { notificar, obtenerIcono } from '../utils/feedback.mjs';
 
@@ -426,6 +432,7 @@ import { API_BASE } from '../utils/api-base.mjs';
   let estadoUI: EstadoUI = 'loading';
   let turnosActuales: Turno[] = [];
   let seleccionado: Turno | null = null;
+  let actualizado:Date|null=null;
   let claveError = 'calendarLive.error';
   let avisoNoEncontrado = false;
   function hoyPeruFecha() {
@@ -445,7 +452,17 @@ import { API_BASE } from '../utils/api-base.mjs';
 
   function mostrarEstado() {
     if (!mensaje) return;
+
     mensaje.dataset.estado = estadoUI;
+    const ultima=document.getElementById('calendario-actualizado');
+    if(ultima)ultima.textContent=actualizado
+      ?traducirConDatos('auditCorrections.lastUpdate',{
+        hora:new Intl.DateTimeFormat(
+          idiomaActual()==='en'?'en-US':'es-PE',
+          {timeZone:'America/Lima',hour:'2-digit',minute:'2-digit'}
+        ).format(actualizado)
+      })
+      :t('calendar.realOrigin');
     const tipo = {loading:'informacion',empty:'informacion',ideal:'exito',partial:'advertencia',error:'error'}[estadoUI];
     const clave = estadoUI === 'loading' ? 'calendar.loadingDb' : estadoUI === 'error' ? claveError : estadoUI === 'partial' && turnosActuales.length >= 200 ? 'calendarLive.limit' : `calendarLive.${estadoUI}`;
     const texto = document.querySelector<HTMLElement>('#texto-calendario');
@@ -514,11 +531,12 @@ import { API_BASE } from '../utils/api-base.mjs';
             Number(turno.cupos) - Number(turno.ocupados)
           );
 
-          horario.textContent =
-            `${turno.hora_inicio}–${turno.hora_fin} · ` +
-            (disponibles === 0
-              ? t('calendar.full')
-              : traducirConDatos('calendarLive.openSlots',{n:disponibles}));
+          horario.textContent=`${turno.hora_inicio}–${turno.hora_fin}`;
+          if(turno.estado==='publicado'&&vigente(turno)){
+            horario.textContent+=' · '+(disponibles===0
+              ?t('calendar.full')
+              :traducirConDatos('calendarLive.openSlots',{n:disponibles}));
+          }
           horario.textContent += ` · ${t(claveEstadoTurno(turno.estado) || 'calendar.status')}`;
 
           tarjeta.setAttribute(
@@ -557,9 +575,9 @@ import { API_BASE } from '../utils/api-base.mjs';
       [t('calendar.hours'), `${turno.hora_inicio} - ${turno.hora_fin}`],
       [t('calendar.place'), turno.ubicacion],
       [t('calendar.slotsLabel'), String(turno.cupos)],
-      [t('calendar.available'), String(
-        Math.max(0, Number(turno.cupos) - Number(turno.ocupados))
-      )],
+      ...(turno.estado==='publicado'&&vigente(turno)
+        ?[[t('calendar.available'),String(Math.max(0,Number(turno.cupos)-Number(turno.ocupados)))]]
+        :[]),
       [t('calendar.status'), claveEstadoTurno(turno.estado) ? t(claveEstadoTurno(turno.estado)!) : turno.estado],
       [t('calendar.description'), turno.descripcion?.startsWith('Funciones y habilidades: ') ? traducirConDatos('calendarLive.functions',{texto:turno.descripcion.slice('Funciones y habilidades: '.length)}) : turno.descripcion || t('calendar.noDescription')]
     ];
@@ -580,20 +598,62 @@ import { API_BASE } from '../utils/api-base.mjs';
       datosDetalle.append(fila);
     }
 
-    // Solo turnos publicados que aún no empiezan permiten nuevas asignaciones.
-    const enlaceAsignar = document.querySelector<HTMLAnchorElement>('#asignar-personal-turno');
-    if (enlaceAsignar) {
-      const sePuedeAsignar = turno.id_turno > 0 && turno.estado === 'publicado' && vigente(turno);
-      enlaceAsignar.hidden = !sePuedeAsignar;
-      enlaceAsignar.classList.toggle('hidden', !sePuedeAsignar);
-      enlaceAsignar.classList.toggle('block', sePuedeAsignar);
-      if (sePuedeAsignar) {
-        enlaceAsignar.href = `/asignar-personal?id_turno=${turno.id_turno}`;
-      }
-    }
+    actualizarAccionesDetalle(turno);
 
     if (!modal.open) modal.showModal();
   }
+
+  function actualizarAccionesDetalle(turno: Turno) {
+    const enlaceAsignar = document.querySelector<HTMLAnchorElement>('#asignar-personal-turno')!;
+    const asistencia = document.querySelector<HTMLAnchorElement>('#calendario-ir-asistencia')!;
+    const aviso = document.getElementById('calendario-asignacion-aviso')!;
+
+    const sePuedeAsignar = turno.id_turno > 0 && turno.estado === 'publicado' && vigente(turno);
+    const iniciado = turno.estado === 'publicado' && !vigente(turno);
+    const puedeConsultar = iniciado || turno.estado === 'completado';
+    const teniaFoco = document.activeElement === enlaceAsignar;
+
+    enlaceAsignar.hidden = !sePuedeAsignar;
+    enlaceAsignar.classList.toggle('hidden', !sePuedeAsignar);
+    enlaceAsignar.classList.toggle('block', sePuedeAsignar);
+
+    enlaceAsignar.href = sePuedeAsignar
+        ? '/asignar-personal?id_turno='+turno.id_turno
+        : '/calendario';
+
+    asistencia.href = '/asistencia?id_turno='+turno.id_turno;
+    asistencia.hidden = !puedeConsultar;
+    aviso.hidden = sePuedeAsignar;
+
+    if(!sePuedeAsignar){
+      const clave = iniciado
+        ? 'auditCorrections.started'
+        : turno.estado === 'completado'
+          ? 'auditCorrections.assignmentClosed'
+          : 'auditCorrections.notPublished';
+
+      if(aviso.dataset.i18n!==clave) marcarTexto(aviso,clave);
+
+      if(teniaFoco){
+        if(puedeConsultar) asistencia.focus();
+        else modal?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+      }
+    }
+
+    return sePuedeAsignar;
+  }
+
+  document.querySelector('#asignar-personal-turno')?.addEventListener('click', e=>{
+    if(!seleccionado || !actualizarAccionesDetalle(seleccionado)) e.preventDefault();
+  });
+
+  window.setInterval(()=>{
+    if(!document.hidden && modal?.open && seleccionado) actualizarAccionesDetalle(seleccionado);
+  },10000);
+
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && modal?.open && seleccionado) actualizarAccionesDetalle(seleccionado);
+  });
 
   // Validar la respuesta antes de presentar datos como reales.
   function validarTurno(v: unknown): v is Turno {
@@ -611,7 +671,7 @@ import { API_BASE } from '../utils/api-base.mjs';
     const ctrl = new AbortController(); controlador=ctrl;
     const timeout = window.setTimeout(()=>ctrl.abort(),15000);
     if (modal?.open) modal.close();
-    seleccionado=null; avisoNoEncontrado=false; turnosActuales=[]; estadoUI='loading';
+    seleccionado=null; avisoNoEncontrado=false; turnosActuales=[]; actualizado=null; estadoUI='loading';
     actualizarFechas(); dibujarCalendario([],true); mostrarEstado();
     const desde=fechaISO(lunesActual), hasta=fechaISO(sumarDias(lunesActual,6));
     try {
@@ -626,6 +686,7 @@ import { API_BASE } from '../utils/api-base.mjs';
       const datos=await respuesta.json(); if(id!==solicitudActual) return;
       if(datos?.estado!=='ok'||datos.origen!=='mysql'||!Array.isArray(datos.turnos)||datos.total!==datos.turnos.length||!datos.turnos.every(validarTurno)) throw new Error('calendarLive.invalid');
       turnosActuales=datos.turnos.map((x:Turno)=>({...x,id_turno:Number(x.id_turno),cupos:Number(x.cupos),ocupados:Number(x.ocupados)}));
+      actualizado=new Date();
       estadoUI=determinarEstadoCalendario(turnosActuales.map(x=>({...x,vigente:vigente(x)})));
       dibujarCalendario(turnosActuales);
       if(abrirTurnoDesdeURL){const objetivo=turnosActuales.find(x=>x.id_turno===abrirTurnoDesdeURL); abrirTurnoDesdeURL=null; if(objetivo) abrirDetalle(objetivo); else avisoNoEncontrado=true;}

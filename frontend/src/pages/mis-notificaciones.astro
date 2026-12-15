@@ -8,21 +8,63 @@ import IconoPortal from '../components/IconoPortal.astro';
 
   <section class="max-w-4xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <div class="vt-portal-section-heading"><span class="vt-portal-metric-icon"><IconoPortal nombre="bell"/></span><h2 data-i18n="vol.notifications">Notificaciones</h2></div>
+    <button type="button" id="avisos-leer-todos" class="vt-ui-button vt-ui-button--outline mb-3" data-i18n="auditCorrections.readAll" disabled>Marcar todos como leídos</button>
     <ul id="lista-notificaciones" class="space-y-3" aria-live="polite"><li data-i18n="vol.loading">Cargando...</li></ul>
     <div id="notificaciones-paginacion" class="vt-admin-pagination mt-4" hidden><p id="notificaciones-pagina" role="status" aria-live="polite"></p><div><button id="notificaciones-prev" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.anterior" disabled>Anterior</button><button id="notificaciones-next" type="button" class="vt-ui-button vt-ui-button--outline" data-i18n="catalogo.siguiente" disabled>Siguiente</button></div></div>
     <p id="notificaciones-aviso" role="status" aria-live="polite"></p>
   </section>
 </PortalShell></Layout>
 <script>
-import {marcarTexto,idiomaActual} from '../utils/i18n';
+import {marcarTexto,idiomaActual,formatoFecha} from '../utils/i18n';
 import {localizarAviso} from '../utils/notificaciones-ui.mjs';
 import {apiVol,nodo,boton,estado,elemento,esqueleto,exigir,listaValida,obj,idValido,estadoAvisos,errorVol,limpiar,alAutorizar,avisoUI,ErrorSolicitud} from '../utils/vol-stack';
-type Aviso={id_notificacion:number;id_turno:number|null;titulo:string;mensaje:string;leida:number;fecha_creacion:string};const lista=nodo('lista-notificaciones'),msg=nodo('notificaciones-aviso'),actualizar=boton('vol-actualizar');let ocupado=false,pagina=1,paginas=1,paginaValida=false;const prev=boton('notificaciones-prev'),next=boton('notificaciones-next'),nav=nodo('notificaciones-paginacion');
+type Aviso={id_notificacion:number;id_turno:number|null;titulo:string;mensaje:string;leida:number;fecha_creacion:string;fecha_turno?:string|null;hora_inicio_turno?:string|null;hora_fin_turno?:string|null};const lista=nodo('lista-notificaciones'),msg=nodo('notificaciones-aviso'),actualizar=boton('vol-actualizar');let ocupado=false,pagina=1,paginas=1,paginaValida=false,hayPendientes=false;const todos=boton("avisos-leer-todos");const prev=boton('notificaciones-prev'),next=boton('notificaciones-next'),nav=nodo('notificaciones-paginacion');
 const valido=(n:any)=>obj(n)&&idValido(n.id_notificacion)&&(n.id_turno===null||idValido(n.id_turno))&&['titulo','mensaje','fecha_creacion'].every(k=>typeof n[k]==='string')&&[0,1].includes(Number(n.leida));
-async function consultar(){esqueleto(lista);paginaValida=false;nav.hidden=true;const r=await apiVol('/api/voluntario/notificaciones?pagina='+pagina+'&tamano=10');exigir(listaValida(r.notificaciones,valido)&&[r.pagina,r.paginas,r.totalFiltrado].every(Number.isSafeInteger)&&r.pagina>=1&&r.pagina<=r.paginas&&r.totalFiltrado>=r.notificaciones.length&&r.notificaciones.length<=10);pagina=r.pagina;paginas=r.paginas;paginaValida=true;nav.hidden=paginas<=1;marcarTexto(nodo('notificaciones-pagina'),'admin4d.page',{pagina,paginas,total:r.totalFiltrado});const ns:Aviso[]=r.notificaciones;lista.replaceChildren();if(!ns.length)lista.append(elemento('li','','vol.noNotifications',true));for(const n of ns){const li=elemento('li','rounded-lg border border-slate-200 p-4 dark:border-slate-700','');li.dataset.leida=String(Number(n.leida));const visible=localizarAviso(n,idiomaActual());li.append(elemento('p','font-semibold',visible.titulo),elemento('p','mt-2 text-sm',visible.mensaje),elemento('p','mt-2 text-xs text-slate-500',n.fecha_creacion),elemento('p','mt-2 text-xs font-semibold',Number(n.leida)?'volLive.read':'volLive.notRead',true));if(n.id_turno){const a=elemento('a','mt-2 block text-sm text-emerald-700 underline dark:text-emerald-300','vol.viewDetail',true) as HTMLAnchorElement;if(n.titulo==='Invitación de reemplazo entre voluntarios'){a.href='/mis-reemplazos';marcarTexto(a,'fase43b4.requests');}else a.href=`/detalle-mi-turno?id=${encodeURIComponent(n.id_turno)}`;li.append(a);}if(!Number(n.leida)){const b=elemento('button','mt-3 min-h-11 rounded-lg border border-emerald-700 px-3 text-sm text-emerald-700 dark:text-emerald-300','vol.markRead',true) as HTMLButtonElement;b.type='button';b.addEventListener('click',()=>void leerAviso(n.id_notificacion));li.append(b);}lista.append(li);}const e=estadoAvisos(ns);estado(e,e==='partial'?'volLive.unread':'volLive.'+e);}
-function controles(){actualizar.disabled=ocupado;prev.disabled=ocupado||!paginaValida||pagina<=1;next.disabled=ocupado||!paginaValida||pagina>=paginas;lista.inert=ocupado;lista.setAttribute('aria-busy',String(ocupado));}
+
+function fechaAviso(v:string){
+  const [dia,hora]=v.split(' ');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dia))return v;
+  return formatoFecha(new Date(dia+'T12:00:00'))+(hora?' · '+hora:'');
+}
+async function consultar(){hayPendientes=false;esqueleto(lista);paginaValida=false;nav.hidden=true;const r=await apiVol('/api/voluntario/notificaciones?pagina='+pagina+'&tamano=10');exigir(listaValida(r.notificaciones,valido)&&[r.pagina,r.paginas,r.totalFiltrado].every(Number.isSafeInteger)&&r.pagina>=1&&r.pagina<=r.paginas&&r.totalFiltrado>=r.notificaciones.length&&r.notificaciones.length<=10);pagina=r.pagina;paginas=r.paginas;paginaValida=true;nav.hidden=paginas<=1;marcarTexto(nodo('notificaciones-pagina'),'admin4d.page',{pagina,paginas,total:r.totalFiltrado});const ns:Aviso[]=r.notificaciones;const conteo=await apiVol("/api/voluntario/notificaciones/contador").catch(()=>null);hayPendientes=Number(conteo?.noLeidas)>0||ns.some(n=>!Number(n.leida));lista.replaceChildren();if(!ns.length)lista.append(elemento('li','','vol.noNotifications',true));for(const n of ns){const li=elemento('li','rounded-lg border border-slate-200 p-4 dark:border-slate-700','');li.dataset.leida=String(Number(n.leida));const visible=localizarAviso(n,idiomaActual());li.append(elemento('p','font-semibold',visible.titulo),elemento('p','mt-2 text-sm',visible.mensaje),elemento('p','mt-2 text-xs text-slate-500','auditCorrections.received',true,{fecha:fechaAviso(n.fecha_creacion)}),elemento('p','mt-2 text-xs font-semibold',Number(n.leida)?'volLive.read':'volLive.notRead',true));if(n.fecha_turno&&n.hora_inicio_turno&&n.hora_fin_turno){
+      li.append(elemento('p','mt-2 text-sm','auditCorrections.scheduled',true,{
+        fecha:fechaAviso(n.fecha_turno)+' · '+n.hora_inicio_turno+'–'+n.hora_fin_turno
+      }));
+    }
+    if(n.id_turno){const a=elemento('a','mt-2 block text-sm text-emerald-700 underline dark:text-emerald-300','vol.viewDetail',true) as HTMLAnchorElement;if(n.titulo==='Invitación de reemplazo entre voluntarios'){a.href='/mis-reemplazos';marcarTexto(a,'fase43b4.requests');}else a.href=`/detalle-mi-turno?id=${encodeURIComponent(n.id_turno)}`;li.append(a);}if(!Number(n.leida)){const b=elemento('button','mt-3 min-h-11 rounded-lg border border-emerald-700 px-3 text-sm text-emerald-700 dark:text-emerald-300','vol.markRead',true) as HTMLButtonElement;b.type='button';b.addEventListener('click',()=>void leerAviso(n.id_notificacion));li.append(b);}lista.append(li);}const e=estadoAvisos(ns);estado(e,e==='partial'?'volLive.unread':'volLive.'+e);}
+function controles(){todos.disabled=ocupado||!paginaValida||!hayPendientes;actualizar.disabled=ocupado;prev.disabled=ocupado||!paginaValida||pagina<=1;next.disabled=ocupado||!paginaValida||pagina>=paginas;lista.inert=ocupado;lista.setAttribute('aria-busy',String(ocupado));}
 async function cargar(manual=false){if(ocupado)return;ocupado=true;controles();limpiar(msg);estado('loading');try{await consultar();if(manual)avisoUI('exito','volLive.updated');}catch(e){lista.replaceChildren();estado('error');errorVol(msg,e,manual);}finally{ocupado=false;controles();}}
-async function leerAviso(id:number){if(ocupado)return;ocupado=true;controles();limpiar(msg);estado('loading','volLive.saving');try{const r=await apiVol(`/api/voluntario/notificaciones/${id}/leida`,{method:'PATCH'});exigir(r.mensaje==='Aviso marcado como leído.',true);avisoUI('exito','volLive.noticeSaved');try{await consultar();}catch{lista.replaceChildren();estado('error');errorVol(msg,new ErrorSolicitud('coordLive.savedRefreshError'),false);}}catch(e){paginaValida=false;nav.hidden=true;lista.replaceChildren();estado('error');errorVol(msg,e);}finally{ocupado=false;controles();}}
+async function leerAviso(id:number){if(ocupado)return;ocupado=true;controles();limpiar(msg);estado('loading','volLive.saving');try{const r=await apiVol(`/api/voluntario/notificaciones/${id}/leida`,{method:'PATCH'});exigir(r.mensaje==='Aviso marcado como leído.',true);document.dispatchEvent(new Event('volunturno:avisos-actualizados'));avisoUI('exito','volLive.noticeSaved');try{await consultar();}catch{lista.replaceChildren();estado('error');errorVol(msg,new ErrorSolicitud('coordLive.savedRefreshError'),false);}}catch(e){paginaValida=false;nav.hidden=true;lista.replaceChildren();estado('error');errorVol(msg,e);}finally{ocupado=false;controles();}}
+
+todos.addEventListener('click',async()=>{
+  if(ocupado||!paginaValida||!hayPendientes)return;
+
+  ocupado=true;
+  controles();
+  limpiar(msg);
+  estado('loading','volLive.saving');
+
+  try{
+    const r=await apiVol(
+      '/api/voluntario/notificaciones/todas/leidas',
+      {method:'PATCH'}
+    );
+
+    exigir(Number.isSafeInteger(r.actualizadas)&&r.actualizadas>=0,true);
+    document.dispatchEvent(new Event('volunturno:avisos-actualizados'));
+    avisoUI('exito','auditCorrections.readAllDone');
+    await consultar();
+
+  }catch(e){
+    paginaValida=false;
+    estado('error');
+    errorVol(msg,e);
+  }finally{
+    ocupado=false;
+    controles();
+  }
+});
+
 prev.addEventListener('click',()=>{if(!ocupado&&paginaValida&&pagina>1){pagina--;void cargar();}});next.addEventListener('click',()=>{if(!ocupado&&paginaValida&&pagina<paginas){pagina++;void cargar();}});
 actualizar.addEventListener('click',()=>void cargar(true));alAutorizar(()=>{void cargar();document.addEventListener('volunturno:idioma',()=>void cargar());});
 </script>

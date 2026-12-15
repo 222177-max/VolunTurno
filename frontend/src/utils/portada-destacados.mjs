@@ -43,12 +43,25 @@ export function iniciarDestacados(root,{traducir:t,traducirConDatos:td,idiomaAct
   if(estado==='loading'&&!eventos.length){for(let i=0;i<tam;i++){const n=nodo('div','vt-ui-skeleton vt-home-card-skeleton');n.setAttribute('aria-hidden','true');grid.append(n);}}
   for(const e of eventos){
    const card=nodo('article','vt-home-card'),img=nodo('img','vt-home-card-photo');
-   img.alt=td('catalogo.fotoAlt',{titulo:e.titulo});img.loading='lazy';img.decoding='async';img.width=960;img.height=600;
-   img.addEventListener('error',()=>{img.hidden=true;});img.src=baseApi(root.dataset.api)+rutaFoto(e.id_turno);
+   img.alt=td('catalogo.fotoAlt',{titulo:e.titulo});img.loading='eager';img.decoding='async';img.width=960;img.height=600;
+   const alternativa=nodo(
+      'div',
+      'vt-home-card-photo vt-home-photo-unavailable',
+      t('catalogo.fotoError')
+    );
+
+    alternativa.hidden=true;
+
+    img.addEventListener('error',()=>{
+      img.hidden=true;
+      alternativa.hidden=false;
+    });
+
+    img.src=baseApi(root.dataset.api)+rutaFoto(e.id_turno);
    const body=nodo('div','vt-home-card-body'),title=nodo('h3','',e.titulo),link=nodo('a','vt-home-back',t('catalogo.verEvento'));
    link.href=rutaEvento(e.id_turno);link.setAttribute('aria-label',t('catalogo.verEvento')+': '+e.titulo);
    body.append(title,nodo('p','',fechaPublica(e.fecha,idiomaActual())),nodo('p','',e.organizacion+(e.ciudad?' · '+e.ciudad:'')),nodo('p','vt-home-cap',e.cupos_disponibles?td('catalogo.cupos',{disponibles:e.cupos_disponibles,total:e.cupos}):t('catalogo.sinCupos')),link);
-   card.append(img,body);grid.append(card);
+   card.append(img,alternativa,body);grid.append(card);
   }
  }
  function cambiar(delta,auto=false){

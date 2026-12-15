@@ -33,7 +33,7 @@ const { publico = false } = Astro.props;
         <button
           id="cambiar-tema"
           type="button"
-          aria-pressed="false"
+          aria-describedby="preferencias-tema-actual"
           class="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-slate-600 dark:hover:bg-slate-800"
         >
           <span id="texto-tema">Modo oscuro</span>
@@ -41,6 +41,7 @@ const { publico = false } = Astro.props;
         </button>
         <button type="button" id="preferencias-tema-sistema" aria-pressed="false"
           class="vt-ui-button vt-ui-button--outline w-full" data-pref-extra="system">Usar tema del sistema</button>
+        <p id="preferencias-tema-actual" class="text-xs text-slate-600 dark:text-slate-300" role="status"></p>
       </div>
       <!-- Preferencias inclusivas: la etiqueta no cambia de longitud al activar. -->
       <div class="space-y-2">
@@ -117,9 +118,15 @@ const { publico = false } = Astro.props;
   </section>
 </div>
 
+<style is:global>
+html body:has(#preferencias-panel:not([hidden])) :is(#vg-widget,#vg-flotante){
+    display:none!important
+}
+</style>
+
 <script>
   import { preferencia, establecerPreferencia, vibracionDisponible, vozLocal, hablarRespuesta } from '../utils/multimodal.mjs';
-  import { aplicarTraducciones, establecerIdioma, idiomaActual, traducir } from '../utils/i18n';
+  import { aplicarTraducciones, establecerIdioma, idiomaActual, traducir, marcarTexto } from '../utils/i18n';
 
   const abrir = document.querySelector<HTMLButtonElement>('#preferencias-abrir');
   const panel = document.querySelector<HTMLElement>('#preferencias-panel');
@@ -226,7 +233,7 @@ const { publico = false } = Astro.props;
     if (!panel || !abrir) return;
     panel.hidden = !visible;
     abrir.setAttribute('aria-expanded', String(visible));
-    if (visible) { colocarPanel(); panel.scrollTop = 0; const interior=panel.querySelector<HTMLElement>('.vt-preferencias-scroll'); if(interior)interior.scrollTop=0; botonTema?.focus({ preventScroll: true }); }
+    if (visible) { document.dispatchEvent(new Event('volunturno:preferencias-abiertas')); colocarPanel(); panel.scrollTop = 0; const interior=panel.querySelector<HTMLElement>('.vt-preferencias-scroll'); if(interior)interior.scrollTop=0; botonTema?.focus({ preventScroll: true }); }
   }
   abrir?.addEventListener('click', () => abrirMenu(Boolean(panel?.hidden)));
   cerrar?.addEventListener('click', () => { abrirMenu(false); abrir?.focus(); });
@@ -264,7 +271,13 @@ const { publico = false } = Astro.props;
     const raiz = document.documentElement;
     raiz.classList.toggle('dark', oscuro);
     raiz.style.colorScheme = oscuro ? 'dark' : 'light';
-    botonTema?.setAttribute('aria-pressed', String(oscuro));
+    const actual=document.getElementById('preferencias-tema-actual');
+
+    if(actual)marcarTexto(actual,
+        modo==='system'
+          ?(oscuro?'auditCorrections.themeSystemDark':'auditCorrections.themeSystemLight')
+          :(oscuro?'auditCorrections.themeDark':'auditCorrections.themeLight')
+    );
     botonSistema?.setAttribute('aria-pressed', String(modo === 'system'));
     if (iconoTema) iconoTema.textContent = oscuro ? '☀' : '☾';
     if (textoTema) textoTema.textContent = traducir(oscuro ? 'preferences.light' : 'preferences.dark');

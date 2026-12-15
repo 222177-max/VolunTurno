@@ -1,6 +1,6 @@
 // Traduce las plantillas del sistema sin traducir nombres, motivos escritos por usuarios ni datos históricos desconocidos.
 const titulos = new Map(Object.entries({
-  'Nueva asignación de turno':'New shift assignment', 'Nueva asignación de equipo':'New team assignment',
+  'Turno asignado':'Shift assigned', 'Nueva asignación de turno':'New shift assignment', 'Nueva asignación de equipo':'New team assignment',
   'Solicitud de participación':'Participation request', 'Solicitud de reemplazo':'Replacement request',
   'Invitación de reemplazo entre voluntarios':'Volunteer replacement invitation', 'Reemplazo solicitado':'Replacement requested',
   'Reemplazo confirmado':'Replacement confirmed', 'Solicitud de reemplazo cerrada':'Replacement request closed',

@@ -104,12 +104,15 @@ import FiltrosDirectorio from '../components/FiltrosDirectorio.astro';
           <h2 class="text-xl font-bold" data-admin-i18n="registerOrg">Registrar organización</h2>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-300" data-admin-i18n="registerOrgHelp">Selecciona un coordinador disponible. La organización y su membresía se guardarán juntas.</p>
           <div id="admin-org-form-estado" class="mt-4" role="status"></div>
+          <a id="admin-ir-coordinador" hidden href="#nuevo-coordinador" class="mt-3 inline-flex min-h-11 items-center rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200" data-i18n="adminLive.newCoord">Nuevo coordinador</a>
           <form id="form-organizacion" inert novalidate class="mt-5 grid gap-4">
+            <p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="auditCorrections.requiredFields">* Campos obligatorios.</p>
             <label class="grid gap-1 text-sm font-medium"><span data-admin-i18n="orgName">Nombre de organización</span>
               <input name="nombre" required minlength="3" maxlength="120" class="campo-admin" placeholder="Ej. Guardianes del Bosque" data-i18n-placeholder="adminLive.orgExample" />
             </label>
             <label class="grid gap-1 text-sm font-medium"><span data-admin-i18n="code">Código único</span>
-              <input name="codigo" required minlength="2" maxlength="24" pattern="[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*" class="campo-admin" placeholder="GUARDIANES-BOSQUE" />
+              <input name="codigo" required minlength="2" maxlength="24" pattern="[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*" class="campo-admin" placeholder="GUARDIANES-BOSQUE" aria-describedby="org-ayuda-codigo" />
+              <small id="org-ayuda-codigo" class="font-normal text-slate-600 dark:text-slate-300" data-i18n="auditCorrections.codeHelp">De 2 a 24 caracteres: letras, números y guiones entre palabras.</small>
             </label>
             <div class="grid gap-3 sm:grid-cols-2">
               <label class="grid gap-1 text-sm font-medium"><span data-admin-i18n="type">Tipo</span>
@@ -137,7 +140,7 @@ import FiltrosDirectorio from '../components/FiltrosDirectorio.astro';
       <section data-admin-view="usuarios" hidden id="usuarios" class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="sr-only" data-admin-i18n="users">Cuentas registradas</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-300" data-admin-i18n="usersHelp">Primeros 100 registros. No se muestran contraseñas ni hashes.</p></div><button id="actualizar" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800" data-admin-i18n="refresh">Actualizar</button></div>
         <FiltrosDirectorio id="usuarios" tipo="usuarios" />
-        <div id="admin-users-estado" role="status" class="mt-4"></div><div class="mt-5 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><tr><th scope="col" class="p-3" data-admin-i18n="name">Nombre</th><th scope="col" class="p-3" data-admin-i18n="mail">Correo</th><th scope="col" class="p-3" data-admin-i18n="role">Rol</th><th scope="col" class="p-3" data-admin-i18n="status">Estado</th><th scope="col" class="p-3" data-admin-i18n="action">Acción</th></tr></thead><tbody id="lista-usuarios"><tr><td colspan="5" class="p-5 text-center text-slate-500 dark:text-slate-300" data-admin-i18n="loadingUsers">Cargando usuarios...</td></tr></tbody></table></div>
+        <div id="admin-users-estado" role="status" class="mt-4"></div><div class="mt-5 overflow-x-auto"><table role="table" class="vt-admin-accounts w-full text-left text-sm"><thead role="rowgroup" class="border-b bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><tr role="row"><th role="columnheader" scope="col" class="p-3" data-admin-i18n="name">Nombre</th><th role="columnheader" scope="col" class="p-3" data-admin-i18n="mail">Correo</th><th role="columnheader" scope="col" class="p-3" data-admin-i18n="role">Rol</th><th role="columnheader" scope="col" class="p-3" data-admin-i18n="status">Estado</th><th role="columnheader" scope="col" class="p-3" data-admin-i18n="action">Acción</th></tr></thead><tbody id="lista-usuarios" role="rowgroup"><tr role="row"><td role="cell" colspan="5" class="p-5 text-center text-slate-500 dark:text-slate-300" data-admin-i18n="loadingUsers">Cargando usuarios...</td></tr></tbody></table></div>
       </section>
       <div data-admin-view="solicitudes-organizacion" hidden class="mt-8"><SolicitudesOrganizacion modo="admin"/></div>
       <div data-admin-view="evaluacion-ihc" hidden><PanelEvaluacionIHC /></div>
@@ -152,6 +155,8 @@ import FiltrosDirectorio from '../components/FiltrosDirectorio.astro';
   .campo-admin:focus-visible { outline: 2px solid var(--vt-ring); outline-offset: 2px; }
   .boton-admin { border-radius: .5rem; background: var(--vt-primary); color: var(--vt-primary-foreground); padding: .7rem 1rem; font-size: .875rem; font-weight: 600; }
   .boton-admin:hover { background: var(--vt-primary-hover); }
+  #form-organizacion label:has([required]) > span:first-child::after { content: " *"; }
+  #form-organizacion [aria-invalid="true"] { border-color: #b91c1c; outline: 1px solid #b91c1c; }
   .boton-admin:disabled { cursor: not-allowed; opacity: .55; }
   :global(html[data-vt-paleta]:not(.vt-alto-contraste)) .boton-admin {
     background: var(--vt-acento-oscuro); color: #fff;
@@ -163,7 +168,7 @@ import { API_BASE } from '../utils/api-base.mjs';
   import { limpiarDatosLocales } from '../utils/pwa-storage.mjs';
   import { crearAnillo } from '../utils/admin-anillos.mjs';
   import { confirmarDialogo } from '../utils/dialogos';
-  import { traducir, traducirConDatos } from '../utils/i18n';
+  import { traducir, traducirConDatos, marcarTexto } from '../utils/i18n';
   import { consultarJSON, ErrorSolicitud, mostrarUI, avisoUI } from '../utils/personal-stack';
   import { validarResumen, validarUsuarios, validarOrganizaciones, validarDisponibles, validarMiembros, validarCoordinador, validarOrganizacion } from '../utils/admin-stack';
   import type { EstadoUI } from '../utils/ui-stack';
@@ -204,17 +209,29 @@ import { API_BASE } from '../utils/api-base.mjs';
   document.addEventListener('volunturno:idioma', traducirAdmin);
 
   let vistaActual='resumen', inicioAdmin=false;
+  const formulariosTocados=new Set<HTMLFormElement>();
   const vistas:Record<string,string>={resumen:'adminLive.panel',usuarios:'adminLive.users',organizaciones:'adminLive.orgs','nuevo-coordinador':'adminLive.newCoord','nueva-organizacion':'adminLive.registerOrg','solicitudes-organizacion':'membership.adminMonitor','evaluacion-ihc':'ihc.title'};
   function actualizarMenuAdmin() {
     const enlaces = document.querySelectorAll<HTMLAnchorElement>('.vt-admin-nav-links a');
     const solicitada=window.location.hash.slice(1);
     const destino=Object.hasOwn(vistas,solicitada)?solicitada:'resumen';
     if(destino!==vistaActual&&(ocupado||ultimaClave)){history.replaceState(null,'','#'+vistaActual);if(ultimaClave)avisoClave('adminLive.credentialsGuard','advertencia');return;}
+    const formulario=vistaActual==='nueva-organizacion'
+      ?formOrg:vistaActual==='nuevo-coordinador'?formCoord:null;
+
+    if(inicioAdmin&&destino!==vistaActual&&formulario&&
+      formulariosTocados.has(formulario)&&
+      Array.from(formulario.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('input,textarea,select')).some(n=>n.value.trim()!=='')&&
+      !window.confirm(traducir('auditCorrections.keepDraft'))){
+      history.replaceState(null,'','#'+vistaActual);
+      return;
+    }
+
     const cambio=destino!==vistaActual;vistaActual=destino;
     enlaces.forEach(a => a.hash === '#'+destino ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
     document.querySelectorAll<HTMLElement>('[data-admin-view]').forEach(n=>n.hidden=n.dataset.adminView!==destino);
     const h=document.getElementById('contenido-principal')!;delete h.dataset.adminI18n;h.dataset.i18n=vistas[destino];h.textContent=traducir(vistas[destino]);
-    if(cambio){document.getElementById('resumen')?.scrollTo(0,0);window.scrollTo(0,0);h.focus({preventScroll:true});}
+    if(cambio){document.getElementById('resumen')?.scrollTo(0,0);window.scrollTo(0,0);if(inicioAdmin)h.focus({preventScroll:true});}
     $('admin-refresh')!.hidden=['usuarios','organizaciones','solicitudes-organizacion','evaluacion-ihc'].includes(destino);
     if(cambio&&inicioAdmin)void actualizar();
   }
@@ -265,10 +282,11 @@ import { API_BASE } from '../utils/api-base.mjs';
   function controles(){
     const bloqueado=ocupado||!listo||incierto;
     formCoord.inert=bloqueado||!!ultimaClave;
-    formOrg.inert=bloqueado;
+    formOrg.inert=bloqueado||!disponiblesActuales.length;
+    $('admin-ir-coordinador')!.hidden=bloqueado||!!ultimaClave||disponiblesActuales.length>0;
     formCoord.querySelectorAll<HTMLInputElement|HTMLButtonElement>('input,button').forEach(n=>n.disabled=formCoord.inert);
     formOrg.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement|HTMLButtonElement>('input,textarea,select,button').forEach(n=>n.disabled=formOrg.inert);
-    campo('crear-organizacion').disabled=bloqueado||!disponiblesActuales.length;
+    campo('crear-organizacion').disabled=formOrg.inert;
     for(const id of ['actualizar','actualizar-organizaciones','admin-refresh','cerrar']) campo(id).disabled=ocupado;
     $('lista-usuarios')!.querySelectorAll('button').forEach(n=>n.disabled=bloqueado);
     $('lista-organizaciones')!.querySelectorAll('button').forEach(n=>n.disabled=ocupado||!listo);
@@ -292,6 +310,7 @@ import { API_BASE } from '../utils/api-base.mjs';
   window.addEventListener('beforeunload', e=>{if(ultimaClave||ocupado){e.preventDefault();e.returnValue='';}});
   function td(fila: HTMLTableRowElement, valor: string) {
     const celda = document.createElement('td');
+    fila.setAttribute('role','row');celda.setAttribute('role','cell');
     celda.className = 'p-3'; celda.textContent = valor; fila.appendChild(celda);
     return celda;
   }
@@ -303,6 +322,27 @@ import { API_BASE } from '../utils/api-base.mjs';
   }
   function objetoFormulario(formulario: HTMLFormElement) {
     return Object.fromEntries(new FormData(formulario).entries());
+  }
+
+
+  function tdCuenta(
+    fila:HTMLTableRowElement,
+    clave:ClaveAdmin,
+    valor:string
+  ){
+    const celda=td(fila,'');
+
+    const etiqueta=document.createElement('span');
+    etiqueta.className='vt-admin-cell-label';
+    etiqueta.setAttribute('aria-hidden','true');
+    traducible(etiqueta,clave);
+
+    const contenido=document.createElement('div');
+    contenido.className='vt-admin-cell-value';
+    contenido.textContent=valor;
+
+    celda.append(etiqueta,contenido);
+    return contenido;
   }
 
   function renderUsuarios(resumen:any, lista:any) {
@@ -320,10 +360,21 @@ import { API_BASE } from '../utils/api-base.mjs';
     cuerpo.replaceChildren();
     for (const u of lista.usuarios) {
       const fila = document.createElement('tr'); fila.className = 'border-b border-slate-100 dark:border-slate-800';
-      td(fila, `${u.nombre} ${u.apellido}`);
-      td(fila, u.correo); const rolCelda = td(fila, u.rol); const rolClave = claveRol(u.rol); if (rolClave) traducible(rolCelda, rolClave);
-      traducible(td(fila, ''), !Number(u.activo) ? 'inactive' : Number(u.correo_verificado) === 0 ? 'pendingVerification' : 'active');
-      const celda = td(fila, '');
+      tdCuenta(fila,'name',`${u.nombre} ${u.apellido}`);
+      tdCuenta(fila,'mail',u.correo);
+
+      const rolCelda=tdCuenta(fila,'role',u.rol);
+      const rolClave=claveRol(u.rol);
+      if(rolClave)traducible(rolCelda,rolClave);
+
+      traducible(
+        tdCuenta(fila,'status',''),
+        !Number(u.activo) ? 'inactive' :
+        Number(u.correo_verificado) === 0 ?
+        'pendingVerification' : 'active'
+      );
+
+      const celda=tdCuenta(fila,'action','');
       if (Number(u.id_usuario) !== idAdmin) {
         const activar = !Number(u.activo);
         const b = boton(''); traducible(b, activar ? 'activate' : 'deactivate');
@@ -357,7 +408,7 @@ import { API_BASE } from '../utils/api-base.mjs';
         const titulo = document.createElement('h3'); titulo.className = 'font-bold';
         titulo.textContent = o.nombre;
         const desc = document.createElement('p'); desc.className = 'mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300';
-        traducible(desc, 'orgSummary', () => ({ codigo: o.codigo, tipo: o.tipo, ciudad: o.ciudad, coordinador: o.coordinador, miembros: o.total_miembros, turnos: o.total_turnos, estado: t(Number(o.activo) ? 'activeOrg' : 'inactiveOrg') }));
+        traducible(desc, 'orgSummary', () => ({ codigo: o.codigo, tipo: /^ong$/i.test(o.tipo)?'ONG':o.tipo, ciudad: o.ciudad, coordinador: o.coordinador, miembros: o.total_miembros, turnos: o.total_turnos, estado: t(Number(o.activo) ? 'activeOrg' : 'inactiveOrg') }));
         desc.style.whiteSpace = 'pre-line';
         const coord=usuarios.find(u=>Number(u.id_usuario)===Number(o.id_coordinador));
         const pendiente=!!Number(o.activo) && (o.coordinador_activo!==undefined ? !Number(o.coordinador_activo) : !!coord && !Number(coord.activo));
@@ -438,7 +489,7 @@ import { API_BASE } from '../utils/api-base.mjs';
   let errorGraficos=false;
   const gruposGraficos=['roles','estados','tipos','orgs','turnos','solicitudes','invitaciones','asignaciones'];
   function renderGraficos(){const host=$('admin-graficos')!;host.replaceChildren();if(errorGraficos){const aviso=document.createElement('p');aviso.className='vt-ui-alert vt-ui-alert--warning';aviso.setAttribute('role','status');aviso.textContent=traducir('adminLive.error');host.append(aviso);return;}if(!estadisticas)return;
-    for(const grupo of gruposGraficos){const rows=estadisticas[grupo];const card=document.createElement('section');card.className='vt-admin-chart';const title=document.createElement('h2');title.textContent=traducir('admin4d.'+grupo);card.append(title);const total=rows.reduce((a:number,x:any)=>a+Number(x.total),0);const sum=document.createElement('p');sum.textContent=traducirConDatos('admin4d.total',{total:String(total)});card.append(sum);const anillo=grupo==='roles'||grupo==='estados';const leyenda=document.createElement('div');leyenda.className='vt-admin-ring-legend';if(anillo){const layout=document.createElement('div');layout.className='vt-admin-ring-layout';layout.append(crearAnillo(rows),leyenda);card.append(layout);}let color=0;for(const item of rows){const row=document.createElement('div');row.className='vt-admin-chart-row';const label=document.createElement('span');const key='admin4d.value.'+item.nombre;label.textContent=grupo==='tipos'?item.nombre:traducir(key)===key?item.nombre:traducir(key);const count=document.createElement('strong');count.textContent=String(item.total);const bar=document.createElement('progress');bar.max=Math.max(1,total);bar.value=Number(item.total);bar.setAttribute('aria-label',label.textContent);if(anillo){const punto=document.createElement('span');punto.className='vt-admin-ring-dot vt-admin-color-'+(color++%6);punto.setAttribute('aria-hidden','true');row.append(punto);}row.append(label,count,bar);(anillo?leyenda:card).append(row);}host.append(card);}
+    for(const grupo of gruposGraficos){const rows=estadisticas[grupo];const card=document.createElement('section');card.className='vt-admin-chart';const title=document.createElement('h2');title.textContent=traducir('admin4d.'+grupo);card.append(title);const total=rows.reduce((a:number,x:any)=>a+Number(x.total),0);const sum=document.createElement('p');sum.textContent=traducirConDatos('admin4d.total',{total:String(total)});card.append(sum);const anillo=grupo==='roles'||grupo==='estados';const leyenda=document.createElement('div');leyenda.className='vt-admin-ring-legend';if(anillo){const layout=document.createElement('div');layout.className='vt-admin-ring-layout';layout.append(crearAnillo(rows),leyenda);card.append(layout);}let color=0;for(const item of rows){const row=document.createElement('div');row.className='vt-admin-chart-row';const label=document.createElement('span');const key='admin4d.value.'+item.nombre;label.textContent=grupo==='tipos'?(/^ong$/i.test(item.nombre)?'ONG':item.nombre):traducir(key)===key?item.nombre:traducir(key);const count=document.createElement('strong');count.textContent=String(item.total);const bar=document.createElement('progress');bar.max=Math.max(1,total);bar.value=Number(item.total);bar.setAttribute('aria-label',label.textContent);if(anillo){const punto=document.createElement('span');punto.className='vt-admin-ring-dot vt-admin-color-'+(color++%6);punto.setAttribute('aria-hidden','true');row.append(punto);}row.append(label,count,bar);(anillo?leyenda:card).append(row);}host.append(card);}
   }
   document.addEventListener('volunturno:idioma',()=>{renderGraficos();for(const tipo of Object.keys(paginas))textoPagina($(tipo+'-pagina')!);});
   for(const tipo of Object.keys(paginas)){
@@ -522,10 +573,98 @@ import { API_BASE } from '../utils/api-base.mjs';
     if(!formCoord.inert)formCoord.querySelector('input')?.focus();
   });
   $('copiar-clave')?.addEventListener('click',async()=>{if(!ultimaClave)return;try{await navigator.clipboard.writeText(ultimaClave);avisoClave('adminLive.copied');}catch{avisoClave('adminLive.copyFail','error');}});
+  type CampoOrg = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const camposOrg=Array.from(formOrg.querySelectorAll<CampoOrg>('input,select,textarea'));
+  const tocadosOrg=new Set<CampoOrg>();
+
+  function revisarCampoOrg(c: CampoOrg){
+    const valor=c.value.trim();
+    const minimo=Number(c.getAttribute('minlength')||0);
+    let clave='';
+
+    if(c.required&&!valor) clave='auditCorrections.required';
+    else if(c.name==='codigo'&&(!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(valor)||valor.length<2||valor.length>24)) clave='auditCorrections.codeHelp';
+    else if(!c.validity.valid||(valor&&valor.length<minimo)) clave='auditCorrections.invalid';
+
+    const id='org-error-'+c.name;
+    let nota=document.getElementById(id);
+
+    if(!nota){
+      nota=document.createElement('small');
+      nota.id=id;
+      nota.className='text-xs font-normal text-red-700 dark:text-red-300';
+      nota.hidden=true;
+      c.closest('label')?.append(nota);
+    }
+
+    nota.hidden=!clave;
+
+    if(clave) marcarTexto(nota,clave);
+    else {
+      nota.textContent='';
+      delete nota.dataset.i18n;
+    }
+
+    if(clave) c.setAttribute('aria-invalid','true');
+    else c.removeAttribute('aria-invalid');
+
+    const refs=(c.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean).filter(x=>x!==id);
+
+    if(clave)refs.push(id);
+
+    if(refs.length)c.setAttribute('aria-describedby',refs.join(' '));
+    else c.removeAttribute('aria-describedby');
+
+    return !clave;
+  }
+
+  for(const c of camposOrg){
+    c.addEventListener('blur',()=>{
+      if(!formOrg.inert){
+        tocadosOrg.add(c);
+        revisarCampoOrg(c);
+      }
+    });
+
+    c.addEventListener('input',()=>{
+      if(tocadosOrg.has(c))revisarCampoOrg(c);
+    });
+
+    c.addEventListener('change',()=>{
+      if(tocadosOrg.has(c))revisarCampoOrg(c);
+    });
+  }
+
+  formOrg.addEventListener('reset',()=>{
+    tocadosOrg.clear();
+
+    for(const c of camposOrg){
+      c.removeAttribute('aria-invalid');
+
+      const n=document.getElementById('org-error-'+c.name);
+      if(n)n.hidden=true;
+
+      const refs=(c.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean).filter(x=>x!=='org-error-'+c.name);
+
+      if(refs.length)c.setAttribute('aria-describedby',refs.join(' '));
+      else c.removeAttribute('aria-describedby');
+    }
+  });
+
   formOrg.addEventListener('submit', async evento=>{
     evento.preventDefault();if(ocupado||!listo||incierto)return;
     const d=datosLimpios(formOrg);const id=Number(d.id_coordinador);
-    if(!validarOrganizacion(d)||!disponiblesActuales.includes(id)||!formOrg.checkValidity()){errorFormulario='org';estadosFormularios();formOrg.querySelector<HTMLElement>(':invalid')?.focus();return;}
+    const invalidos=camposOrg.filter(c=>{
+      tocadosOrg.add(c);
+      return !revisarCampoOrg(c);
+    });
+
+    if(invalidos.length||!validarOrganizacion(d)||!disponiblesActuales.includes(id)||!formOrg.checkValidity()){
+      errorFormulario='org';
+      estadosFormularios();
+      (invalidos[0]||formOrg.querySelector<HTMLElement>(':invalid'))?.focus();
+      return;
+    }
     await guardar(async()=>{
       const r=await consultar('/api/admin/organizaciones',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,id_coordinador:id})});
       exigir(Number.isSafeInteger(Number(r.id_organizacion))&&Number(r.id_organizacion)>0,true);formOrg.reset();
@@ -538,6 +677,18 @@ import { API_BASE } from '../utils/api-base.mjs';
     catch{avisoClave('shell.logoutError','error',true);}
     finally{window.clearTimeout(timer);ocupado=false;controles();}
   });
-  for(const form of [formCoord,formOrg]){form.addEventListener('input',()=>{errorFormulario=null;estadosFormularios();});form.addEventListener('change',()=>{errorFormulario=null;estadosFormularios();});}
-  traducirAdmin(); actualizarMenuAdmin(); inicioAdmin=true; window.addEventListener('hashchange',actualizarMenuAdmin); controles(); void actualizar();
+  for(const form of [formCoord,formOrg]){
+      form.addEventListener('input',()=>formulariosTocados.add(form));
+      form.addEventListener('change',()=>formulariosTocados.add(form));
+      form.addEventListener('reset',()=>formulariosTocados.delete(form));
+    }
+    for(const form of [formCoord,formOrg]){form.addEventListener('input',()=>{errorFormulario=null;estadosFormularios();});form.addEventListener('change',()=>{errorFormulario=null;estadosFormularios();});}
+  window.addEventListener('online',()=>{
+      if(inicioAdmin&&!ocupado&&!incierto&&!ultimaClave&&
+        !['nueva-organizacion','nuevo-coordinador'].includes(vistaActual)){
+        void actualizar();
+      }
+    });
+
+    traducirAdmin(); actualizarMenuAdmin(); inicioAdmin=true; window.addEventListener('hashchange',actualizarMenuAdmin); controles(); void actualizar();
 </script>

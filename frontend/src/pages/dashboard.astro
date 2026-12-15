@@ -528,6 +528,23 @@ import { API_BASE } from '../utils/api-base.mjs';
 
   function mostrarEstado(estado: EstadoUI) {
     estadoUI = estado;
+
+    const actualizar = buscar(
+      'actualizar-dashboard'
+    ) as HTMLButtonElement | null;
+
+    const periodo = buscar(
+      'rango-meses'
+    ) as HTMLSelectElement | null;
+
+    if (actualizar) {
+      actualizar.disabled = estado === 'loading';
+    }
+
+    if (periodo) {
+      periodo.disabled = estado === 'loading' || !autorizado;
+    }
+
     const config = estados[estado];
     const panel = buscar('dash-estado');
     if (panel) {
@@ -640,18 +657,76 @@ import { API_BASE } from '../utils/api-base.mjs';
 
   aplicarTraducciones();
   mostrarEstado('loading');
-  buscar('actualizar-dashboard')?.addEventListener('click', () => void cargar(true));
-  buscar('dash-reintentar')?.addEventListener('click', () => void cargar(true));
+  buscar('actualizar-dashboard')?.addEventListener('click', reintentarDashboard);
+  function reintentarDashboard() {
+    if (autorizado) {
+      void cargar(true);
+      return;
+    }
+
+    errorActual = null;
+    mostrarEstado('loading');
+    esperarAutorizacion();
+
+    document.dispatchEvent(
+      new CustomEvent('volunturno:reintentar-autorizacion')
+    );
+  }
+
+  buscar('dash-reintentar')?.addEventListener(
+    'click', reintentarDashboard
+  );
   buscar('rango-meses')?.addEventListener('change', () => { mesSeleccionado = null; void cargar(true); });
   document.addEventListener('volunturno:idioma', () => {
     aplicarTraducciones();
     if (estadoUI !== 'loading' && estadoUI !== 'error' && datosActuales) renderTodo(datosActuales);
     mostrarEstado(estadoUI);
   });
-  document.addEventListener('volunturno:autorizado', () => {
+  let limiteAutorizacion: number | undefined;
+
+  function errorAutorizacion() {
+    if (autorizado) return;
+
+    window.clearTimeout(limiteAutorizacion);
+    errorActual = { clave: 'shell.connectionError' };
+    mostrarEstado('error');
+  }
+
+  function esperarAutorizacion() {
+    window.clearTimeout(limiteAutorizacion);
+
+    limiteAutorizacion = window.setTimeout(
+      errorAutorizacion, 18000
+    );
+  }
+
+  function iniciarDashboardAutorizado() {
+    if (autorizado) return;
+
+    window.clearTimeout(limiteAutorizacion);
     autorizado = true;
     void cargar();
-  }, { once: true });
+  }
+
+  document.addEventListener(
+    'volunturno:autorizado',
+    iniciarDashboardAutorizado
+  );
+
+  document.addEventListener(
+    'volunturno:autorizacion-error',
+    errorAutorizacion
+  );
+
+  const estadoAuth = document.documentElement.dataset.vtAuth;
+
+  if (estadoAuth === 'authorized') {
+    iniciarDashboardAutorizado();
+  } else if (estadoAuth === 'error') {
+    errorAutorizacion();
+  } else {
+    esperarAutorizacion();
+  }
   window.setInterval(() => {
     if (autorizado && document.visibilityState === 'visible' && !peticion) void cargar();
   }, 120000);

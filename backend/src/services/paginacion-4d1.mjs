@@ -18,6 +18,6 @@ export function filtrosPublicos(q,fechaValida){
   if(q.organizacion!==undefined){clauses.push('t.id_organizacion = ?');params.push(enteroConsulta(q.organizacion,1,2147483647));}
   if(q.id!==undefined){clauses.push('t.id_turno = ?');params.push(enteroConsulta(q.id,1,2147483647));}
   if(cupos){if(cupos!=='1')throw new RangeError('consulta');clauses.push("t.cupos > (SELECT COUNT(*) FROM asignaciones a WHERE a.id_turno=t.id_turno AND a.estado IN ('pendiente','confirmado'))");}
-  for(const term of buscar.split(/\s+/).filter(Boolean)){clauses.push("LOCATE(?, CONCAT_WS(' ',t.titulo,o.nombre,t.ubicacion,o.ciudad,t.descripcion_publica)) > 0");params.push(term);}
+  for(const term of buscar.split(/\s+/).filter(Boolean)){clauses.push("LOCATE(CONVERT(? USING utf8mb4) COLLATE utf8mb4_unicode_ci, CONVERT(CONCAT_WS(' ',t.titulo,o.nombre,t.ubicacion,o.ciudad,t.descripcion_publica) USING utf8mb4) COLLATE utf8mb4_unicode_ci) > 0");params.push(term);}
   return {sql:clauses.length?' AND '+clauses.join(' AND '):'',params};
 }

@@ -655,10 +655,10 @@ import { API_BASE } from '../utils/api-base.mjs';
   }
   function actualizarEstadoUI() {
     const valido = autorizado && !leyendoFoto && !errorFoto && !validarEvento(datosEvento()) && camposValidables.every(c => !!c.value.trim() && c.validity.valid && c.value.trim().length >= Number(c.getAttribute('minlength')||0)) && fecha.value>=hoyPeru() && fin.value>inicio.value && Number.isInteger(Number(cupos.value)) && Number(minimoConfirmados.value)<=Number(cupos.value);
-    const estado=determinarEstadoFormulario({cargando:verificando||guardando||leyendoFoto,error:errorActual||!!errorFoto||errorPersistente||envioIncierto||erroresCampos.size>0,guardado:!!estadoGuardado,tieneDatos:camposValidables.some(c=>!!c.value),valido});
+    const estado=determinarEstadoFormulario({cargando:verificando||guardando||leyendoFoto,error:errorActual||!!errorFoto||errorPersistente||envioIncierto||erroresCampos.size>0,guardado:!!estadoGuardado,tieneDatos:camposValidables.some(c=>c===minimoConfirmados?c.value!=='1':!!c.value.trim())||!!descripcionEvento.value.trim()||!!categoriaEvento.value||visibilidadEvento.value!=='privado'||destacadoEvento.checked||!!archivoEvento.files?.length,valido});
     const nodo=elemento('estado-formulario'); nodo.dataset.estado=estado; nodo.className=`mb-3 rounded-lg px-4 py-3 text-sm vt42-estado vt42-${estado}`;
-    const tipo={loading:'informacion',empty:'informacion',ideal:'exito',partial:'advertencia',error:'error'}[estado];
-    const clave=estado==='loading'&&verificando?'shiftLive.authLoading':estado==='ideal'&&estadoGuardado?'shiftLive.saved':`shiftLive.${estado}`;
+    const tipo={loading:'informacion',empty:'informacion',ideal:'exito',partial:'informacion',error:'error'}[estado];
+    const clave=estado==='loading'&&verificando?'shiftLive.authLoading':estado==='ideal'&&estadoGuardado?'shiftLive.saved':estado==='partial'?'auditCorrections.completeShift':estado==='error'&&!errorPersistente&&!envioIncierto&&!errorFoto&&erroresCampos.size>0?'auditCorrections.fixFields':`shiftLive.${estado}`;
     const salida=elemento('origen'); salida.replaceChildren(); const icono=document.createElement('span');icono.className='vt42-icono';icono.setAttribute('aria-hidden','true');icono.innerHTML=obtenerIcono(tipo);salida.append(icono,document.createTextNode(t(clave)));
     elemento('reintentar-coordinador').hidden=verificando||autorizado;
     const revisar=elemento('verificar-registro') as HTMLAnchorElement; revisar.hidden=!envioIncierto; revisar.href=`/calendario?fecha=${encodeURIComponent(fecha.value)}`;
@@ -905,6 +905,26 @@ import { API_BASE } from '../utils/api-base.mjs';
       resumen();
     });
     item.addEventListener('change', () => { limpiarErrorCampo(item); resumen(); });
+
+    item.addEventListener('blur',()=>{
+      if(!autorizado||guardando||envioIncierto) return;
+
+      if(!item.checkValidity()||!item.value.trim()||item.value.trim().length<Number(item.getAttribute('minlength')||0)){
+        errorEnCampo(item,descripcionError(item));
+      }
+      else if(item===fecha&&fecha.value<hoyPeru()){
+        errorEnCampo(item,'shift.datePast');
+      }
+      else if(item===fin&&inicio.value&&fin.value<=inicio.value){
+        errorEnCampo(item,'shift.endAfterStart');
+      }
+      else if(item===minimoConfirmados&&cupos.value&&Number(minimoConfirmados.value)>Number(cupos.value)){
+        errorEnCampo(item,'cicloTurnos.errorMinimo');
+      }
+      else limpiarErrorCampo(item);
+
+      resumen();
+    });
   });
 
   for(const c of [descripcionEvento,categoriaEvento,visibilidadEvento,destacadoEvento]) c.addEventListener('input',()=>{
@@ -1074,7 +1094,7 @@ import { API_BASE } from '../utils/api-base.mjs';
 </script>
 <style is:global>
   .vt42-estado { border:1px solid var(--vt-border,#cbd5e1); background:var(--vt-card,#fff); color:var(--vt-foreground,#0f172a); }
-  .vt42-ideal { border-color:#15803d; } .vt42-partial { border-color:#b45309; } .vt42-error { border-color:#b91c1c; } .vt42-loading { border-color:#2563eb; }
+  .vt42-ideal { border-color:#15803d; } .vt42-partial { border-color:var(--vt-border,#cbd5e1); } .vt42-error { border-color:#b91c1c; } .vt42-loading { border-color:#2563eb; }
   .vt42-icono { display:inline-flex; vertical-align:middle; width:22px; height:22px; margin-inline-end:8px; }
   .vt42-icono svg { width:100%; height:100%; }
   .vt-turno-gris { background:#e2e8f0; color:#334155; } .dark .vt-turno-gris {background:#334155;color:#f1f5f9;}

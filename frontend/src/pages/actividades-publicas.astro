@@ -19,3 +19,20 @@ import '../styles/portada-2026.css';
   function actualizar(){document.title='VolunTurno · '+traducir('homeCompact.directory');}
   actualizar(); document.addEventListener('volunturno:idioma',actualizar);
 </script>
+
+<style is:global>
+html body .vt-catalogo .vt-filtros :is(input,select){
+  min-width:0;
+  width:100%;
+  min-height:46px;
+  height:46px;
+  box-sizing:border-box;
+  line-height:1.25;
+}
+
+html body .vt-catalogo .vt-filtros select{
+  appearance:auto;
+  padding-block:.45rem;
+  white-space:nowrap;
+}
+</style>

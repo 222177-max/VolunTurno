@@ -25,6 +25,8 @@ const menu=[
   {id:'notificaciones',ruta:'/mis-notificaciones',clave:'vol.notifications',texto:'Notificaciones',icono:'bell'},
   {id:'perfil',ruta:'/mi-perfil',clave:'vol.profile',texto:'Mi perfil',icono:'user'}
 ];
+const gruposNav=[["","portal"],["groupEvents","eventos","mis-eventos"],["groupShifts","turnos","mis-reemplazos","disponibilidad"],["groupOrg","explorar","organizacion","mis-equipos"],["groupMy","notificaciones","perfil"]];
+const menuAgrupado=gruposNav.flatMap(([grupo,...ids])=>ids.map((id,i)=>({...menu.find(x=>x.id===id)!,grupo:i===0&&grupo?grupo:undefined})));
 ---
 <div data-portal-page={pagina} class="vt-portal-shell min-h-dvh bg-slate-100 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
   <div class="vt-portal-frame mx-auto flex min-h-dvh max-w-[1600px] items-start gap-4 p-3 md:p-4">
@@ -32,7 +34,7 @@ const menu=[
       <MarcaVolunTurno href="/portal" clase="vt-portal-brand" />
       <p id="portal-org-lateral" class="mb-7 text-xs text-emerald-100" data-i18n="vol.volunteer">Voluntariado</p>
       <nav aria-label="Secciones del voluntario" data-i18n-aria-label="volLive.nav" class="min-h-0 flex-1 overflow-y-auto">
-        <ul class="space-y-2">{menu.map(item=><li><a href={item.ruta} data-portal-nav={item.id} aria-current={pagina===item.id?'page':undefined}
+        <ul class="space-y-2">{menuAgrupado.map(item=><li>{item.grupo&&<span class="vt-nav-group" data-i18n={"auditCorrections."+item.grupo}></span>}<a href={item.ruta} data-portal-nav={item.id} aria-current={pagina===item.id?'page':undefined}
           class:list={['flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white',pagina===item.id?'bg-emerald-700 font-semibold text-white':'']}>
           <span aria-hidden="true" class="shrink-0"><IconoPortal nombre={item.icono} size={20}/></span><span data-i18n={item.clave}>{item.texto}</span>
         </a></li>)}</ul>
@@ -43,14 +45,19 @@ const menu=[
       <header class="vt-portal-header mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4 shadow-sm dark:bg-slate-900">
         <div><p class="text-sm font-semibold"><span data-i18n="volLive.orgLabel">Organización</span>: <span id="portal-org-nombre" data-i18n="shell.loadingOrganization">Cargando organización...</span></p>
         <p id="portal-nombre-usuario" class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-i18n="shell.verifying">Verificando usuario...</p></div>
-        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mis notificaciones" data-i18n-aria-label="vol.notifications"><IconoPortal nombre="bell" /></a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /><span data-vt-mobile-voice></span></div>
+        <div class="flex items-center gap-3"><a href="/mis-notificaciones" class="relative rounded-lg p-2 text-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-labelledby="portal-campana-rotulo portal-campana-lectura">
+      <IconoPortal nombre="bell" />
+      <span id="portal-campana-rotulo" class="sr-only" data-i18n="vol.notifications">Notificaciones</span>
+      <span id="portal-campana-lectura" class="sr-only"></span>
+      <span id="portal-campana-contador" hidden aria-hidden="true" class="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-700 px-1 py-0.5 text-center text-xs font-bold leading-none text-white"></span>
+    </a><a href="/mi-perfil" class="text-xs font-medium text-emerald-800 underline dark:text-emerald-300" data-i18n="vol.profile">Mi perfil</a><PreferenciasUsuario /><span data-vt-mobile-voice></span></div>
       </header>
       <EstadoConexion />
       <div class="vt-mobile-bottom vt-smart-dock" data-vt-mobile-disclosure data-vt-mobile-open="false" data-vt-breakpoint="56rem">
         <button type="button" class="vt-menu-launch" data-vt-mobile-toggle aria-expanded="false" aria-controls="vt-mobile-vol-menu"><IconoPortal nombre="menu" size={22}/><span data-i18n="mobile4b.menu">Menú de navegación</span></button>
       <nav id="vt-mobile-vol-menu" data-vt-mobile-panel class="vt-portal-mobile mb-4 flex flex-wrap gap-2 rounded-xl bg-white p-2 md:hidden dark:bg-slate-900" aria-label="Navegación móvil de voluntarios" data-i18n-aria-label="volLive.mobileNav">
         <div class="vt-mobile-menu-heading"><IconoPortal nombre="menu" size={20}/><span data-i18n="mobile4b.menu">Menú de navegación</span></div>
-        {menu.map(item=><a href={item.ruta} data-portal-nav={item.id} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']}><IconoPortal nombre={item.icono} size={20}/><span data-i18n={item.clave}>{item.texto}</span></a>)}
+        {menuAgrupado.map(item=><a href={item.ruta} data-portal-nav={item.id} aria-current={pagina===item.id?'page':undefined} class:list={['shrink-0 rounded-lg px-3 py-2 text-sm',pagina===item.id?'bg-emerald-700 text-white':'bg-slate-100 dark:bg-slate-800']}><IconoPortal nombre={item.icono} size={20}/><span data-i18n={item.clave}>{item.texto}</span></a>)}
         <button type="button" data-portal-salir class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"><IconoPortal nombre="logout" size={20}/><span data-i18n="shell.logout">Cerrar sesión</span></button>
       </nav>
       </div>
@@ -81,9 +88,58 @@ import {limpiarDatosLocales} from '../utils/pwa-storage.mjs';
 import {limpiarBorradores} from '../utils/borrador-disponibilidad.mjs';
 import {apiVol,nodo,boton,exigir,obj,orgValida,marcarTexto,textoOriginal,errorVol,avisoUI,ErrorSolicitud} from '../utils/vol-stack';
 let ocupado=false,saliendo=false,autorizado=false,orgActualizada=false;const main=nodo('contenido-principal'),reintentar=boton('portal-reintentar');
+let secAvisos=0;
+
+function pintarAvisos(valor:unknown){
+
+ const n=typeof valor==='number'||typeof valor==='string'&&/^\d+$/.test(valor)
+   ?Number(valor):NaN;
+
+ const badge=nodo('portal-campana-contador');
+ const lectura=nodo('portal-campana-lectura');
+
+ const valido=Number.isSafeInteger(n)&&n>=0;
+
+ badge.hidden=!valido||n===0;
+ badge.textContent=valido?(n>99?'99+':String(n)):'';
+
+ if(valido)marcarTexto(lectura,'auditCorrections.unreadCount',{n});
+ else textoOriginal(lectura,'');
+}
+
+async function actualizarAvisos(){
+ if(!autorizado||saliendo)return;
+
+ const s=++secAvisos;
+
+ try{
+    const d=await apiVol('/api/voluntario/notificaciones/contador');
+
+    if(s===secAvisos)pintarAvisos(d.noLeidas);
+
+ }catch{
+    if(s===secAvisos)pintarAvisos(null);
+ }
+}
+
+document.addEventListener('volunturno:avisos-actualizados',()=>void actualizarAvisos());
+
+document.addEventListener('volunturno:avisos-contados',e=>{
+ if(autorizado&&!saliendo){
+   secAvisos++;
+   pintarAvisos((e as CustomEvent).detail);
+ }
+});
+
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)void actualizarAvisos();
+});
+
+window.addEventListener('focus',()=>void actualizarAvisos());
+
 function nombre(u:{nombre:string;apellido:string}){marcarTexto(nodo('portal-nombre-usuario'),'volLive.nameRole',{nombre:`${u.nombre} ${u.apellido}`.trim()});const inicial=document.getElementById('inicial-usuario');if(inicial)textoOriginal(inicial,u.nombre.charAt(0).toUpperCase());}
 function org(o:any){for(const id of ['portal-org-nombre','portal-org-lateral']){if(o)textoOriginal(nodo(id),o.nombre);else marcarTexto(nodo(id),'vol.noOrganization');}}
-async function verificar(){if(ocupado||autorizado)return;ocupado=true;reintentar.disabled=true;nodo('portal-verificando').classList.remove('hidden');nodo('portal-error-contenedor').classList.add('hidden');try{const d=await apiVol('/api/auth/me');const u=d.usuario;exigir(obj(u)&&typeof u.nombre==='string'&&typeof u.apellido==='string'&&typeof u.rol==='string');if(u.requiereCambio||u.requiere_cambio_password){location.replace('/cambiar-password');return;}if(u.rol==='coordinador'){location.replace('/dashboard');return;}if(u.rol==='admin'){location.replace('/admin');return;}if(!['voluntario','personal'].includes(u.rol)){location.replace('/login');return;}nombre(u);autorizado=true;main.dataset.volRole=u.rol;main.dataset.volUserId=String(u.id_usuario??u.id??'');main.dataset.volAutorizado='true';main.classList.remove('hidden');main.removeAttribute('data-vt-anticipar');main.removeAttribute('inert');main.setAttribute('aria-busy','false');nodo('portal-verificando').classList.add('hidden');document.dispatchEvent(new CustomEvent('volunturno:voluntario-autorizado',{detail:u}));// La vista del fragmento ya está seleccionada desde el head; no saltar al cargar datos.
+async function verificar(){if(ocupado||autorizado)return;ocupado=true;reintentar.disabled=true;nodo('portal-verificando').classList.remove('hidden');nodo('portal-error-contenedor').classList.add('hidden');try{const d=await apiVol('/api/auth/me');const u=d.usuario;exigir(obj(u)&&typeof u.nombre==='string'&&typeof u.apellido==='string'&&typeof u.rol==='string');if(u.requiereCambio||u.requiere_cambio_password){location.replace('/cambiar-password');return;}if(u.rol==='coordinador'){location.replace('/dashboard');return;}if(u.rol==='admin'){location.replace('/admin');return;}if(!['voluntario','personal'].includes(u.rol)){location.replace('/login');return;}nombre(u);autorizado=true;main.dataset.volRole=u.rol;main.dataset.volUserId=String(u.id_usuario??u.id??'');main.dataset.volAutorizado='true';main.classList.remove('hidden');main.removeAttribute('data-vt-anticipar');main.removeAttribute('inert');main.setAttribute('aria-busy','false');nodo('portal-verificando').classList.add('hidden');document.dispatchEvent(new CustomEvent('volunturno:voluntario-autorizado',{detail:u}));void actualizarAvisos();// La vista del fragmento ya está seleccionada desde el head; no saltar al cargar datos.
 try{const r=await apiVol('/api/voluntario/organizacion');exigir(r.organizacion===null||orgValida(r.organizacion));if(!orgActualizada)org(r.organizacion);}catch{if(!orgActualizada)for(const id of ['portal-org-nombre','portal-org-lateral'])marcarTexto(nodo(id),'volLive.orgUnavailable');}
 }catch(e){main.removeAttribute('data-vt-anticipar');main.classList.add('hidden');nodo('portal-error-contenedor').classList.remove('hidden');errorVol(nodo('portal-error-sesion'),e,false);}finally{ocupado=false;reintentar.disabled=false;nodo('portal-verificando').classList.add('hidden');}}
 reintentar.addEventListener('click',()=>void verificar());document.addEventListener('volunturno:perfil-actualizado',e=>{const d=(e as CustomEvent).detail;if(autorizado&&typeof d?.nombre==='string'&&typeof d?.apellido==='string')nombre(d);});document.addEventListener('volunturno:organizacion-actualizada',e=>{const d=(e as CustomEvent).detail;if(autorizado&&(d===null||orgValida(d))){orgActualizada=true;org(d);}});
